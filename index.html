@@ -548,7 +548,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .art .aact{display:flex;gap:8px;margin:24px 0 12px}.art .aact .sbtn{flex:1}
 
 .mast{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:-6px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}.mast b{color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.02em}.mast span::before{content:'· ';}
-.mcov{margin-top:18px}.mcov .ck{margin:0;font-size:11px;letter-spacing:.08em;color:var(--hot);font-weight:700}.mcov .cp{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.mcov{margin-top:2px}.mcov .ck{margin:0;font-size:11px;letter-spacing:.08em;color:var(--hot);font-weight:700}.mcov .cp{margin:6px 0 0;font-size:13px;color:var(--mute)}
 .mcov .ct{margin:8px 0 10px;font-size:32px;line-height:1.22;letter-spacing:-.035em;font-weight:800;cursor:pointer;word-break:keep-all}
 .mcov .cd{margin:0 0 16px;font-size:15px;line-height:1.6;opacity:.82;word-break:keep-all}
 .mcov .cimg{cursor:pointer;margin:0 auto;max-width:720px}.mcov .cimg img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
@@ -609,12 +609,12 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .wc b{display:block;font-size:13px;line-height:1.35;font-weight:700}.wc small{display:block;font-size:11px;color:var(--mute);margin-top:2px}.wc small i{font-style:normal;color:var(--hot)}
 .wmap{display:block;margin:12px 0 0;padding:10px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:44px}
 .pc.fw .pci{outline:1px solid var(--on);outline-offset:2px}
-.mcov .iss{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 0 24px;border-bottom:1px solid light-dark(#dcd7cf,#333)}
-.mcov .iss>div{display:flex;flex-direction:column;gap:5px;min-width:0}.mcov .iss .ir{text-align:right;align-items:flex-end;flex:none}
-.mcov .iss b{font-size:11px;font-weight:400;letter-spacing:.08em;color:light-dark(#3d3a36,#d8d4cc)}.mcov .iss>div:first-child b{font-family:ui-serif,"New York",Georgia,"Times New Roman",serif;font-size:12px;letter-spacing:.06em;color:var(--ink)}
-.mcov .iss span{font-size:11px;letter-spacing:.01em;color:light-dark(#8a857d,#8f8b84)}
-.mcov .cp{margin:30px 0 0!important;font-size:13px!important;letter-spacing:.01em}
-.mcov .ct{margin:12px 0 28px!important;font-size:30px!important;font-weight:400!important;line-height:1.32!important;letter-spacing:-.02em!important}
+.mcov .iss{padding:14px 0 14px;border-bottom:1px solid light-dark(#e2ddd5,#2c2c2c)}
+.mcov .irow{display:flex;justify-content:space-between;align-items:baseline}
+.mcov .iss b{font-size:10.5px;font-weight:500;letter-spacing:.14em;color:light-dark(#3d3a36,#d8d4cc)}
+.mcov .iss span{display:block;margin-top:6px;font-size:13px;color:light-dark(#7a756d,#9a968e)}
+.mcov .cp{margin:18px 0 0!important;font-size:13px!important;letter-spacing:.01em}
+.mcov .ct{margin:8px 0 20px!important;font-size:30px!important;font-weight:400!important;line-height:1.32!important;letter-spacing:-.02em!important}
 
 </style>
 <script src="photos.js"></script>
@@ -1145,7 +1145,7 @@ function renderGuide(){
   const rec=live.filter(p=>p.id!==WEEK.id&&been(p)&&(p.arch||(p.perm&&p.cat!=='ex'))).sort((x,y)=>(!!ARTICLES[y.id]-!!ARTICLES[x.id])||(!!y.arch-!!x.arch));
   const now=live.filter(p=>been(p)&&p.end&&!p.perm&&days(p.end)>=0).sort((x,y)=>days(x.end)-days(y.end)).slice(0,10);
   $('guide').innerHTML=`<div class="wrap brand"><img class="logo" src="img/logo-black.png" alt="younggam"><div class="bact"><button data-gosearch aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button data-shareapp aria-label="영감맵 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>
-  ${a?`<section class="mcov"><div class="wrap"><div class="iss"><div><b>THIS WEEK’S SPACE</b><span>이번 주, 단 한 곳을 소개한다면.</span></div><div class="ir"><b>VOL. ${esc(String(a.vol).padStart(2,'0'))}</b><span>${esc(fullRange(a.week))}</span></div></div>
+  ${a?`<section class="mcov"><div class="wrap"><div class="iss"><div class="irow"><b>THIS WEEK’S SPACE</b><b>VOL. ${esc(String(a.vol).padStart(2,'0'))}</b></div><span>이번 주, 단 한 곳을 소개한다면.</span></div>
   <p class="cp">${esc(a.place)}</p>
   <h1 class="ct">${esc(a.title).replace('\n','<br>')}</h1></div>
   <div class="cimg"><img src="${esc(artPh(w.id).cover.src)}" style="object-position:${esc(artPh(w.id).cover.pos||'50% 50%')}" alt="${esc(w.name)}"></div>
