@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영감맵</title>
+<meta name="description" content="가보면 후회하지 않을, 감도 높은 서울 공간. 영감매거진이 직접 다녀와 고른 공간과 전시·팝업 지도.">
+<meta property="og:url" content="https://younggam-map.netlify.app/"><meta property="og:title" content="영감맵 — 서울 영감 지도"><meta property="og:description" content="매주 금요일, 서울의 공간 한 곳"><meta property="og:image" content="https://younggam-map.netlify.app/thumb.png"><meta property="og:type" content="website">
+<meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="영감맵"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="A mobile app-style city guide for Seoul exhibitions, pop-ups, spaces and cafes, opened from an Instagram bio link. A pinch-to-zoom illustrated map groups places into neighborhood bubbles, a course tab suggests one-day routes like a Yeouido day trip, and a saved tab keeps hearted places. Magazine-like black, white and signal orange with a bottom tab bar like a map app.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 편집자가 고른 서울, 짧고 단정하게
+   IDEA: 매거진 별책 시티 가이드를 앱처럼 — 지도·코스·저장 세 탭
+   PICTURE: 손가락으로 확대하는 서울 지도, 동네 버블 → 번호 핀
+   COLOUR and TYPE: 흰 바탕, 먹색, 신호 오렌지 / Pretendard
+   LAYOUT: 상단 바 → 탭 화면 → 하단 탭 바 */
+:root{color-scheme:light dark;--on:#f2611d;--bg:light-dark(#faf8f4,#0f0f0f);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e8e8e8,#262626);--land:light-dark(#f6f6f4,#1c1c1c);--out:light-dark(#e9e9e6,#121212);--gu:light-dark(#d2d2cc,#333);--river:light-dark(#cfe0f0,#1c3245);--ex:#ff4f1a;--pop:#2f5bff;--eat:#10a067;--etc:#8a8a8a;--hot:#e0262f;--pine:#0f3d2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px 12px}
+.bar h1{font-size:22px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+.bar h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0;margin-bottom:3px}
+.count{font-size:14px;white-space:nowrap}.count b{font-size:22px;font-weight:800;color:var(--ex);margin-right:2px}
+.view[hidden]{display:none}
+</style>
+
+<section class="view" id="v-pick">
+<div id="guide"></div>
+</section>
+<section class="view" id="v-map" hidden>
+<div class="wrap mhead"><h1 class="vh">내 입맛대로 고르기</h1><div class="qbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="장소, 동네 검색" autocomplete="off" aria-label="장소 검색"></div><div id="qr" class="qr" hidden></div></div>
+<style>
+.mapbox{position:relative;margin:0 auto;max-width:820px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--out);overflow:hidden}
+#gu path{fill:var(--land);stroke:var(--gu);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#gul text{fill:var(--mute);opacity:.6;font-weight:600;text-anchor:middle;pointer-events:none}
+#map{display:block;width:100%;height:auto;aspect-ratio:1000/780;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.lbl{font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+.bub{cursor:pointer}.bub .m{filter:drop-shadow(0 1px 2px #0003)}.bub .ft{font-weight:800;pointer-events:none}
+.bub .c{fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin{cursor:pointer}.pin .dot{stroke:#fff}
+.pin .t{fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin .halo{fill:none;stroke:var(--ex);opacity:0;transform-box:fill-box;transform-origin:center}
+.pin.on .halo{opacity:1;animation:pulse 1.6s ease-out infinite}.pin.on .dot{stroke:var(--ink)}
+.hot .rip{fill:none;stroke:var(--hot);transform-box:fill-box;transform-origin:center;animation:rip 2.2s ease-out infinite;pointer-events:none}
+.hot .rip.b{animation-delay:1.1s}
+@keyframes rip{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.pin.hot .dot,.bub.hot .m{animation:beat 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.97)}45%{transform:scale(1.06)}}
+.bub .star{fill:var(--hot);stroke:#fff}
+@keyframes pulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.8)}}
+.mbtn{position:absolute;border:0;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0002;font-weight:700}
+.back{left:12px;top:12px;min-height:40px;padding:0 14px;border-radius:99px;font-size:14px;display:none}.back.show{display:block}
+.zoom{right:12px;top:12px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;position:absolute;box-shadow:0 2px 8px #0002}
+.zoom button{width:42px;height:42px;border:0;background:var(--bg);font-size:20px;font-weight:700}.zoom button+button{border-top:1px solid var(--line)}
+.legend{position:absolute;left:12px;bottom:10px;display:flex;gap:10px;font-size:12px;background:var(--bg);padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;padding-top:8px;padding-bottom:2px}.mleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.mleg em{font-style:normal;color:var(--mute);margin-left:auto}
+</style>
+<div class="mapbox">
+  <svg id="map" viewBox="0 0 1000 780" role="img" aria-label="서울 지도. 두 손가락으로 확대, 한 손가락으로 이동">
+    <g id="gu"><path d="M911.4 505.4 L924.3 506.8 L933.8 495.0 L944.1 487.9 L985.5 469.0 L1033.2 454.2 L1054.0 445.2 L1095.8 419.2 L1108.5 420.3 L1128.8 418.9 L1139.5 413.8 L1133.8 429.2 L1136.3 442.7 L1142.7 452.5 L1147.2 465.8 L1148.9 481.5 L1157.5 502.7 L1155.4 539.0 L1161.7 544.3 L1160.0 560.4 L1162.3 572.5 L1155.9 573.4 L1147.0 567.0 L1134.7 573.4 L1123.0 571.7 L1101.1 577.7 L1090.4 574.3 L1056.0 623.8 L1054.9 644.8 L1041.2 661.4 L1035.1 677.4 L1028.3 677.8 L1024.5 689.3 L1024.0 700.4 L1019.0 698.2 L933.0 650.4 L937.6 640.3 L947.6 603.4 L930.8 592.6 L898.8 581.2 L907.8 562.9 L914.3 536.9 L914.3 513.2 L911.4 505.4Z"/><path d="M746.7 663.9 L767.7 670.0 L784.6 670.6 L808.6 666.8 L837.0 656.2 L860.3 652.3 L874.4 623.8 L898.8 581.2 L930.8 592.6 L947.6 603.4 L937.6 640.3 L933.0 650.4 L1019.0 698.2 L1024.0 700.4 L1023.9 706.5 L1016.5 712.2 L1011.6 721.2 L1007.5 738.0 L1011.6 752.1 L1026.3 760.8 L1035.0 761.9 L1043.7 756.3 L1050.0 762.4 L1074.5 769.1 L1083.9 775.5 L1078.6 790.8 L1079.2 801.6 L1072.9 818.9 L1067.6 826.3 L1049.8 832.1 L1041.0 865.3 L1041.1 873.5 L1030.6 881.7 L1014.9 882.2 L1004.0 896.1 L986.8 889.2 L974.3 887.2 L975.3 903.7 L991.1 914.7 L981.4 920.8 L967.3 920.8 L954.6 913.5 L954.6 924.8 L944.3 932.9 L944.3 923.8 L938.0 909.7 L906.5 855.5 L908.5 850.6 L897.0 828.2 L885.0 815.2 L872.6 805.6 L853.0 795.3 L787.5 773.7 L773.1 770.2 L756.8 753.9 L747.4 686.8 L745.0 682.5 L746.7 663.9Z"/><path d="M709.5 645.8 L746.7 663.9 L745.0 682.5 L747.4 686.8 L756.8 753.9 L773.1 770.2 L787.5 773.7 L853.0 795.3 L872.6 805.6 L885.0 815.2 L897.0 828.2 L908.5 850.6 L906.5 855.5 L938.0 909.7 L944.3 923.8 L944.3 932.9 L927.0 946.6 L924.5 962.7 L912.0 956.2 L907.6 949.4 L887.2 945.0 L877.2 958.1 L858.3 961.8 L851.5 949.9 L846.9 939.9 L822.8 918.9 L809.3 898.5 L808.6 886.7 L786.7 889.9 L771.5 898.6 L767.0 889.8 L758.3 888.2 L754.8 894.0 L730.9 898.6 L727.6 916.1 L710.2 918.5 L699.7 917.1 L668.3 878.7 L655.2 841.4 L629.4 846.0 L620.4 823.6 L580.9 719.2 L572.8 684.4 L568.5 673.7 L549.9 651.5 L582.2 618.7 L596.3 607.4 L614.1 601.9 L671.7 630.5 L675.1 622.8 L682.7 630.3 L709.5 645.8Z"/><path d="M549.9 651.5 L568.5 673.7 L572.8 684.4 L580.9 719.2 L620.4 823.6 L629.4 846.0 L655.2 841.4 L668.3 878.7 L699.7 917.1 L710.2 918.5 L727.6 916.1 L730.9 898.6 L754.8 894.0 L758.3 888.2 L767.0 889.8 L771.5 898.6 L786.7 889.9 L808.6 886.7 L809.3 898.5 L822.8 918.9 L846.9 939.9 L851.5 949.9 L845.5 961.8 L847.2 971.8 L842.0 973.7 L838.3 984.6 L831.9 988.6 L823.1 1005.0 L823.1 1020.3 L808.0 1028.3 L801.5 1040.9 L774.5 1035.4 L763.4 1038.2 L764.6 1046.2 L773.8 1051.6 L771.6 1059.3 L762.9 1064.2 L759.7 1081.3 L762.1 1086.9 L745.9 1090.6 L742.1 1095.6 L725.6 1090.7 L714.2 1090.6 L693.7 1097.7 L685.6 1089.8 L677.2 1087.5 L673.2 1075.5 L649.7 1053.0 L635.6 1050.0 L634.0 1041.0 L644.0 1025.0 L641.4 1017.5 L642.5 1004.1 L636.6 994.2 L639.9 980.6 L638.6 971.5 L632.0 964.5 L627.6 949.7 L631.6 939.1 L619.2 930.4 L600.7 963.1 L580.8 973.6 L565.3 977.2 L547.0 977.1 L539.7 968.2 L529.9 946.6 L526.4 944.6 L519.7 923.7 L500.3 923.3 L494.2 926.2 L497.6 938.6 L496.2 946.5 L483.2 950.0 L466.9 964.7 L462.7 954.5 L465.2 931.5 L460.6 921.1 L452.2 912.6 L445.1 899.0 L441.7 881.5 L446.4 792.9 L454.2 776.6 L440.2 766.3 L437.2 758.6 L436.6 722.1 L444.9 715.9 L462.4 715.1 L469.6 719.5 L500.4 701.5 L520.8 688.0 L529.2 679.6 L536.5 665.0 L549.9 651.5Z"/><path d="M441.7 881.5 L445.1 899.0 L452.2 912.6 L460.6 921.1 L465.2 931.5 L462.7 954.5 L466.9 964.7 L445.9 971.1 L439.1 987.8 L422.7 999.2 L414.6 1012.1 L404.0 1012.4 L380.4 1021.2 L379.2 1036.4 L375.7 1041.5 L362.5 1042.8 L359.1 1048.3 L340.3 1048.3 L312.0 1057.1 L301.4 1057.2 L291.2 1064.4 L287.1 1057.8 L287.7 1044.9 L277.5 1031.7 L261.2 1020.6 L261.0 1009.6 L253.0 1000.4 L233.1 981.4 L230.4 971.1 L210.3 966.4 L202.8 966.6 L201.5 949.6 L196.3 938.5 L199.4 932.6 L192.0 926.8 L179.7 899.6 L188.6 895.1 L193.1 880.1 L184.2 874.6 L185.1 862.2 L152.7 869.5 L148.4 864.9 L161.9 844.1 L171.6 844.0 L197.6 834.1 L211.3 824.2 L237.1 821.7 L245.3 803.0 L249.3 799.1 L262.4 807.0 L273.9 807.7 L280.1 811.8 L299.0 811.7 L318.7 803.3 L335.6 810.9 L342.7 817.0 L352.9 814.5 L368.9 806.3 L367.6 817.8 L373.0 834.0 L369.4 850.8 L402.1 887.3 L425.1 881.9 L441.7 881.5Z"/><path d="M436.6 722.1 L437.2 758.6 L440.2 766.3 L454.2 776.6 L446.4 792.9 L441.7 881.5 L425.1 881.9 L402.1 887.3 L369.4 850.8 L373.0 834.0 L367.6 817.8 L368.9 806.3 L352.9 814.5 L342.7 817.0 L335.6 810.9 L318.7 803.3 L299.0 811.7 L280.1 811.8 L273.9 807.7 L262.4 807.0 L249.3 799.1 L245.3 803.0 L237.1 821.7 L211.3 824.2 L197.6 834.1 L171.6 844.0 L161.9 844.1 L195.1 792.8 L220.6 786.9 L225.9 767.2 L241.1 719.7 L247.1 718.2 L243.2 704.2 L266.2 706.2 L300.3 698.2 L330.4 686.6 L341.1 697.8 L355.4 707.8 L381.1 719.1 L436.6 722.1Z"/><path d="M113.7 551.1 L152.9 578.2 L172.5 587.8 L254.7 610.5 L274.3 613.7 L306.0 644.4 L317.2 655.0 L321.6 670.6 L330.4 686.6 L300.3 698.2 L266.2 706.2 L243.2 704.2 L247.1 718.2 L241.1 719.7 L225.9 767.2 L220.6 786.9 L195.1 792.8 L161.9 844.1 L152.1 841.2 L137.9 825.8 L127.9 791.3 L126.8 762.5 L128.4 743.0 L116.2 724.6 L77.0 701.2 L78.3 676.8 L80.7 663.2 L85.1 658.3 L103.7 647.8 L109.2 638.5 L114.8 640.0 L120.1 627.6 L119.3 615.5 L104.9 581.5 L100.9 580.6 L97.7 568.5 L113.7 551.1Z"/><path d="M148.4 864.9 L152.7 869.5 L185.1 862.2 L184.2 874.6 L193.1 880.1 L188.6 895.1 L179.7 899.6 L192.0 926.8 L199.4 932.6 L196.3 938.5 L201.5 949.6 L202.8 966.6 L210.3 966.4 L230.4 971.1 L233.1 981.4 L253.0 1000.4 L234.2 1016.6 L225.7 1027.7 L221.4 1040.4 L214.5 1046.7 L201.5 1046.1 L190.9 1057.2 L181.5 1074.0 L160.3 1072.7 L160.0 1064.5 L148.1 1054.6 L145.8 1049.4 L146.6 1032.2 L144.0 1025.3 L134.6 1020.6 L136.2 1008.9 L129.2 989.4 L124.0 992.7 L112.8 988.9 L111.2 978.0 L101.1 972.6 L100.9 958.9 L109.8 945.2 L78.5 898.9 L67.0 877.4 L55.5 845.5 L60.1 842.3 L74.3 836.9 L81.2 839.6 L100.1 855.0 L111.3 868.2 L131.8 873.2 L146.6 871.2 L148.4 864.9Z"/><path d="M-118.3 739.3 L-102.8 739.7 L-92.2 753.3 L-76.8 765.5 L-61.8 758.6 L-63.8 751.7 L-46.8 751.1 L-45.3 740.5 L-32.9 736.9 L-27.9 731.1 L-17.9 729.0 L-8.3 735.1 L0.9 731.9 L7.8 746.5 L16.2 746.5 L18.8 753.0 L28.4 751.6 L39.6 754.8 L51.2 752.3 L55.6 738.3 L73.4 712.4 L77.0 701.2 L116.2 724.6 L128.4 743.0 L126.8 762.5 L127.9 791.3 L137.9 825.8 L152.1 841.2 L161.9 844.1 L148.4 864.9 L146.6 871.2 L131.8 873.2 L111.3 868.2 L100.1 855.0 L81.2 839.6 L74.3 836.9 L60.1 842.3 L68.8 830.8 L64.6 825.8 L53.6 829.0 L53.6 821.3 L35.2 804.5 L24.7 815.7 L11.9 822.3 L-0.7 840.0 L-10.0 843.1 L-14.9 853.5 L-21.5 859.1 L-38.8 857.2 L-42.7 862.1 L-44.2 892.2 L-65.9 885.8 L-80.2 887.5 L-93.3 877.4 L-102.3 883.3 L-119.3 882.4 L-127.9 885.5 L-136.4 875.5 L-135.5 858.8 L-137.9 847.7 L-135.4 840.4 L-122.9 831.5 L-125.6 821.6 L-143.1 814.4 L-155.4 806.9 L-161.4 793.8 L-160.1 785.4 L-151.0 787.6 L-139.9 782.2 L-135.5 770.6 L-129.7 767.3 L-124.8 750.4 L-126.1 741.7 L-118.3 739.3Z"/><path d="M-0.6 441.1 L-1.8 457.1 L1.8 463.7 L29.9 480.4 L71.4 516.3 L113.7 551.1 L97.7 568.5 L100.9 580.6 L97.3 580.7 L81.4 561.4 L57.5 565.7 L45.7 562.4 L22.8 545.6 L15.2 576.4 L20.8 592.4 L19.7 612.0 L21.8 642.6 L-32.2 651.2 L-62.2 657.3 L-83.7 612.7 L-81.6 607.0 L-88.5 588.5 L-98.1 588.9 L-100.3 577.6 L-106.5 572.5 L-111.1 588.3 L-127.7 593.7 L-154.5 593.9 L-169.8 589.6 L-173.4 582.7 L-194.9 583.8 L-207.7 594.8 L-211.0 606.6 L-225.4 615.5 L-229.2 599.3 L-225.2 590.2 L-236.1 588.6 L-236.2 579.5 L-247.3 576.8 L-254.3 568.3 L-278.6 568.7 L-294.4 556.7 L-309.8 557.6 L-322.2 536.9 L-332.1 526.6 L-318.8 525.9 L-316.2 519.8 L-290.0 498.0 L-289.7 488.2 L-297.5 473.9 L-286.2 475.3 L-276.7 470.2 L-268.9 460.8 L-271.5 453.6 L-268.0 445.3 L-243.8 428.2 L-230.7 429.1 L-231.3 415.2 L-229.1 403.6 L-221.5 402.8 L-211.0 380.1 L-204.0 376.5 L-209.6 366.7 L-208.9 358.9 L-215.5 346.2 L-217.5 333.9 L-212.6 322.3 L-207.2 321.1 L-204.7 308.7 L-200.2 306.2 L-187.2 310.5 L-149.5 352.5 L-133.9 368.3 L-111.0 379.5 L-24.9 436.7 L-0.6 441.1Z"/><path d="M-127.7 593.7 L-111.1 588.3 L-106.5 572.5 L-100.3 577.6 L-98.1 588.9 L-88.5 588.5 L-81.6 607.0 L-83.7 612.7 L-62.2 657.3 L-32.2 651.2 L21.8 642.6 L19.7 612.0 L20.8 592.4 L15.2 576.4 L22.8 545.6 L45.7 562.4 L57.5 565.7 L81.4 561.4 L97.3 580.7 L100.9 580.6 L104.9 581.5 L119.3 615.5 L120.1 627.6 L114.8 640.0 L109.2 638.5 L103.7 647.8 L85.1 658.3 L80.7 663.2 L78.3 676.8 L77.0 701.2 L73.4 712.4 L55.6 738.3 L51.2 752.3 L39.6 754.8 L28.4 751.6 L18.8 753.0 L16.2 746.5 L7.8 746.5 L0.9 731.9 L-8.3 735.1 L-17.9 729.0 L-27.9 731.1 L-32.9 736.9 L-45.3 740.5 L-46.8 751.1 L-63.8 751.7 L-61.8 758.6 L-76.8 765.5 L-92.2 753.3 L-102.8 739.7 L-118.3 739.3 L-121.1 728.9 L-119.1 717.2 L-123.9 703.8 L-115.6 687.9 L-116.6 674.0 L-105.2 656.6 L-109.3 643.5 L-115.4 642.4 L-128.9 620.2 L-127.7 593.7Z"/><path d="M161.5 431.0 L156.1 437.4 L167.4 446.7 L221.0 476.7 L242.1 483.1 L251.2 491.9 L245.8 502.4 L245.4 512.2 L282.1 528.9 L296.9 522.9 L354.2 518.2 L360.0 521.9 L369.9 512.1 L375.7 523.0 L370.7 527.8 L373.2 545.1 L378.7 553.2 L371.5 557.9 L365.4 568.4 L359.3 572.3 L354.5 588.8 L333.6 613.5 L311.4 619.6 L306.0 644.4 L274.3 613.7 L254.7 610.5 L172.5 587.8 L152.9 578.2 L113.7 551.1 L71.4 516.3 L29.9 480.4 L1.8 463.7 L-1.8 457.1 L-0.6 441.1 L-0.2 436.7 L13.6 435.6 L20.0 432.1 L27.4 437.3 L36.0 428.7 L45.8 427.1 L64.2 418.8 L68.5 405.9 L67.0 398.5 L75.3 387.4 L79.9 373.7 L86.9 367.9 L112.5 395.4 L126.2 407.1 L133.5 410.4 L143.7 424.7 L156.2 435.4 L161.5 431.0Z"/><path d="M330.3 291.7 L338.6 297.4 L341.6 306.4 L338.7 325.3 L343.5 333.6 L354.4 335.0 L351.5 348.9 L358.7 365.4 L358.9 372.1 L352.9 395.9 L363.5 405.8 L349.6 413.7 L341.6 422.1 L388.3 480.2 L398.9 497.9 L389.3 501.0 L377.5 510.0 L369.9 512.1 L360.0 521.9 L354.2 518.2 L296.9 522.9 L282.1 528.9 L245.4 512.2 L245.8 502.4 L251.2 491.9 L242.1 483.1 L221.0 476.7 L167.4 446.7 L156.1 437.4 L161.5 431.0 L195.2 390.0 L208.1 392.0 L206.9 402.9 L230.1 398.9 L235.6 384.6 L243.5 384.8 L250.8 379.3 L249.9 370.0 L253.7 359.7 L270.6 343.3 L295.6 333.1 L298.5 313.0 L301.8 305.4 L310.8 305.5 L318.6 291.8 L330.3 291.7Z"/><path d="M406.7 182.0 L397.7 191.3 L363.0 199.1 L353.0 213.1 L336.7 215.6 L335.5 230.2 L331.5 242.2 L326.6 247.5 L330.3 254.6 L332.4 272.9 L328.1 287.6 L330.3 291.7 L318.6 291.8 L310.8 305.5 L301.8 305.4 L298.5 313.0 L295.6 333.1 L270.6 343.3 L253.7 359.7 L249.9 370.0 L250.8 379.3 L243.5 384.8 L235.6 384.6 L230.1 398.9 L206.9 402.9 L208.1 392.0 L195.2 390.0 L161.5 431.0 L156.2 435.4 L143.7 424.7 L133.5 410.4 L126.2 407.1 L112.5 395.4 L86.9 367.9 L97.0 355.0 L104.9 355.1 L98.3 367.2 L104.8 378.4 L119.6 379.0 L126.2 375.8 L139.5 378.3 L149.8 372.7 L146.7 360.1 L157.0 349.3 L154.3 339.1 L155.7 330.0 L151.3 312.9 L157.8 310.0 L157.0 282.2 L153.7 269.7 L162.5 242.6 L168.6 240.6 L176.3 228.6 L173.3 219.1 L181.5 209.5 L182.8 199.4 L173.7 180.9 L189.1 165.9 L186.9 153.3 L192.2 142.8 L194.8 128.1 L177.6 118.9 L180.1 113.7 L199.9 126.2 L226.3 122.4 L241.1 113.9 L253.5 102.6 L273.5 99.9 L282.6 93.7 L294.6 72.6 L306.1 65.8 L319.3 62.3 L320.8 69.1 L333.4 80.2 L344.5 78.7 L353.1 90.5 L356.2 106.1 L365.1 109.9 L372.3 131.6 L380.4 133.5 L396.2 153.3 L396.0 163.0 L406.7 182.0Z"/><path d="M885.1 233.5 L870.1 238.1 L864.0 245.7 L850.9 250.3 L825.9 238.0 L814.1 236.1 L797.3 241.5 L762.5 256.9 L750.4 257.2 L740.2 263.5 L729.0 262.5 L701.1 236.5 L686.0 217.3 L678.6 206.2 L655.7 186.5 L664.4 176.8 L668.3 161.4 L686.7 125.8 L703.7 143.9 L707.1 120.5 L701.4 98.2 L700.7 76.6 L691.7 54.8 L690.8 41.0 L681.9 16.6 L683.0 -1.5 L687.9 -20.8 L693.0 -54.0 L688.9 -64.0 L702.6 -74.2 L710.5 -75.4 L727.4 -71.9 L740.1 -76.7 L755.4 -97.0 L767.9 -97.4 L783.8 -106.1 L799.6 -106.0 L808.6 -95.4 L815.5 -78.8 L846.7 -73.6 L851.4 -58.2 L838.6 -39.5 L835.5 -28.8 L841.9 -17.2 L844.9 -3.4 L848.8 -0.1 L850.1 11.6 L843.6 29.3 L851.6 49.1 L849.5 59.6 L815.9 77.7 L839.1 80.5 L843.5 89.8 L837.2 102.8 L845.9 122.4 L858.0 124.3 L866.7 121.7 L893.4 126.5 L907.4 146.4 L908.9 168.8 L903.9 189.6 L883.5 206.2 L883.4 213.7 L877.2 224.2 L885.1 233.5Z"/><path d="M688.9 -64.0 L693.0 -54.0 L687.9 -20.8 L683.0 -1.5 L681.9 16.6 L690.8 41.0 L691.7 54.8 L700.7 76.6 L701.4 98.2 L707.1 120.5 L703.7 143.9 L686.7 125.8 L668.3 161.4 L664.4 176.8 L655.7 186.5 L644.9 174.7 L639.5 162.0 L630.7 157.0 L624.2 140.0 L605.4 124.6 L594.8 113.7 L579.8 106.6 L563.3 106.4 L554.8 100.4 L552.4 92.4 L557.1 61.9 L561.7 50.3 L563.4 27.4 L573.6 12.7 L566.9 0.5 L557.0 -11.6 L550.1 -29.3 L538.3 -31.2 L537.1 -53.5 L539.4 -64.7 L536.4 -73.4 L539.3 -98.6 L550.2 -114.4 L558.8 -114.5 L564.4 -127.1 L576.6 -128.5 L586.4 -120.5 L596.4 -119.8 L607.8 -124.8 L611.9 -117.8 L613.7 -105.2 L618.9 -90.4 L623.3 -85.3 L635.5 -87.4 L656.5 -101.4 L661.1 -94.2 L670.4 -88.2 L682.4 -95.1 L688.9 -64.0Z"/><path d="M537.1 -53.5 L538.3 -31.2 L550.1 -29.3 L557.0 -11.6 L566.9 0.5 L573.6 12.7 L563.4 27.4 L561.7 50.3 L557.1 61.9 L552.4 92.4 L554.8 100.4 L563.3 106.4 L579.8 106.6 L594.8 113.7 L605.4 124.6 L624.2 140.0 L630.7 157.0 L639.5 162.0 L644.9 174.7 L655.7 186.5 L678.6 206.2 L686.0 217.3 L674.6 225.9 L664.5 243.2 L649.9 256.9 L639.0 270.9 L616.1 286.1 L615.4 271.7 L601.9 270.2 L586.9 276.5 L576.3 265.3 L560.2 257.1 L545.8 253.2 L537.9 243.8 L534.3 232.7 L535.6 219.7 L507.5 211.3 L495.3 196.4 L486.2 192.4 L483.2 183.2 L476.3 183.3 L456.1 167.8 L452.6 162.8 L458.1 146.4 L447.8 131.2 L453.8 120.4 L449.3 103.4 L440.2 92.2 L434.8 80.5 L435.9 72.8 L453.9 60.6 L465.4 40.4 L482.0 34.9 L485.0 21.9 L486.5 2.6 L482.4 -21.7 L478.0 -29.9 L485.7 -33.9 L500.0 -49.5 L520.2 -55.2 L537.1 -53.5Z"/><path d="M418.5 186.1 L426.5 176.5 L441.4 171.2 L452.6 162.8 L456.1 167.8 L476.3 183.3 L483.2 183.2 L486.2 192.4 L495.3 196.4 L507.5 211.3 L535.6 219.7 L534.3 232.7 L537.9 243.8 L545.8 253.2 L560.2 257.1 L576.3 265.3 L586.9 276.5 L601.9 270.2 L615.4 271.7 L616.1 286.1 L639.0 270.9 L649.9 256.9 L664.5 243.2 L674.6 225.9 L686.0 217.3 L701.1 236.5 L729.0 262.5 L740.2 263.5 L750.4 257.2 L762.5 256.9 L763.7 296.5 L759.2 285.2 L752.5 285.2 L753.0 296.3 L741.2 302.3 L729.5 304.0 L718.8 322.5 L712.4 320.2 L693.3 327.3 L687.1 322.2 L677.7 343.8 L664.8 343.7 L652.5 348.8 L647.0 366.4 L637.5 372.4 L611.5 406.3 L590.3 425.8 L585.6 422.1 L572.8 423.5 L566.1 408.7 L560.0 407.0 L539.1 415.0 L532.7 407.7 L532.0 393.2 L528.7 386.0 L516.2 376.3 L510.9 361.3 L491.9 362.0 L487.4 366.5 L476.7 366.0 L459.2 360.8 L449.9 354.8 L443.3 345.8 L441.7 331.0 L453.6 329.7 L463.7 321.7 L457.2 295.1 L460.9 279.6 L460.0 261.1 L446.1 252.1 L439.2 224.9 L433.2 216.7 L434.4 195.9 L424.2 197.5 L418.5 186.1Z"/><path d="M762.5 256.9 L797.3 241.5 L814.1 236.1 L825.9 238.0 L850.9 250.3 L864.0 245.7 L870.1 238.1 L885.1 233.5 L905.2 234.3 L925.6 247.2 L924.2 254.4 L927.5 274.5 L924.1 287.1 L930.1 292.9 L929.0 306.6 L914.1 327.3 L914.9 331.6 L930.3 349.5 L928.3 354.1 L912.4 357.1 L902.3 375.7 L898.0 396.1 L869.8 399.9 L874.6 409.1 L874.2 424.7 L868.4 436.2 L868.0 446.0 L862.9 450.6 L833.1 464.0 L805.5 455.9 L788.2 453.6 L786.8 425.9 L782.6 410.9 L761.7 377.7 L755.5 344.2 L757.7 335.4 L766.3 322.1 L767.2 314.6 L763.7 296.5 L762.5 256.9Z"/><path d="M590.3 425.8 L611.5 406.3 L637.5 372.4 L647.0 366.4 L652.5 348.8 L664.8 343.7 L677.7 343.8 L687.1 322.2 L693.3 327.3 L712.4 320.2 L718.8 322.5 L729.5 304.0 L741.2 302.3 L753.0 296.3 L752.5 285.2 L759.2 285.2 L763.7 296.5 L767.2 314.6 L766.3 322.1 L757.7 335.4 L755.5 344.2 L761.7 377.7 L782.6 410.9 L786.8 425.9 L788.2 453.6 L765.0 506.7 L760.3 504.3 L719.7 496.9 L715.4 494.7 L678.8 460.3 L658.2 448.4 L643.0 448.9 L624.4 460.4 L613.7 462.3 L591.0 454.1 L590.3 425.8Z"/><path d="M788.2 453.6 L805.5 455.9 L833.1 464.0 L862.9 450.6 L868.0 446.0 L879.5 457.8 L876.6 463.5 L871.7 496.2 L868.8 506.8 L902.5 507.7 L911.4 505.4 L914.3 513.2 L914.3 536.9 L907.8 562.9 L898.8 581.2 L874.4 623.8 L860.3 652.3 L837.0 656.2 L808.6 666.8 L784.6 670.6 L767.7 670.0 L746.7 663.9 L709.5 645.8 L746.3 564.6 L770.7 509.4 L765.0 506.7 L788.2 453.6Z"/><path d="M591.0 454.1 L613.7 462.3 L624.4 460.4 L643.0 448.9 L658.2 448.4 L678.8 460.3 L715.4 494.7 L719.7 496.9 L760.3 504.3 L765.0 506.7 L770.7 509.4 L746.3 564.6 L709.5 645.8 L682.7 630.3 L675.1 622.8 L671.7 630.5 L614.1 601.9 L596.3 607.4 L582.2 618.7 L560.3 601.7 L541.3 598.7 L537.3 588.4 L538.2 578.9 L541.9 560.6 L549.1 558.5 L567.5 536.7 L569.7 525.0 L577.7 518.0 L589.1 516.5 L592.1 501.7 L601.3 493.5 L602.9 484.5 L591.9 483.7 L591.0 454.1Z"/><path d="M538.2 578.9 L537.3 588.4 L541.3 598.7 L560.3 601.7 L582.2 618.7 L549.9 651.5 L536.5 665.0 L529.2 679.6 L520.8 688.0 L500.4 701.5 L469.6 719.5 L462.4 715.1 L444.9 715.9 L436.6 722.1 L381.1 719.1 L355.4 707.8 L341.1 697.8 L330.4 686.6 L321.6 670.6 L317.2 655.0 L306.0 644.4 L311.4 619.6 L333.6 613.5 L354.5 588.8 L359.3 572.3 L365.4 568.4 L371.5 557.9 L378.7 553.2 L373.2 545.1 L385.1 533.3 L408.1 534.4 L423.5 537.8 L425.9 529.5 L438.0 536.6 L449.4 538.2 L455.5 535.0 L464.0 545.2 L472.8 545.4 L490.8 564.3 L502.2 552.2 L517.1 553.7 L522.6 550.2 L524.8 569.0 L533.4 579.7 L538.2 578.9Z"/><path d="M591.0 454.1 L591.9 483.7 L602.9 484.5 L601.3 493.5 L592.1 501.7 L589.1 516.5 L577.7 518.0 L569.7 525.0 L567.5 536.7 L549.1 558.5 L541.9 560.6 L538.2 578.9 L533.4 579.7 L524.8 569.0 L522.6 550.2 L517.1 553.7 L502.2 552.2 L490.8 564.3 L472.8 545.4 L464.0 545.2 L455.5 535.0 L449.4 538.2 L438.0 536.6 L425.9 529.5 L423.5 537.8 L408.1 534.4 L385.1 533.3 L373.2 545.1 L370.7 527.8 L375.7 523.0 L369.9 512.1 L377.5 510.0 L389.3 501.0 L398.9 497.9 L388.3 480.2 L397.0 470.1 L410.7 465.5 L428.2 465.3 L467.9 470.5 L495.7 467.8 L513.3 463.8 L563.8 462.8 L580.4 454.2 L591.0 454.1Z"/><path d="M406.7 182.0 L418.5 186.1 L424.2 197.5 L434.4 195.9 L433.2 216.7 L439.2 224.9 L446.1 252.1 L460.0 261.1 L460.9 279.6 L457.2 295.1 L463.7 321.7 L453.6 329.7 L441.7 331.0 L443.3 345.8 L449.9 354.8 L459.2 360.8 L476.7 366.0 L487.4 366.5 L491.9 362.0 L510.9 361.3 L516.2 376.3 L528.7 386.0 L532.0 393.2 L532.7 407.7 L539.1 415.0 L560.0 407.0 L566.1 408.7 L572.8 423.5 L585.6 422.1 L590.3 425.8 L591.0 454.1 L580.4 454.2 L563.8 462.8 L513.3 463.8 L495.7 467.8 L467.9 470.5 L428.2 465.3 L410.7 465.5 L397.0 470.1 L388.3 480.2 L341.6 422.1 L349.6 413.7 L363.5 405.8 L352.9 395.9 L358.9 372.1 L358.7 365.4 L351.5 348.9 L354.4 335.0 L343.5 333.6 L338.7 325.3 L341.6 306.4 L338.6 297.4 L330.3 291.7 L328.1 287.6 L332.4 272.9 L330.3 254.6 L326.6 247.5 L331.5 242.2 L335.5 230.2 L336.7 215.6 L353.0 213.1 L363.0 199.1 L397.7 191.3 L406.7 182.0Z"/></g><g id="gul"><text x="1048" y="546">강동구</text><text x="944" y="777">송파구</text><text x="768" y="818">강남구</text><text x="640" y="926">서초구</text><text x="307" y="922">관악구</text><text x="317" y="786">동작구</text><text x="174" y="680">영등포구</text><text x="156" y="953">금천구</text><text x="-18" y="802">구로구</text><text x="-147" y="505">강서구</text><text x="-16" y="665">양천구</text><text x="187" y="489">마포구</text><text x="296" y="405">서대문구</text><text x="240" y="254">은평구</text><text x="788" y="88">노원구</text><text x="619" y="7">도봉구</text><text x="544" y="122">강북구</text><text x="570" y="291">성북구</text><text x="852" y="334">중랑구</text><text x="703" y="384">동대문구</text><text x="836" y="544">광진구</text><text x="629" y="534">성동구</text><text x="444" y="610">용산구</text><text x="487" y="516">중구</text><text x="434" y="338">종로구</text></g>
+    <path id="rv" d="M-300 300 C-100 400 0 431 107 512 S180 545 214 562 S260 600 286 616 S330 655 357 670 S410 690 429 697 S480 707 500 706 S550 680 571 665 S620 630 643 620 S690 600 714 593 S760 600 786 607 S830 645 857 652 S900 635 929 629 S1100 600 1300 580" fill="none" stroke="var(--river)" stroke-width="40" stroke-linecap="round"/>
+    <text x="470" y="745" class="lbl" style="font-size:18px;font-weight:600;fill:var(--mute)">한강</text>
+    <g id="route"></g><g id="layer"></g>
+  </svg>
+  <button class="mbtn back" id="back">← 서울 전체</button><button class="mbtn allt" id="allt"></button>
+  <div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div>
+  </div>
+<div class="wrap mleg"><span><i style="background:var(--ex)"></i>전시·팝업</span><span><i style="background:var(--pop)"></i>공간</span><span><i style="background:var(--eat)"></i>카페·식당</span><span><i style="background:var(--hot)"></i>시즌 핫스팟</span><em>두 손가락으로 확대 · 겹친 카드를 누르면 펼쳐져요</em></div>
+
+<style>
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px 6px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.row::-webkit-scrollbar{display:none}
+.row+.row{margin-top:4px}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.chip small{font-weight:500;color:var(--mute);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.chip.s{min-height:34px;font-size:13px;font-weight:500}
+:focus-visible{outline:3px solid var(--ex);outline-offset:2px}
+</style>
+<div class="wrap filters"><div class="row" id="areaRow"></div><div class="row" id="catRow"></div></div>
+
+<style>
+.sec{padding:16px 0 0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(4vw,16px);max-width:820px;margin:0 auto}
+.sh h2{margin:0;font-size:18px;font-weight:800}.sh h2 span{color:var(--mute);font-weight:500;font-size:13px;margin-left:6px}
+.nav{display:flex;gap:6px}.nav button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+.track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(4vw,16px) 14px;scroll-padding:0 max(4vw,16px);scrollbar-width:none;max-width:820px;margin:0 auto}
+.track::-webkit-scrollbar{display:none}
+.card{flex:none;width:min(62vw,220px);scroll-snap-align:start;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.card.on{border-color:var(--ink);transform:translateY(-2px)}
+.poster{position:relative;height:128px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;cursor:pointer}
+.poster .pt{font-size:21px;line-height:1.08;font-weight:800;letter-spacing:-.02em;position:relative;text-wrap:balance}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;border:2px solid #fff;z-index:1}
+.fav{position:absolute;left:6px;top:6px;z-index:1;width:40px;height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
+.fav svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px #0006)}
+.fav path{fill:#0003;stroke:#fff;stroke-width:2}.fav[aria-pressed=true] path{fill:var(--ex)}
+.cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute)}
+.dd{font-weight:800;color:var(--ink);white-space:nowrap}.dd.soon{color:var(--ex)}
+.hook{font-size:15px;line-height:1.3;font-weight:800;margin:0}
+.why{margin:0;font-size:13px;line-height:1.4;color:var(--mute)}
+.tag{font-size:11px;font-weight:700;color:var(--ex);white-space:nowrap}
+.go{margin-top:auto;min-height:38px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;text-decoration:none}
+.empty{padding:36px 16px;text-align:center;color:var(--mute)}
+.p-lines::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 6px,#0001 6px 7px)}
+.p-mirror::before{content:"";position:absolute;width:140px;height:140px;right:-30px;top:-30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b9c2cf 40%,#5d6673 75%)}
+.p-bottle::before{content:"";position:absolute;right:14px;bottom:0;width:100px;height:96px;background:linear-gradient(#0000 30%,#8a7e72 30%) 0 100%/24px 100% no-repeat,linear-gradient(#0000 10%,#a99c8d 10%) 30px 100%/26px 100% no-repeat,linear-gradient(#0000 45%,#6f655c 45%) 62px 100%/34px 100% no-repeat}
+.p-fabric::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff5 0 30%,#0000 30% 55%,#fff3 55% 70%,#0000 70%)}
+.p-cake::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff8 0 6px,#0000 7px) 0 0/28px 28px}
+.p-moon::before{content:"";position:absolute;width:70px;height:70px;right:44px;top:18px;border-radius:50%;background:#ffd84a;box-shadow:-14px 6px 0 -4px #1f3fa8 inset}
+.p-grid::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 0 23px,#ffffff26 23px 24px) 0 0/24px 24px,linear-gradient(90deg,#0000 0 23px,#ffffff26 23px 24px) 0 0/24px 24px}
+.p-stripe::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#0000 0 14px,#ffffff22 14px 22px)}
+.p-circle::before{content:"";position:absolute;width:150px;height:150px;right:-40px;bottom:-50px;border-radius:50%;background:currentColor;opacity:.16}
+.p-dots::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,currentColor 0 2px,#0000 2.5px) 0 0/16px 16px;opacity:.18}
+.sec.season{background:var(--pine);color:#fff;margin-top:14px;padding-top:18px}
+.sec.season .sh h2{color:#fff}.sec.season .sh h2 span{color:#ffffffb0}
+.sec.season .sh p{margin:2px 0 0;font-size:13px;color:#ffffffc0}
+.sec.season .flag{display:inline-block;font-size:11px;font-weight:800;background:var(--hot);color:#fff;border-radius:99px;padding:2px 8px;margin-bottom:6px}
+.sec.season .nav button{background:transparent;border-color:#ffffff55;color:#fff}
+.sec.season .card{border-color:#ffffff30;color:var(--ink)}
+.chip.x{border-color:var(--hot);color:var(--hot)}.chip.x[aria-pressed=true]{background:var(--hot);color:#fff;border-color:var(--hot)}
+.kind.x{background:var(--hot);color:#fff}
+.kind{position:absolute;left:44px;top:13px;z-index:1;font-size:11px;font-weight:800;background:#fff;color:#111;border-radius:99px;padding:2px 8px}
+.p-blank::before{content:"";position:absolute;inset:10px;border:2px dashed #0003;border-radius:10px}
+.foot{padding-block:16px 20px;font-size:12px;color:var(--mute)}.foot p{margin:0 0 3px}
+</style>
+<div id="secs"></div>
+<div class="wrap foot"><p id="asof"></p><p>포스터 칸은 공식 이미지를 넣기 전 임시 그래픽이에요. 종료된 곳은 자동으로 사라져요.</p></div>
+</section>
+
+<section class="view" id="v-course" hidden>
+<style>
+.course{border-top:2px solid var(--ink);padding:18px 0 8px}
+.course h2{margin:0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.course .cs{margin:4px 0 12px;color:var(--mute);font-size:14px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:54px 30px minmax(0,1fr);gap:0 10px;padding-bottom:14px;position:relative}
+.steps .tm{font-size:15px;font-weight:800;white-space:nowrap;padding-top:3px}
+.steps .dt{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;position:relative;z-index:1}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:77px;top:28px;bottom:0;border-left:2px dashed var(--line)}
+.steps b{display:block;font-size:16px}.steps span{font-size:14px;color:var(--mute)}
+.cbtn{min-height:44px;width:100%;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);font-size:15px;font-weight:700;margin:6px 0 10px}
+</style>
+<div class="wrap"><h1 class="vh">이번 달 코스</h1></div>
+<div class="wrap" id="courses"></div>
+</section>
+
+<section class="view" id="v-my" hidden>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:6px 0 20px}
+.grid .card{width:auto}
+.my-empty{padding:60px 20px;text-align:center;color:var(--mute)}
+.my-empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+</style>
+<div class="wrap" id="favs"></div>
+</section>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{flex:1;max-width:200px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);text-decoration:none}
+.tabs a[aria-current=page]{color:var(--ink)}.tabs a[aria-current=page] svg{stroke:var(--ex)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav class="tabs" aria-label="메뉴">
+  <a href="#pick" data-v="pick"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg>매거진</a>
+  <a href="#map" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>지도</a>
+  <a href="#course" data-v="course"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>코스</a>
+  <a href="#my" data-v="my"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>저장<b class="tb" id="tb"></b></a>
+</nav>
+<div id="art" class="art" hidden role="dialog" aria-modal="true" aria-label="읽기"></div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="장소 소개"></div>
+<div id="toast" class="toast" role="status"></div>
+<div id="hint" class="hint" role="status"><span><b>첫 장소를 저장했어요</b>지금 쓰는 브라우저에만 남아요.</span><button data-hintgo>저장한 곳 보기</button></div>
+<nav hidden>
+</nav>
+
+<style>
+/* MINIMAL PASS — 얇은 선, 무채색, 작은 글자, 색은 꼭 필요한 곳에만 */
+:root{--ex:#1a1a1a;--pop:#44617f;--eat:#6d7a5a;--hot:#d92d20;--line:light-dark(#ededed,#222);--land:light-dark(#ffffff,#161616);--out:light-dark(#f2f2f0,#0d0d0d);--gu:light-dark(#e2e2de,#2c2c2c);--river:light-dark(#e3edf5,#1a2630)}
+:root[data-theme=dark],:root{--ex:light-dark(#1a1a1a,#e8e8e8)}
+body{font-size:15px;letter-spacing:-.01em}
+.bar{padding-block:18px 14px}
+.bar h1{font-size:17px;font-weight:700}
+.bar h1 small{font-size:11px;font-weight:500;letter-spacing:.02em;margin-bottom:4px}
+.count{font-size:12px;color:var(--mute)}.count b{font-size:12px;color:var(--ink);font-weight:700;margin-right:1px}
+.mapbox{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lbl{font-weight:600}
+.zoom{box-shadow:none;border:1px solid var(--line);border-radius:10px}
+.zoom button{width:36px;height:36px;font-size:17px;font-weight:400}
+.mbtn.back{box-shadow:none;border:1px solid var(--line);min-height:34px;font-size:12px;font-weight:600;padding:0 12px}
+.pin .dot{stroke-width:3px}
+.bub .m{filter:drop-shadow(0 1px 3px #0002)}
+.mleg{font-size:11px;color:var(--mute);gap:4px 14px;padding-top:10px}.mleg i{width:7px;height:7px}
+.filters{border-bottom:0;padding-block:12px 4px}
+.chip{min-height:32px;padding:0 12px;border-width:1px;font-size:13px;font-weight:500}
+.chip small{font-size:11px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#catRow{gap:18px;border-bottom:1px solid var(--line);padding-bottom:0;margin-top:10px}
+#catRow .chip{border:0;border-radius:0;padding:0 0 8px;min-height:30px;background:none;color:var(--mute);font-size:13px;font-weight:600}
+#catRow .chip[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink);background:none}
+#catRow .chip.x{color:var(--hot)}#catRow .chip.x[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--hot);color:var(--hot);background:none}
+.sec{padding-top:26px}
+.sh h2{font-size:15px;font-weight:700}.sh h2 span{font-size:12px;font-weight:400}
+.nav button{width:30px;height:30px;border-width:1px;font-size:14px}
+.track{gap:14px;padding-top:12px;padding-bottom:6px}
+.card{width:min(56vw,200px);border:0;border-radius:0;background:none}
+.card.on{transform:none}.card.on .poster{outline:2px solid var(--ink);outline-offset:2px}
+.poster{height:auto;aspect-ratio:4/5;border-radius:10px;padding:12px}
+.poster .pt{font-size:19px;font-weight:700}
+.badge{width:22px;height:22px;border-width:0;right:8px;top:8px;background:#0000!important}
+.badge svg{filter:drop-shadow(0 0 2px #0006)}
+.kind{left:auto;right:8px;top:auto;bottom:8px;font-size:10px;font-weight:700;background:#fffffff0}
+.fav{left:2px;top:2px}
+.cb{padding:10px 2px 0;gap:3px}
+.meta{font-size:11px}
+.hook{font-size:14px;font-weight:700;line-height:1.35}
+.why{font-size:12px}
+.go{margin-top:6px;min-height:0;height:auto;display:inline-flex;justify-content:flex-start;background:none!important;color:var(--ink)!important;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.sec.season{background:none;color:inherit;margin-top:0;padding-top:26px}
+.sec.season .sh h2{color:var(--ink)}.sec.season .sh h2 span{color:var(--mute)}
+.sec.season .sh p{color:var(--mute);font-size:12px}
+.sec.season .flag{background:none;color:var(--hot);padding:0;font-size:11px}
+.sec.season .flag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hot);margin-right:6px;vertical-align:1px;animation:beat 1.4s ease-in-out infinite}
+.sec.season .nav button{border-color:var(--line);color:var(--ink)}
+.sec.season .card{border:0}
+.foot{border-top:1px solid var(--line);margin-top:20px}
+.course{border-top:1px solid var(--line)}.course h2{font-size:19px;font-weight:700}
+.steps .tm{font-size:13px;font-weight:600;color:var(--mute)}.steps b{font-size:15px;font-weight:600}
+.steps .dt{width:22px;height:22px;margin-left:3px}
+.steps li:not(:last-child)::after{left:74px;top:24px;border-left:1px solid var(--line)}
+.cbtn{border-width:1px;min-height:40px;font-size:13px;font-weight:600}
+.tabs{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px)}
+.tabs a{font-size:11px;font-weight:500;min-height:56px}
+.tabs svg{width:21px;height:21px;stroke-width:1.6}
+.tabs a[aria-current=page] svg{stroke:var(--ink)}
+.tabs a[aria-current=page]{font-weight:700}
+.my-empty b{font-size:15px}
+
+.hot .rip{animation:rip 3.6s ease-out infinite;stroke-width:2px!important;opacity:.5}
+.hot .rip.b{display:none}
+.bub.hot .rip{display:none}
+.pin.hot .dot,.bub.hot .m{animation:none}
+@keyframes rip{0%{transform:scale(1);opacity:.5}70%,100%{transform:scale(1.9);opacity:0}}
+.sec.season .flag::before{animation:none}
+</style>
+<style>
+.gd{padding-top:6px}.gk{margin:0;font-size:11px;color:var(--mute);font-weight:600}
+.gt{margin:6px 0 6px;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.gb{margin:0;font-size:14px;color:var(--mute);max-width:44ch}
+.gtrack .card{width:min(66vw,250px)}
+.sl{margin:26px 0 0;font-size:15px;font-weight:700}
+.ctrack{gap:12px}
+.ccard{flex:none;width:min(70vw,260px);scroll-snap-align:start;text-align:left;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:4px;font:inherit;color:inherit}
+.ccard b{font-size:14px;margin-top:6px}.ccard span{font-size:12px;color:var(--mute)}.ccard em{font-style:normal;font-size:12px;line-height:1.45}
+.cover{display:grid;gap:3px;border-radius:10px;overflow:hidden;aspect-ratio:3/2}
+.cover.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.cover.n3 .th:first-child{grid-row:span 2}
+.cover.n2{grid-template-columns:1fr 1fr}.cover.n1{grid-template-columns:1fr}
+.th{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:8px;min-height:0}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th span{position:relative;font-weight:700;font-size:13px;line-height:1.1}
+.th.sm{width:52px;height:64px;border-radius:6px;padding:4px;flex:none}.th.sm span{font-size:9px}.th.none{background:var(--line)}
+.course .cover{margin-bottom:14px;aspect-ratio:16/10}
+.gets{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gets li{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.steps li{grid-template-columns:44px 52px minmax(0,1fr);gap:0 12px;padding-bottom:14px}
+.steps li:not(:last-child)::after{left:70px;top:66px;bottom:2px}
+.steps .tm{padding-top:2px}
+.mbtn.allt{left:12px;bottom:12px;top:auto;position:absolute;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;box-shadow:none}
+</style>
+<style>
+.ss{margin:3px 0 0;font-size:12px;color:var(--mute)}
+.dd.pk{color:var(--ink);font-weight:700}
+.evl{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.evl li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.evl b{font-size:14px;font-weight:600}.evl span{font-size:12px;color:var(--mute)}
+.mhead{padding-bottom:10px}
+.mhead .sl{margin-top:8px;font-size:20px}
+.mhead+.mapbox,#guide+.mapbox{margin-top:12px}
+</style>
+<style>
+.vc{font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}
+.vh{font-size:22px;font-weight:700;margin:22px 0 4px;letter-spacing:-.02em}
+.lab{margin:28px 0 10px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mute)}
+.gt{font-size:24px}
+.best .card{width:min(72vw,280px)}
+.card{cursor:pointer}.card .cb{padding-bottom:2px}
+.plist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.prow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;color:inherit;cursor:pointer}
+.prow>span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.prow b{font-size:14px;font-weight:600}.prow em{font-style:normal;font-size:13px;line-height:1.35}.prow small{font-size:11px;color:var(--mute);line-height:1.4}
+.mycta{border:1px dashed var(--gu);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:2px}.mycta b{font-size:13px}.mycta span{font-size:12px;color:var(--mute)}
+.mycard{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.mythumbs{display:flex;flex:none}.mythumbs .th{width:40px;height:50px;border-radius:6px;margin-left:-14px;border:2px solid var(--bg);padding:0}.mythumbs .th:first-child{margin-left:0}.mythumbs .th span{display:none}
+.mycard>span{display:flex;flex-direction:column;min-width:0;flex:1}.mycard b{font-size:14px}.mycard em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mycard i{font-style:normal;font-size:20px;color:var(--mute)}
+.pin.fv .dot{stroke:var(--hot);stroke-width:6px}
+body.lock{overflow:hidden}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
+.sheet[hidden]{display:none}
+.sbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 8px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);font-size:13px;font-weight:600}
+.sx{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1}
+.shero{position:relative;aspect-ratio:4/5;max-height:62vh;width:100%;overflow:hidden;display:flex;align-items:flex-end;padding:20px;max-width:820px;margin:0 auto}
+.shero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shero .pt{position:relative;font-size:34px;font-weight:700;line-height:1.05}
+.sbody h2{font-size:22px;line-height:1.3;margin:8px 0 8px;font-weight:700;letter-spacing:-.02em}
+.smeta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:16px 0 0;font-size:12px;color:var(--mute)}
+.smeta .pk{color:var(--ink);font-weight:800}
+.sdesc{font-size:15px;line-height:1.6;margin:0}.snote{font-size:13px;color:var(--mute);margin:8px 0 0}.sdate{font-size:13px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.sact{display:flex;gap:8px;margin-top:18px}.sact.col{flex-direction:column;margin-top:22px}
+.sbtn{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;cursor:pointer}
+.sbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sbtn.fav2[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}.sbtn.fav2[aria-pressed=true] svg{fill:var(--hot)}
+.sbtn.wide{flex-direction:row;width:100%;font-size:14px;margin-top:10px}.sbtn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scourse{display:flex;gap:12px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:8px;background:none;font:inherit;color:inherit;text-align:left;margin-bottom:8px;cursor:pointer}
+.scourse .cover{width:96px;flex:none;aspect-ratio:1}.scourse>span{display:flex;flex-direction:column}.scourse b{font-size:14px}.scourse em{font-style:normal;font-size:12px;color:var(--mute)}
+.mysteps{list-style:none;margin:14px 0 0;padding:0}
+.mysteps li{display:flex;align-items:center;gap:6px}.mysteps li .prow{flex:1}
+.mctl{display:flex;gap:4px}.mctl button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px}
+#favs .cover{margin-top:14px;aspect-ratio:16/9}
+.steps li.tap{cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font-size:13px;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.copybox{position:sticky;top:56px;z-index:3;margin:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.copybox p{margin:0 0 6px;font-size:13px}.copybox textarea{width:100%;height:120px;font:13px/1.4 inherit}.copybox button{margin-top:6px;min-height:36px;padding:0 14px}
+</style>
+<style>
+/* 상세 패널: 항상 오른쪽에서 열림 (폰 80%, 넓은 화면 절반) */
+.sheet{inset:0 0 0 auto;width:min(84vw,520px);height:auto;border-radius:0;border-left:1px solid var(--line);box-shadow:-10px 0 30px #0003;padding-bottom:calc(40px + env(safe-area-inset-bottom));animation:side .25s ease-out}
+@keyframes side{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet .sbar{border-radius:0}
+.sheet .shero{aspect-ratio:4/3;max-height:42vh}
+.sx{font-size:22px}
+.sact .sbtn{font-size:11px}
+@media(min-width:700px){.sheet{width:min(50vw,520px)} body.po .view{margin-right:min(50vw,520px)}body.po .tabs{right:min(50vw,520px)}}
+.card.cur .poster{outline:2px solid var(--ink);outline-offset:2px}.prow.cur{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ty{font-weight:700;color:var(--ink)}
+.per{margin:2px 0 0;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.per.soon{color:var(--hot);font-weight:600}
+</style>
+<style>
+/* 상세 패널 미니멀: 문장은 두 줄, 나머지는 표로 */
+.spk{margin:22px 0 0;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sbody h2{font-size:21px;font-weight:600;margin:6px 0 6px;text-wrap:balance;word-break:keep-all}
+.sdesc{font-size:14px;color:var(--mute);line-height:1.55}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.facts div{padding:10px 0;border-bottom:1px solid var(--line)}
+.facts div:nth-child(odd){padding-right:12px}
+.facts dt{font-size:10px;letter-spacing:.08em;color:var(--mute);margin-bottom:2px}
+.facts dd{margin:0;font-size:13px;font-weight:500}
+.snoteb{margin-top:14px;font-size:13px}.snoteb summary{cursor:pointer;color:var(--mute)}.snoteb p{line-height:1.6}
+.sbody .lab{margin-top:34px}
+.sact{margin-top:20px}
+.sbtn{border-radius:10px;min-height:44px}
+</style>
+<style>
+.gal{position:absolute;inset:0}
+.gtk{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gtk::-webkit-scrollbar{display:none}
+.gtk img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;position:static!important}
+.gdots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.gdots i{width:5px;height:5px;border-radius:50%;background:#ffffff80;transition:.2s}.gdots i.on{background:#fff;width:14px;border-radius:3px}
+.gar{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:#ffffffcc;color:#111;font-size:18px;display:grid;place-items:center;cursor:pointer}
+.gar.l{left:10px}.gar.r{right:10px}
+@media(hover:none){.gar{display:none}}
+.card .kind{z-index:2}.card .fav{z-index:3}
+</style>
+<style>
+.dist{font-weight:700;color:var(--ink);font-size:11px}
+.mysteps li{border-bottom:1px solid var(--line)}.mysteps li .prow{border-bottom:0}
+.rt{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.rth{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.rth b{font-size:16px}.rth span{font-size:12px;color:var(--mute)}
+.rt .cover{aspect-ratio:16/8}
+.rt .sact{flex-direction:column;gap:0}
+</style>
+<style>
+.prw{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.prw .prow{border-bottom:0;flex:1;min-width:0}
+.rfav{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
+.rfav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.rfav[aria-pressed=true]{color:var(--hot)}.rfav[aria-pressed=true] svg{fill:var(--hot)}
+.steps li{grid-template-columns:44px 52px minmax(0,1fr) 44px}
+.fav{width:44px;height:44px}.fav svg{width:26px;height:26px}
+</style>
+<style>
+/* 고급화: 세리프 제목, 로고, 사진 그리드, 덜어낸 지도 탭 */
+.brand{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.logo{height:22px;width:auto;display:block}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.brand span{font-size:11px;color:var(--mute);letter-spacing:.04em}
+.gt{font-size:26px;line-height:1.3;margin-top:18px;word-break:keep-all}
+.hook{font-size:15px;line-height:1.4}
+.sbody h2{font-size:22px;line-height:1.4}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px}
+.pc{cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pci{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#efefec;margin-bottom:8px;display:flex;align-items:flex-end;padding:10px}
+.pci img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pci span{position:relative;font-size:12px;color:#7a7a76;font-weight:600}
+.pci .rfav{position:absolute;top:2px;right:2px;color:#fff}.pci .rfav svg{filter:drop-shadow(0 1px 2px #0006);fill:#0002}
+.pci .rfav[aria-pressed=true] svg{fill:var(--hot);stroke:var(--hot)}
+.pc b{font-size:13px;font-weight:600}.pc em{font-style:normal;font-size:14px;line-height:1.35}.pc small{font-size:11px;color:var(--mute)}
+.poster .pt,.shero .pt,.th span{font-weight:600;font-size:15px}
+.mleg{display:none!important}
+.qbox{display:flex;align-items:center;gap:8px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+.qbox svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:1.8;flex:none}
+.qbox input{flex:1;border:0;background:none;font:inherit;font-size:16px;min-height:44px;color:var(--ink);outline:none}
+.qr{margin-top:6px;border-top:1px solid var(--line)}
+#areaRow .chip{border:0;background:none;padding:0 10px 0 0;min-height:30px;color:var(--mute);font-weight:500}
+#areaRow .chip[aria-pressed=true]{color:var(--ink);background:none;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+#areaRow .chip small{display:none}
+.tabs a{position:relative}
+.tb{position:absolute;top:8px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--hot);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.tb[hidden]{display:none}
+</style>
+<style>
+.mini{position:absolute;inset:0;width:100%;height:100%;background:var(--out)}
+.mini use{pointer-events:none}
+.npl{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:1px;color:var(--ink)}
+.npl b{font-size:13px;font-weight:700;line-height:1.25;text-shadow:0 0 6px var(--land),0 0 2px var(--land)}
+.npl span{font-size:11px;color:var(--mute)}
+.shero .npl b{font-size:18px}
+.poster,.shero,.th,.pci{background:var(--out)!important}
+.poster:has(.mini)::before,.shero:has(.mini)::before,.th:has(.mini)::before{display:none}
+</style>
+<style>
+body{word-break:keep-all;overflow-wrap:break-word}
+.gt{margin-top:22px;font-size:26px;line-height:1.3}
+.pts{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pts li{font-size:14px;padding-left:14px;position:relative;line-height:1.45}
+.pts li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.facts .w{grid-column:1/-1;padding-right:0!important}
+.tip{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--mute);display:flex;gap:8px}
+.tip b{font-size:10px;letter-spacing:.1em;color:var(--ink);padding-top:2px;flex:none}
+.card .hook,.prow em,.pc em{text-wrap:pretty}
+</style>
+<style>
+.course .cs{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.cg{margin:10px 0 0;font-size:13px;line-height:1.5}
+.cstep{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.cstep li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cstep li.tap{cursor:pointer}
+.cstep .th.cs{width:64px;height:64px;border-radius:8px;flex:none;padding:0}
+.cstep li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cstep small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cstep b{font-size:16px;font-weight:700;line-height:1.3}
+.cstep span{font-size:13px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.cstep li.rest{padding:8px 0 8px 78px}.cstep li.rest span{-webkit-line-clamp:2;color:var(--mute)}
+</style>
+<style>
+/* 무드 패스: 정보는 한 겹 뒤로, 사진은 한 톤으로 */
+.poster img,.pci img,.th img,.shero img,.cover img,.gtk img,.mythumbs img{filter:saturate(.78) contrast(.94) brightness(1.03) sepia(.06)}
+.gd{padding-bottom:6px}
+.lab{margin-top:40px;font-size:10px;letter-spacing:.18em}
+.best .card{width:min(82vw,340px)}
+.best .poster{border-radius:4px}
+.card .meta{font-size:11px}.card .meta .ty{font-weight:600}
+.card .hook{font-size:14px;font-weight:500;line-height:1.45}
+.pgrid{gap:28px 14px}.pci{border-radius:4px}.pc b{font-size:12px;font-weight:600;color:var(--mute)}.pc em{font-size:14px;font-weight:500}
+.poster{border-radius:4px}
+.course{border-top:0;padding-top:34px}
+.course .cover{border-radius:4px;aspect-ratio:4/3}
+.course h2{font-size:20px;margin-top:14px}
+.cstep{border-top:0;margin-top:14px}.cstep li{border-bottom:0;padding:9px 0}
+.cstep .th.cs{width:56px;height:70px;border-radius:3px}
+.cstep b{font-size:15px;font-weight:600}
+.cstep li.rest{display:none}
+.cbtn{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:40px;width:auto;padding:0;font-size:13px;color:var(--mute);margin-top:4px}
+.more{margin-top:18px;border-top:1px solid var(--line)}
+.more summary{list-style:none;cursor:pointer;padding:14px 0;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--mute);display:flex;justify-content:space-between}
+.more summary::-webkit-details-marker{display:none}.more summary::after{content:"+";font-weight:400;font-size:16px;line-height:1}
+.more[open] summary::after{content:"–"}
+.more .facts{margin-top:0}
+.pts{margin-top:18px}
+.sbody h2{margin-top:10px}
+.sdesc{margin-bottom:2px}
+</style>
+<style>
+.lcount{font-size:11px;letter-spacing:.06em;color:var(--mute);margin:18px 0 12px}
+.pc small.soon{color:var(--hot);font-weight:600}
+#v-map .sec,#v-map .season{display:none}
+.rtw[hidden]{display:none}
+</style>
+<style>
+
+.pkt{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--ink);margin-right:7px;padding-right:7px;border-right:1px solid var(--gu)}
+.x-pkb{position:absolute;left:10px;top:10px;z-index:2;font-style:normal;display:flex;align-items:center;gap:6px;padding:5px 9px 5px 8px;border-radius:99px;background:#1a1a1a66;backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);border:.5px solid #ffffff40;color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.22em}
+.x-pkb img{height:9px;width:auto;filter:invert(1);position:static!important}
+.pkr{fill:none;stroke:var(--ink);opacity:.55}
+</style>
+<style>
+.pkc{position:absolute;left:0;top:0;z-index:2;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.24em;color:#fff;background:#111111b3;padding:5px 8px 5px 10px;border-bottom-right-radius:4px}
+#v-pick .pkc{display:none}
+.brand{padding-top:14px!important;padding-bottom:14px!important}
+.bact{display:flex;gap:2px;margin-right:-10px}
+.bact button{width:40px;height:40px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.bact svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gt{margin-top:26px!important;margin-bottom:0}
+#guide .lab{margin-top:30px}
+#guide .gd+.wrap .lab{margin-top:26px}
+</style>
+<style>
+.wk{margin:8px 0 0;font-size:12px;color:var(--mute);letter-spacing:.02em}
+.igl{display:flex;align-items:center;gap:10px;margin-top:14px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+.igl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}.igl span{flex:1}.igl i{font-style:normal;color:var(--mute)}
+.follow{display:flex;flex-direction:column;gap:3px;position:relative;margin:34px 0 10px;padding:20px 18px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none}
+.follow b{font-size:15px}.follow span{font-size:12px;opacity:.7}.follow i{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;opacity:.7}
+.atrack{gap:12px}.atrack .ac{flex:none;width:min(44vw,190px);scroll-snap-align:start}
+.ac .aby{color:var(--ink)!important;font-size:14px!important;font-weight:700!important;letter-spacing:-.01em;line-height:1.3}
+.ac em{font-size:13px!important;color:var(--ink)}.ac small{color:var(--mute)}
+.alead{margin:-4px 0 0;font-size:13px;color:var(--mute)}
+.sarch{margin:18px 0 4px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sarch small{display:block;font-size:11px;color:var(--mute);letter-spacing:.04em}.sarch b{display:block;font-size:17px;margin:3px 0 6px}.sarch p{margin:0;font-size:14px;line-height:1.55}
+.amore{flex:none;width:min(44vw,190px);aspect-ratio:4/5;border:1px solid var(--line);border-radius:4px;background:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font:inherit;color:var(--ink);scroll-snap-align:start}.amore b{font-size:20px}.amore span{font-size:13px;color:var(--mute)}
+.sby{margin:22px 0 8px;font-size:13px;color:var(--mute);letter-spacing:.01em}.sby b{color:var(--ink);font-weight:700}
+#sheet .sdesc{font-size:15px;line-height:1.65;color:var(--ink);opacity:.86}
+#sheet .sdesc.s2{margin-top:8px;opacity:.6;font-size:14px}
+#sheet .more{margin-top:16px}#sheet .more summary{padding:11px 0;line-height:1;align-items:center}
+#sheet .more:not([open]){border-bottom:1px solid var(--line)}
+#sheet .sact{margin-top:14px}
+.gsub{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.lab .vol{font-weight:500;color:var(--mute);letter-spacing:.04em;margin-left:6px}
+.week{cursor:pointer}.week .wimg{position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--line)}.week .wimg img{width:100%;height:100%;object-fit:cover;display:block}
+.week .sby{margin:14px 0 4px}.week h4{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}.week p{margin:0;font-size:15px;line-height:1.6;opacity:.86}.week .wmore{display:inline-block;margin-top:10px;font-size:13px;color:var(--mute)}
+.alead.nx{margin:18px 0 0}
+.art{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.art .abar{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:52px;padding:0 8px;background:var(--bg);font-size:13px;font-weight:600;text-align:center}
+.art .abar button{background:none;border:0;color:inherit;font-size:20px;height:44px}
+.art .acov{display:block;width:100%;max-width:720px;margin:0 auto;aspect-ratio:4/5;object-fit:cover}
+.art .abody{max-width:600px;margin:0 auto;padding:28px 24px 80px}
+.art .akick{margin:0 0 12px;font-size:12px;color:var(--mute);letter-spacing:.06em}
+.art h1{margin:0 0 18px;font-size:30px;line-height:1.3;letter-spacing:-.03em;font-weight:800}
+.art .alede{margin:0 0 32px;font-size:17px;line-height:1.75;font-weight:500}
+.art h2{margin:36px 0 10px;font-size:18px;letter-spacing:-.02em}
+.art .abody>p{margin:0 0 16px;font-size:16px;line-height:1.85;opacity:.88}
+.art figure{margin:32px -24px}.art figure img{display:block;width:100%}.art figcaption{padding:8px 24px 0;font-size:12px;color:var(--mute)}
+.art .afacts{margin:40px 0 0;border-top:1px solid var(--line)}.art .afacts div{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.art .afacts dt{width:64px;flex:none;color:var(--mute)}.art .afacts dd{margin:0}
+.art .aact{display:flex;gap:8px;margin:24px 0 12px}.art .aact .sbtn{flex:1}
+
+.mast{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:-6px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}.mast b{color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.02em}.mast span::before{content:'· ';}
+.mcov{margin-top:18px}.mcov .ck{margin:0;font-size:11px;letter-spacing:.08em;color:var(--hot);font-weight:700}.mcov .cp{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.mcov .ct{margin:8px 0 10px;font-size:32px;line-height:1.22;letter-spacing:-.035em;font-weight:800;cursor:pointer;word-break:keep-all}
+.mcov .cd{margin:0 0 16px;font-size:15px;line-height:1.6;opacity:.82;word-break:keep-all}
+.mcov .cimg{cursor:pointer;margin:0 auto;max-width:720px}.mcov .cimg img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.crd{display:flex;justify-content:space-between;align-items:center;padding-top:12px;padding-bottom:4px}.cread{background:none;border:0;padding:6px 0;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}.crd span{font-size:11px;color:var(--mute)}
+.sec{margin-top:34px}.sech{display:flex;align-items:baseline;gap:10px;padding-top:14px;border-top:1px solid var(--line);margin-bottom:14px}.sech h2{margin:0;font-size:17px;letter-spacing:-.02em}.sech p{margin:0;font-size:12px;color:var(--mute)}
+.ac .rn{font-size:14px!important;font-weight:700!important;color:var(--ink)}.pc small.ra{color:var(--hot);font-weight:600}
+.pc .rn{font-size:14px;font-weight:700;line-height:1.35}.pc small.end{color:var(--hot);font-weight:600;margin-top:2px}
+.pc.fx .pci{outline:2px solid var(--hot);outline-offset:2px}.pc.fx b::after{content:' · 여기';color:var(--hot);font-weight:600}
+.art .abar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.art .abar{border-bottom:1px solid var(--line)}
+.art .aplace{margin:6px 0 10px;font-size:13px;color:var(--mute)}
+.art .ajump{background:none;border:0;padding:0;margin:-14px 0 24px;font:inherit;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.art .ainfo{margin-top:44px;padding-top:18px;border-top:1px solid var(--line)}.art .ainfo h3{margin:0;font-size:13px;letter-spacing:.04em}.art .ainfo .afacts{margin-top:10px}
+.art .ainfo .sbtn.wide{width:100%;margin-top:8px;flex-direction:column;gap:2px}.art .ainfo .sbtn small{font-size:11px;color:var(--mute);font-weight:400}
+.art .igl{margin-top:12px}
+.sart{display:block;background:none;border:0;padding:4px 0;margin:4px 0 10px;font:inherit;font-size:14px;font-weight:700;color:var(--hot);cursor:pointer}
+.hint{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:70;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
+.hint.on{opacity:1;transform:none;pointer-events:auto}.hint b{display:block;font-size:13px}.hint button{flex:none;background:var(--bg);color:var(--ink);border:0;border-radius:99px;padding:8px 12px;font:inherit;font-size:12px;font-weight:700}
+.vnote{margin:-6px 0 14px;font-size:12px;color:var(--mute)}
+.bub.on .m rect{stroke:var(--hot)!important;stroke-width:4px}
+
+.mcov .ck{color:var(--mute)!important;font-weight:600}
+.mcov .cimg{margin-top:4px}
+.mag{padding-top:20px}.mag p{margin:0 0 16px;font-size:16px;line-height:1.85;word-break:keep-all}.mag .cd{font-size:17px;font-weight:500;line-height:1.75;opacity:1}
+.cmore{display:block;width:100%;margin:8px 0 0;padding:16px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13px;color:var(--mute);text-align:left;cursor:pointer;min-height:48px}
+.mag h2{margin:36px 0 10px;font-size:18px;letter-spacing:-.02em}.mag figure{margin:28px -20px}.mag figure img,.art figure img{display:block;width:100%}.mag figcaption{padding:8px 20px 0;font-size:12px;color:var(--mute)}
+.mag .ainfo,.art .ainfo{margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}.mag .ainfo h3{margin:0;font-size:13px;letter-spacing:.04em}
+.mag .afacts{margin:10px 0 0}.mag .afacts div{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.mag .afacts dt{width:64px;flex:none;color:var(--mute)}.mag .afacts dd{margin:0}
+.mag .aact{display:flex;gap:8px;margin:20px 0 8px}.mag .aact .sbtn{flex:1}.mag .ainfo .sbtn.wide{width:100%;flex-direction:column;gap:2px}.mag .ainfo .sbtn small{font-size:11px;color:var(--mute);font-weight:400}
+.ck b{font-weight:700;color:var(--ink)}.ck span{margin-left:8px;color:var(--mute);font-weight:400}
+.pastc .pci{filter:saturate(.85)}.pc small.pend{color:var(--mute);font-weight:500;margin-top:2px}
+.spast{font-size:13px;color:var(--mute);background:light-dark(#f1eee8,#26241f);border-radius:6px;padding:9px 12px;margin:0 0 14px}
+.sstory{margin:10px 0 0}.sstory p{font-size:15px;line-height:1.72;margin:0 0 10px;word-break:keep-all;color:var(--ink)}
+#sheet .sby{margin:4px 0 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sheet .sby b{font-weight:700}
+#sheet .sbody h2.sname{font-size:26px;line-height:1.25;font-weight:700;margin:6px 0 0;text-wrap:balance;letter-spacing:-.02em}
+#sheet .shook{font-size:16px;line-height:1.45;font-weight:500;margin:6px 0 0;color:var(--ink)}
+#sheet .sact{margin-top:14px;gap:6px}#sheet .sact .sbtn{min-height:38px;flex-direction:row;gap:6px;font-size:12px;border-radius:9px}#sheet .sact .sbtn svg{width:16px;height:16px}
+#sheet .igl{margin-top:8px;padding:9px 12px;font-size:12px;border-radius:9px}#sheet .igl svg{width:16px;height:16px}
+#sheet .sbtn.wide{min-height:38px;margin-top:8px;font-size:13px;border-radius:9px}
+#sheet .more .pts{margin:4px 0 12px}
+.npl2{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:14px;background:light-dark(#ece8e1,#1f1e1c);color:var(--ink);text-align:left}
+.npl2 span{font-size:11px;color:var(--mute);opacity:.8}.shero0{height:8px}.npl2 b{font-size:15px;font-weight:600;line-height:1.3;word-break:keep-all}.npl2.big{padding:22px}.npl2.big b{font-size:22px}
+.th .thn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--mute);background:light-dark(#ece8e1,#1f1e1c)}
+.pc .rn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pc small.cm{color:var(--mute)}
+.mag .igl{margin-top:12px}.cfri{margin-top:20px!important;font-size:12px!important;color:var(--mute)}
+.art .acv{margin:28px -24px}
+.arel{display:block;width:100%;text-align:left;margin:28px 0 4px;padding:16px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);cursor:pointer}.arel small{display:block;font-size:11px;color:var(--mute)}.arel b{display:block;font-size:16px;margin:4px 0 2px}.arel span{font-size:12px;color:var(--mute)}
+.et{font-style:normal;font-size:11px;font-weight:700;color:var(--hot);margin-left:6px}
+.tabs a[aria-current=page]{color:var(--on)!important}.tabs a[aria-current=page] svg{stroke:var(--on)!important}
+.pin.on .dot{stroke:var(--on)!important}.pin.on .halo{fill:var(--on)}.bub.on .m rect{stroke:var(--on)!important}
+.pc.fx .pci{outline-color:var(--on)}.pc.fx b::after{color:var(--on)}
+
+.mast span{color:light-dark(#57534d,#b4b0a8)!important}
+.withs{margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--line)}.withs h3{margin:0 0 12px;font-size:13px;letter-spacing:.02em}
+.withs .wl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wc{display:flex;gap:10px;align-items:center;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.wc img,.wc .wn{width:56px;height:56px;flex:none;object-fit:cover;border-radius:4px;background:var(--land)}
+.wc b{display:block;font-size:13px;line-height:1.35;font-weight:700}.wc small{display:block;font-size:11px;color:var(--mute);margin-top:2px}.wc small i{font-style:normal;color:var(--hot)}
+.wmap{display:block;margin:12px 0 0;padding:10px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:44px}
+.pc.fw .pci{outline:1px solid var(--on);outline-offset:2px}
+</style>
+<script src="photos.js"></script>
+<script>
+{
+const UPDATED='2026-12-08';
+// ── 장소 데이터: 이 배열만 고치면 지도·카드·코스가 함께 바뀝니다.
+// cat: ex 전시·팝업 / sp 공간 / cafe 카페·식당 · kind: '팝업'이면 카드에 팝업 표시 · img: 공식 포스터 파일명
+// pal: 임시 포스터 [배경, 글자, 무늬]
+const P=(id,name,pt,venue,area,lat,lng,start,end,hook,why,o={})=>({id,name,pt,venue,area,lat,lng,start,end,hook,why,cat:'ex',q:venue,img:'',visited:false,...o});
+const PLACES=[
+ P('parkseobo','박서보와 흐엉 도딘: 비움 그 충만','비움\n그 충만','박서보미술관','연희',37.5700,126.9330,'2026-08-21','2027-01-03','서명 없이 남은 박서보의 마지막 세 점','8m 높이 방에 나란히 걸린 마지막 백색 묘법',{visited:true,pal:['#f4f2ec','#1a1a1a','p-lines']}),
+ P('devlin','세 번째 시: 에스 데블린, 다시 집으로','에스\n데블린','푸투라 서울','북촌',37.5823,126.9853,'2026-08-20','2027-01-17','거울 속에서 낯선 사람을 만나는 방','무대 디자이너 에스 데블린의 국내 첫 개인전',{visited:true,pal:['#121212','#fff','p-mirror']}),
+ P('dohosuh','서도호','서도호','국립현대미술관 서울','북촌',37.5786,126.9800,'2026-08-27','2027-02-09','천으로 지은 집을 들고 다니는 작가','30년 작업을 총정리한 대규모 개인전',{pal:['#8fb8e0','#0d2340','p-fabric']}),
+ P('morandi','조르조 모란디','조르조\n모란디','더현대 서울 ALT.1','여의도',37.5259,126.9284,'2026-11-21','2027-03-01','병 몇 개로 평생을 그린 화가','고요한 정물의 거장, 날씨 상관없는 실내 코스',{visited:true,pal:['#d8cdc0','#2b2622','p-bottle'],q:'더현대 서울'}),
+ P('chagall','샤갈, 너머의 여정','샤갈','퐁피두센터 한화 서울','여의도',37.5198,126.9402,'2026-11-24','2027-03-28','새로 연 퐁피두에서 만나는 샤갈','회화·조각·도자로 보는 샤갈 65점',{pal:['#1f3fa8','#fff','p-moon']}),
+ P('dmuseum','디뮤지엄 전시','디뮤지엄','디뮤지엄','성수',37.5445,127.0420,null,null,'전시 정보를 채워 주세요','전시명과 기간을 알려주시면 바로 바꿀게요',{visited:true,pal:['#e9e9e9','#555','p-blank']}),
+ P('koo','구정아: 우스모스','구정아','리움미술관','한남·용산',37.5384,126.9990,'2026-09-05','2026-12-27','향과 자력으로 미술관을 바꾸는 작가','30년 작업을 담은 최대 규모 개인전. 곳곳에 숨은 작품 찾기',{pal:['#0e1b3d','#cfe3ff','p-dots']}),
+ P('lewitt','솔 르윗: 열린 구조','솔\n르윗','아모레퍼시픽미술관','한남·용산',37.5287,126.9681,'2026-09-01','2027-02-28','지시문만 남기고 벽을 그리게 한 작가','월 드로잉이 서울의 벽에 새로 그려졌어요',{pal:['#ffffff','#111','p-grid'],q:'아모레퍼시픽미술관'}),
+ P('zurich','모던 아트의 탄생: 쿤스트하우스 취리히 소장품','모던\n아트의 탄생','국립중앙박물관','한남·용산',37.5240,126.9803,'2026-11-27','2027-04-18','모네부터 자코메티까지, 취리히에서 온 85점','유럽 근대미술을 한자리에서',{pal:['#2d4a3e','#f3e9d2','p-circle']}),
+ P('antoinette','마리 앙투아네트 스타일','마리\n앙투아네트','국립중앙박물관','한남·용산',37.5236,126.9815,'2026-12-18','2027-03-31','왕비의 패션과 취향을 보다','국립중앙박물관 겨울 특별전',{pal:['#f2c9d4','#5a1f33','p-dots']}),
+ P('walls','브래드 월스 사진전: 역동하는 삶, 찰나의 예술','브래드\n월스','그라운드시소 용산','한남·용산',37.5296,126.9649,'2026-09-11','2027-03-01','하늘에서 내려다본 발레','주말 오전엔 라이브 발레 공연까지',{pal:['#e8f0f2','#123','p-stripe']}),
+ P('lynn','린 허쉬만 리슨: 나의 [나]들','나의\n[나]들','서울시립미술관 서소문본관','시청',37.5640,126.9737,'2026-10-21','2027-02-21','가상 인물로 살았던 미디어 아트 선구자','200여 점, 예약 없이 무료',{pal:['#ff9fc0','#1a1a1a','p-stripe'],q:'서울시립미술관 서소문본관'}),
+ P('paris','파리의 이방인','파리의\n이방인','국립현대미술관 덕수궁','시청',37.5658,126.9750,'2026-12-17','2027-05-09','파리로 건너간 한국 화가들','김환기·이응노·이성자 등이 파리에서 남긴 작업',{pal:['#1c1c1c','#f0d48a','p-circle']}),
+ P('basel','게오르그 바젤리츠','바젤\n리츠','세화미술관','서촌·광화문',37.5703,126.9708,'2026-08-13','2026-12-27','그림을 거꾸로 그린 화가','올해 타계 뒤 국내 첫 회고전',{pal:['#c8371d','#fff','p-stripe']}),
+ P('lautrec','툴루즈 로트렉과 수잔 발라동','로트렉과\n발라동','세종미술관','서촌·광화문',37.5725,126.9757,'2026-11-07','2027-02-09','몽마르트르의 두 화가','세종문화회관에서 만나는 파리 벨에포크',{pal:['#f6d23c','#1a1a1a','p-circle']}),
+ P('daelim','DCF Collection: 대림문화재단 소장품전','대림\n소장품전','대림미술관','서촌·광화문',37.5774,126.9735,'2026-10-30','2027-05-30','피카소부터 백남준까지, 무료로','재단 30주년 첫 소장품전, 70여 점',{pal:['#ececec','#111','p-grid']}),
+ P('ahn','독대: 안중근이 남긴 여덟 글자','독대','국립고궁박물관','서촌·광화문',37.5765,126.9752,'2026-10-27','2026-12-27','안중근이 남긴 여덟 글자','국립고궁박물관 특별전',{pal:['#2a2a2a','#e8e2d0','p-lines']}),
+ P('thiebaud','웨인 티보 전','웨인\n티보','DDP 뮤지엄','동대문',37.5665,127.0092,'2026-09-19','2027-02-21','케이크 진열장을 그린 화가','현대카드 컬처프로젝트 31',{pal:['#f6c3cf','#3a1a22','p-cake'],q:'DDP 뮤지엄'}),
+ P('reading','읽기의 기술: 종이에서 픽셀로','읽기의\n기술','DDP (국립현대미술관)','동대문',37.5672,127.0104,'2026-11-20','2027-04-04','종이에서 화면까지, 읽는 방식의 변화','국립현대미술관이 DDP에서 여는 시각문화 전시',{pal:['#111','#7cf0b5','p-grid'],q:'DDP 동대문디자인플라자'}),
+ P('sound','사운드는 언제나 살아있었다','사운드','서울시립 북서울미술관','노원',37.6405,127.0670,'2026-12-10','2027-03-21','소리로 채운 미술관','한국·폴란드·독일 작가의 사운드 아트와 퍼포먼스',{pal:['#1d1d1d','#ffef5c','p-dots']}),
+ P('spain','스페인 미술 500년: 빛과 어둠의 연대기','스페인\n500년','예술의전당 한가람디자인미술관','서초',37.4785,127.0118,'2026-09-22','2027-01-20','빛과 어둠의 500년','스페인 회화의 흐름을 한 번에',{pal:['#3b0d0d','#f2c36b','p-circle'],q:'예술의전당'}),
+ P('mummy','미라, 봉인된 신비','미라','예술의전당','서초',37.4791,127.0130,'2026-12-11','2027-04-11','봉인된 미라의 비밀','예술의전당 겨울 특별전',{pal:['#c9a66b','#2a1a08','p-lines'],q:'예술의전당'}),
+ P('delacroix','From Michel Delacroix, With Love','미셸\n들라크루아','롯데뮤지엄','잠실',37.5126,127.1025,'2026-12-04','2027-03-07','눈 내리는 옛 파리 풍경','연말 전시 데이트로 꼽히는 전시',{pal:['#dfe9f5','#1b2a4a','p-dots'],q:'롯데뮤지엄'}),
+ P('tree','화이트 보물트리 · 시드볼트 26','화이트\n보물트리','T팩토리 성수','성수',37.5438,127.0566,'2026-11-21','2027-01-24','박물관 유물로 꾸민 크리스마스 트리','국립박물관 대표 유물을 트리 장식으로. 예약 없이 입장',{kind:'크리스마스',season:'xmas',pal:['#f4f4f4','#0b3d2e','p-dots']}),
+ P('chanel','샤넬 뷰티 홀리데이 팝업','샤넬\n홀리데이','샤넬 뷰티 성수 팝업','성수',37.5452,127.0548,'2026-11-21','2026-12-31','설산이 된 성수','생모리츠 설산 콘셉트, 2년 만의 성수 홀리데이 팝업',{kind:'크리스마스',season:'xmas',pal:['#000','#fff','p-circle'],q:'샤넬 뷰티 성수 팝업'}),
+ P('hvillage','더현대 서울 크리스마스 H빌리지','H빌리지','더현대 서울 5층','여의도',37.5266,126.9290,'2026-11-10','2026-12-31','1985년 뉴욕 거리로 변한 백화점','붉은 벽돌 13개 동과 옐로캡, 무료(사전예약·현장 대기)',{kind:'크리스마스',season:'xmas',pal:['#7a1018','#ffe9a8','p-dots'],q:'더현대 서울'}),
+ P('gwmarket','광화문 마켓: 시간이 멈춘 산타마을','광화문\n마켓','광화문광장','서촌·광화문',37.5728,126.9770,'2026-12-11','2027-01-10','15m 트리 아래 산타마을','유럽식 크리스마스 마켓, 무료. 저녁 5시 30분부터',{kind:'크리스마스',season:'xmas',pal:['#0f3d2b','#ffd76a','p-dots'],q:'광화문광장'}),
+ P('lottemarket','롯데타운 크리스마스 마켓','롯데타운\n마켓','잠실 롯데월드몰 월드파크','잠실',37.5130,127.1000,'2026-11-19','2027-01-03','잠실에 열린 빅토리아 시대 마을','일반 예약권 무료, 매일 밤 10시까지',{kind:'크리스마스',season:'xmas',pal:['#1b3a5c','#f6e3b4','p-stripe'],q:'롯데월드몰 크리스마스 마켓'}),
+ P('ssgfacade','신세계 본점 크리스마스 미디어파사드','미디어\n파사드','신세계백화점 본점','명동·남산',37.5609,126.9810,'2026-11-06','2027-01-31','명동 밤하늘에 뜨는 3분 40초 영상','매일 17시~24시, 정면은 서울중앙우체국 앞',{kind:'크리스마스',season:'xmas',pal:['#140c2e','#ffcf5a','p-circle'],q:'신세계백화점 본점'}),
+ P('hangangxmas','로맨틱한강 크리스마스 마켓','한강\n크리스마스','뚝섬한강공원','성수',37.5297,127.0670,'2026-12-24','2026-12-27','크리스마스 당일엔 강변 마켓','24일 점등식, 25~27일 운영',{kind:'크리스마스',season:'xmas',pal:['#0e2a47','#ffffff','p-dots'],q:'뚝섬한강공원'}),
+ // 공간 — 건축·서점·편집숍처럼 '둘러보러' 가는 곳 (상시)
+ P('songeun','송은','송은','송은','청담·압구정',37.5244,127.0447,null,null,'헤르조그 앤 드 뫼롱이 지은 미술관','건물을 보러 가도 충분한 곳. 전시 일정은 방문 전 확인',{cat:'sp',perm:true,pal:['#3a3a38','#e9e6df','p-stripe']}),
+ P('arario','아라리오뮤지엄 인 스페이스','아라리오\n인 스페이스','아라리오뮤지엄 인 스페이스','북촌',37.5766,126.9886,null,null,'김수근의 벽돌 건축 속 미술관','옛 공간 사옥의 좁은 계단과 방을 따라 걷는 동선',{cat:'sp',perm:true,pal:['#6b3a2a','#f3e3d3','p-grid']}),
+ P('parkseoboB','박서보미술관','박서보\n미술관','박서보미술관','연희',37.5701,126.9331,null,null,'지붕 위에 큐브를 얹은 단색화 거장의 미술관','작업실 바로 옆, 크기와 높이가 다른 여섯 개의 전시장',{cat:'sp',perm:true,q:'박서보미술관',visited:true}),
+ P('leeumB','리움미술관','리움\n미술관','리움미술관','한남·용산',37.5383,126.9993,null,null,'세 건축가가 한 동씩 지은 미술관','건물마다 재료와 빛이 달라요. 전시와 함께 건물 사이를 걸어 보세요',{cat:'sp',perm:true,q:'리움미술관'}),
+ P('amorehq','아모레퍼시픽 본사','아모레퍼시픽\n본사','아모레퍼시픽 본사','한남·용산',37.5289,126.9679,null,null,'가운데를 비운 거대한 하얀 정육면체','1층 아트리움과 지하 미술관은 누구나 들어갈 수 있어요',{cat:'sp',perm:true,q:'아모레퍼시픽 용산 본사'}),
+ P('ddpB','DDP 동대문디자인플라자','DDP','DDP 동대문디자인플라자','동대문',37.5668,127.0095,null,null,'직선 없이 흐르는 은빛 곡면','밤에 조명이 켜질 때 외관을 한 바퀴 걸어 보세요',{cat:'sp',perm:true,q:'동대문디자인플라자'}),
+ P('craft','서울공예박물관','서울\n공예박물관','서울공예박물관','북촌',37.5764,126.9834,null,null,'옛 여학교가 공예박물관으로','무료 관람, 안국역 바로 앞',{cat:'sp',perm:true,pal:['#d9c7a3','#2b2418','p-lines']}),
+ P('piknic','피크닉','피크닉','피크닉 piknic','명동·남산',37.5568,126.9781,null,null,'옛 제약회사 건물을 고친 문화공간','전시·숍·카페, 옥상에서 보는 남산',{cat:'sp',perm:true,pal:['#e5e0d4','#1d1d1d','p-circle']}),
+ P('urbanarch','서울도시건축전시관','도시건축\n전시관','서울도시건축전시관','시청',37.5675,126.9768,null,null,'땅 아래에서 보는 서울 건축','무료, 서울시청 바로 옆',{cat:'sp',perm:true,pal:['#c9d3dc','#14202b','p-grid']}),
+ P('nodeul','노들섬','노들섬','노들섬','한남·용산',37.5175,126.9580,null,null,'한강 한가운데 섬 위의 문화기지','해 질 녘 한강 뷰, 서점과 공연장',{cat:'sp',perm:true,pal:['#9cc3d5','#0f2733','p-stripe']}),
+ P('oiltank','문화비축기지','문화\n비축기지','문화비축기지','마포·선유',37.5713,126.8945,null,null,'석유 탱크가 공연장이 된 공원','탱크 6개를 각각 다르게 고친 공간',{cat:'sp',perm:true,pal:['#7d7d75','#f4f2ea','p-circle']}),
+ P('seonyudo','선유도공원','선유도\n공원','선유도공원','마포·선유',37.5432,126.8995,null,null,'정수장 콘크리트가 정원이 된 섬','물탱크 벽과 수조를 그대로 살린 산책길',{cat:'sp',perm:true,pal:['#5e7a52','#eef3e6','p-lines']}),
+ P('thanksbooks','땡스북스','땡스\n북스','땡스북스','마포·선유',37.5506,126.9160,null,null,'디자인 서점의 기준','합정의 작은 서점, 큐레이션이 좋아요',{cat:'sp',perm:true,pal:['#ffe14d','#111','p-dots']}),
+ P('yundongju','윤동주문학관','윤동주\n문학관','윤동주문학관','부암·성북',37.5925,126.9658,null,null,'물탱크 안으로 들어가는 문학관','하늘만 열린 열린 우물, 닫힌 우물 공간',{cat:'sp',perm:true,pal:['#20262e','#dfe7f0','p-circle']}),
+ P('choisunwoo','최순우 옛집','최순우\n옛집','최순우 옛집','부암·성북',37.5935,126.9946,null,null,'「무량수전 배흘림기둥에 기대서서」의 집','작은 한옥 마당에서 쉬어 가기',{cat:'sp',perm:true,pal:['#efe6d2','#3b2f1d','p-lines']}),
+ P('pov','포인트오브뷰 성수','포인트\n오브뷰','포인트오브뷰 성수','성수',37.5432,127.0547,null,null,'문구로 꾸린 작은 갤러리','작업 도구를 오브제처럼 진열한 편집숍',{cat:'sp',perm:true,pal:['#e8e2d6','#1b1b1b','p-grid']}),
+ // 카페·식당 — '머물러' 가는 곳 (상시)
+ P('gyeongdong','스타벅스 경동1960','경동\n1960','스타벅스 경동1960점','경동시장',37.5794,127.0390,null,null,'옛 극장이 커피집으로','계단식 좌석과 천장 트러스, 경동시장 구경까지',{cat:'cafe',perm:true,pal:['#1e3b2f','#f3ead7','p-stripe']}),
+ P('onionanguk','어니언 안국','어니언\n안국','어니언 안국','북촌',37.5773,126.9862,null,null,'한옥 대청마루에서 먹는 빵','팡도르가 유명, 웨이팅 각오',{cat:'cafe',perm:true,pal:['#f2ead9','#3a2b1a','p-dots']}),
+ P('fritz','프릳츠 원서점','프릳츠\n원서점','프릳츠 원서점','북촌',37.5768,126.9890,null,null,'창덕궁 담장 옆 커피','아라리오 인 스페이스와 묶어 가기 좋아요',{cat:'cafe',perm:true,pal:['#1f3a5f','#ffd9a0','p-circle']}),
+ P('onionsungsu','어니언 성수','어니언\n성수','어니언 성수','성수',37.5446,127.0582,null,null,'폐공장을 그대로 둔 카페','성수 카페 붐이 시작된 곳',{cat:'cafe',perm:true,pal:['#8b8b85','#fff','p-grid']}),
+ P('suyeon','수연산방','수연\n산방','수연산방','부암·성북',37.5946,126.9947,null,null,'소설가 이태준의 고택 찻집','한옥 툇마루에 앉아 마시는 차',{cat:'cafe',perm:true,pal:['#4a3b2a','#f1e4c8','p-lines']}),
+ // ── 에디터 네이버 '가보고싶은곳'에서 고른 곳 (위치는 동네 단위 근사치, 길찾기는 이름 검색)
+ ...[
+ ['kimokgil','김옥길기념관','연희',37.5640,126.9425,'sp','노출콘크리트로 지은 작은 기념관','신촌 골목 안, 빛이 떨어지는 계단'],
+ ['ohouse','오늘의집 북촌','북촌',37.5785,126.9852,'sp','한옥 동네의 리빙 쇼룸','가구와 소품을 집처럼 꾸민 공간'],
+ ['bornto','본투스탠드아웃 플래그십 북촌','북촌',37.5800,126.9873,'sp','계동 골목의 향 플래그십','향수 브랜드의 공간 연출'],
+ ['arumjigi','아름지기','서촌·광화문',37.5790,126.9715,'sp','전통을 지금의 감각으로','통의동 사옥에서 여는 기획전'],
+ ['ararioG','아라리오갤러리 서울','북촌',37.5772,126.9893,'sp','원서동의 현대미술 갤러리','아라리오 인 스페이스 바로 옆'],
+ ['jeongdok','정독도서관','북촌',37.5815,126.9830,'sp','옛 경기고 건물의 도서관','봄엔 벚꽃, 겨울엔 조용한 열람실'],
+ ['saytouche','세이투셰 플래그십스토어','명동·남산',37.5440,126.9850,'sp','해방촌의 가구 플래그십','2~3층 전체를 쓰는 리빙 공간'],
+ ['goethe','주한독일문화원 도서관','명동·남산',37.5512,126.9796,'sp','남산 아래 조용한 독일 도서관','디자인·건축 서적이 많은 열람실'],
+ ['mmk','MMK 뮤지엄오브모던키친','명동·남산',37.5480,126.9780,'sp','부엌을 전시하는 쇼룸','후암동 골목의 주방 브랜드 공간'],
+ ['ahnjg','안중근의사기념관','명동·남산',37.5530,126.9830,'sp','남산 위 유리 상자 기념관','남산 산책 코스에 넣기 좋아요'],
+ ['namdaemun','남대문극장','시청',37.5605,126.9765,'sp','남대문 시장 옆 작은 극장','옛 도심 속 문화 공간'],
+ ['seosomun','서소문성지역사박물관','시청',37.5600,126.9690,'sp','하늘이 열린 지하 광장','빛과 침묵으로 설계된 박물관'],
+ ['culture284','문화역서울284','시청',37.5560,126.9720,'sp','옛 서울역사가 전시장으로','돔 천장 아래 기획전'],
+ ['sonkijung','손기정문화도서관','시청',37.5560,126.9650,'sp','공원 속 작은 도서관','서울역 뒤 만리동 언덕'],
+ ['semaarchive','서울시립 미술아카이브','평창',37.6130,126.9750,'sp','평창동 언덕 위 미술 기록관','기록과 전시가 함께 있는 공간'],
+ ['mittem','미뗌바우하우스','평창',37.6110,126.9760,'sp','바우하우스 가구를 모은 쇼룸','평창동 갤러리 길과 묶기 좋아요'],
+ ['cheongun','청운문학도서관','부암·성북',37.5880,126.9680,'sp','한옥으로 지은 문학 도서관','인왕산 자락 툇마루 열람실'],
+ ['odong','오동숲속도서관','부암·성북',37.6050,127.0400,'sp','숲 속에 들어앉은 도서관','통창 너머 나무만 보이는 열람실'],
+ ['pokpo','폭포책방 아름인도서관','부암·성북',37.5850,126.9370,'sp','홍제천 폭포 앞 책방','폭포 뷰 창가 자리'],
+ ['snumoa','서울대학교미술관','관악',37.4610,126.9480,'sp','렘 콜하스가 설계한 미술관','공중에 떠 있는 듯한 건물'],
+ ['audeum','오디움','서초',37.4500,127.0570,'sp','구마 겐고가 설계한 오디오 박물관','알루미늄 기둥 숲 같은 외관, 사전 예약'],
+ ['fezh','페즈','한남·용산',37.5355,127.0035,'sp','한남동 복합문화공간','전시와 행사가 바뀌는 공간'],
+ ['hcartlib','현대카드 아트 라이브러리','한남·용산',37.5365,126.9995,'sp','아트북을 모은 서재','현대미술 도록과 희귀 아트북'],
+ ['pace','페이스갤러리 서울','한남·용산',37.5385,127.0005,'sp','리움 옆 세계적 갤러리','한남동 미술관 길 코스로'],
+ ['bluedoor','블루도어북스','한남·용산',37.5383,127.0012,'sp','한남동 지하의 작은 서점','여행·예술 책 큐레이션'],
+ ['graphic','그래픽','한남·용산',37.5390,126.9930,'sp','잡지만 파는 서점','전 세계 독립잡지를 모은 곳'],
+ ['tamburins','탬버린즈 하우스 노웨어 도산','청담·압구정',37.5240,127.0390,'sp','매장이 곧 설치미술','층마다 다른 작품 같은 공간'],
+ ['yosae','YOSAE DOSAN','청담·압구정',37.5235,127.0380,'sp','도산 건물 한 채를 쓰는 문화공간','브랜드 전시와 팝업'],
+ ['gallery508','갤러리 508','청담·압구정',37.5250,127.0450,'sp','청담동 1층 갤러리','송은과 묶어 보기 좋아요'],
+ ['sojeon','소전서림','청담·압구정',37.5260,127.0520,'sp','청담동 지하의 문학 도서관','조용히 머무는 서재 같은 공간'],
+ ['kiaunplug','기아 언플러그드 그라운드','성수',37.5440,127.0520,'sp','성수의 브랜드 체험관','전시처럼 꾸민 브랜드 공간'],
+ ['amoresungsu','아모레 성수','성수',37.5440,127.0590,'sp','옛 정비소를 고친 뷰티 공간','정원과 함께 있는 체험 공간'],
+ ['indexshop','인덱스숍','건대',37.5410,127.0660,'sp','커먼그라운드 3층 서점','디자인·문구 큐레이션'],
+ ['kumhoalbert','금호알베르','금호',37.5480,127.0230,'sp','금호동 언덕 위 복합문화공간','전시와 카페가 함께'],
+ ['mangrove','맹그로브 신설','동대문',37.5755,127.0240,'sp','코리빙 공간을 구경하는 곳','라운지와 공용 공간이 볼거리'],
+ ['ddpmag','DDP 매거진 라이브러리','동대문',37.5670,127.0095,'sp','잡지만 모은 도서관','DDP 안, 전시 보고 들르기 좋아요'],
+ ['desker','데스커 라운지 홍대','홍대·합정',37.5530,126.9220,'sp','일하는 사람을 위한 라운지','가구 브랜드가 만든 작업 공간'],
+ ['freitag','프라이탁 홍대점','홍대·합정',37.5540,126.9200,'sp','방수천 가방이 벽을 채운 매장','하나뿐인 가방을 고르는 재미'],
+ ['okilo','오키로북스','홍대·합정',37.5640,126.9100,'sp','성산동 2층 독립서점','작은 책방의 큐레이션'],
+ ['posset','포셋 연희','연희',37.5680,126.9300,'sp','연희동 3층 책·문구점','작은 출판물과 음반'],
+ ['laika','라이카시네마','연희',37.5690,126.9315,'sp','연희동 독립영화관','영화 보고 골목 산책'],
+ ['sabina','사비나미술관','은평',37.6370,126.9180,'sp','은평 한옥마을 옆 미술관','북한산 아래 전시 나들이'],
+ ['photomuseum','서울시립 사진미술관','창동·노원',37.6530,127.0480,'sp','국내 첫 공립 사진미술관','창동 새 문화 거점'],
+ ['hannae','한내지혜의숲 도서관','창동·노원',37.6230,127.0610,'sp','중랑천 옆 숲 같은 도서관','통창 열람실'],
+ ['seoseoul','서울시립 서서울미술관','금천',37.4700,126.8990,'sp','올해 문을 연 뉴미디어 미술관','서남권 첫 공립미술관'],
+ ['lgart','LG아트센터 서울','마곡',37.5640,126.8320,'sp','안도 다다오의 공연장','곡면 콘크리트 튜브 통로'],
+ ['spacek','스페이스K 서울','마곡',37.5610,126.8330,'sp','마곡의 현대미술관','LG아트센터와 묶어 가기 좋아요'],
+ ['comfortableN','콤포타블 커피 남산','명동·남산',37.5485,126.9775,'cafe','후암동 4층에서 보는 남산','예약 주문 가능'],
+ ['comfortableA','콤포타블 커피 안국','북촌',37.5765,126.9845,'cafe','안국역 앞 1층 커피','북촌 코스 시작점으로'],
+ ['mano','마노커피하우스','북촌',37.5790,126.9895,'cafe','원서동 3층 커피집','창덕궁 쪽 골목'],
+ ['twelve','트웰브 남산점','명동·남산',37.5560,127.0040,'cafe','남산 아래 베이커리','장충동 산책길에'],
+ ['picaserie','피카세리커피하우스','동대문',37.5640,127.0010,'cafe','쌍림동 테이크아웃 커피','DDP 가는 길에'],
+ ['louis','루이 티하우스','명동·남산',37.5610,126.9920,'cafe','충무로의 티하우스','예약 후 방문'],
+ ['pippo','피뽀','신당·황학',37.5650,127.0140,'cafe','신당동 동네 빵집','신당 골목 산책 코스'],
+ ['abp','ABP 라운지','신당·황학',37.5690,127.0200,'cafe','황학동 1층 바','신당 저녁 코스로'],
+ ['recovery','리커버리커피바','성수',37.5450,127.0480,'cafe','성수 1층 커피바','전시 보고 쉬어 가기'],
+ ['foreplan','포어플랜','성수',37.5445,127.0450,'cafe','성수 예약제 카페','디저트가 좋은 곳'],
+ ['gongwon','공원스크립트 가로수길','신사',37.5205,127.0230,'cafe','가로수길 지하~3층 카페','층마다 다른 분위기'],
+ ['comma','카페꼼마 합정','홍대·합정',37.5500,126.9140,'cafe','책장으로 둘러싸인 북카페','높은 서가 아래 앉는 자리'],
+ ['chaegro','채그로','마포·선유',37.5410,126.9460,'cafe','마포 8층 북카페','창밖으로 보이는 한강'],
+ ['longboat','롱보트스모커','연희',37.5675,126.9310,'cafe','연희동 훈제 델리','박서보미술관과 묶어 가기'],
+ ['jeomjeom','점점점','상암',37.5790,126.8900,'cafe','상암동 양식 레스토랑','문화비축기지 들른 날 저녁'],
+ ['lehans','르한스','부암·성북',37.6050,127.0100,'cafe','정릉의 예약제 양식당','성북 나들이 마무리'],
+ ['roston','로스톤','금천',37.4930,126.8960,'cafe','대림동 1~4층 카페','건물 전체를 쓰는 대형 카페']
+ ].map(([id,name,area,lat,lng,cat,hook,why])=>P(id,name,name.length>8?name.replace(/ (?=[^ ]*$)/,'\n'):name,name,area,lat,lng,null,null,hook,why,{cat,perm:true,saved:true})),
+ P('longtake','올리브영 뷰티 맨션 롱테이크','롱테이크','올리브영 뷰티 더 맨션 성수','성수',37.5443,127.0553,'2026-10-01','2026-12-31','향을 고르고 파우치를 만드는 집','향기 체험과 나만의 파우치 만들기',{kind:'팝업',visited:true,q:'올리브영 롱테이크 성수'}),
+ P('ugg','UGG 성수 팝업','UGG\n성수','UGG 성수 팝업','성수',37.5451,127.0571,'2026-11-05','2026-12-30','겨울 신발을 신어보는 산장','겨울 슈즈 체험과 방문 기프트',{kind:'팝업',visited:true}),
+ P('timhortons','팀홀튼 밴프 타운 성수점','팀홀튼\n밴프타운','팀홀튼 밴프 타운 성수점','성수',37.5440,127.0562,null,null,'캐나다 산장 같은 카페','밴프 마을을 옮겨 온 듯한 연말 매장',{cat:'cafe',perm:true,visited:true,q:'팀홀튼 성수'}),
+ P('glamfarm','글램팜 팝업스토어','글램팜','스테이지 엑스 성수 차봇','성수',37.5455,127.0505,'2026-12-05','2026-12-13','고데기로 완성하는 백스테이지','배우 대기실 같은 공간에서 스타일링 체험, 11~20시',{kind:'팝업',visited:true,q:'스테이지엑스 성수 차봇'}),
+ P('mujilogue','MUJI Logue 3 - 향이 쌓이는 자리','MUJI\nLogue 3','연희정음','연희',37.5685,126.9300,'2026-12-04','2026-12-13','향이 쌓이는 무인양품의 방','연희동에서 열리는 무인양품 리빙 팝업',{kind:'팝업',visited:true,q:'연희정음'}),
+ P('hanju','한주다이어리 X 둘리와 친구들 팝업','한주\nX둘리','한주 을지로 매장','을지로',37.5660,126.9920,'2026-09-23',null,'둘리 다이어리 고르는 문구점','을지로3가역 근처, 10:30~21:30 · 종료일 미정',{kind:'팝업',visited:true,q:'한주다이어리 둘리 팝업',open:true}),
+ P('teab','티솔로지 북촌','티솔로지\n북촌','티솔로지 북촌','북촌',37.5815,126.9858,null,null,'한옥 지붕을 바라보며 마시는 블렌딩 티','평일 오전에 가면 창가를 독차지할 수 있어요',{cat:'cafe',perm:true,visited:true}),
+ P('magpie','맥파이앤타이거 성수','맥파이앤\n타이거','맥파이앤타이거 성수','성수',37.5432,127.0558,null,null,'팔각 테이블에 둘러앉는 한국적인 티룸','차를 함께 나누는 테이블이 주인공',{cat:'cafe',perm:true,visited:true}),
+ P('teas','티솔로지 성수','티솔로지\n성수','티솔로지 성수','성수',37.5447,127.0538,null,null,'구름 위에 떠 있는 듯한 성수의 티 바','곡선 바에 앉아 마시는 차',{cat:'cafe',perm:true,visited:true}),
+ P('hogwarts','해리포터 호그와트 특별전','호그와트\n특별전','더서울라이티움','성수',37.5472,127.0520,'2026-12-17','2027-06-20','성수에 열리는 호그와트','12월 17일 오픈, 연말 데이트 코스',{kind:'팝업',pal:['#3a1010','#e8c46a','p-stripe']}),
+ // ── 12월 추가: 폴더에 사진이 있던 곳 (직접 다녀온 곳)
+ P('lemaire','르메르 × 롤랑 토포르','르메르\n토포르','르메르 한남 플래그십','한남·용산',37.5368,126.9998,'2026-12-05','2026-12-27','정원을 지나 들어가는 집 안의 전시','롤랑 토포르의 그림과 영상, 알레시와 만든 오브제. 무료',{kind:'전시',visited:true,q:'르메르 한남 플래그십'}),
+ P('gander','라이언 갠더 개인전','라이언\n갠더','에스더쉬퍼 서울','한남·용산',37.5376,127.0012,null,'2027-01-16','벽 콘센트에서 다람쥐가 말을 거는 전시','〈기쁨 / 감정의 구조〉 신작 13점. 무료 관람',{kind:'전시',visited:true,q:'에스더쉬퍼 서울'}),
+ P('bigmat','BIG 머티리얼리즘','BIG\n머티리얼리즘','서울도시건축전시관','시청',37.5675,126.9768,'2026-11-07','2027-02-28','재료 열 가지로 읽는 BIG의 건축','돌·흙·나무·유리로 나눈 모형 110여 점. 무료, 덕수궁 옆',{kind:'전시',visited:true,q:'서울도시건축전시관'}),
+ P('noppensan','높은산','높은산','높은산','성수',37.5441,127.0507,null,null,'냄비에서 한 잔씩 끓여 내는 짜이','인도 잔에 담아 주는 마살라·사프란 짜이',{cat:'cafe',perm:true,visited:true,q:'높은산 성수'}),
+ P('sen','서울시교육청 신청사','서울시\n교육청','서울시교육청 신청사','명동·남산',37.5476,126.9744,null,null,'동네 서재가 된 관공서','층고 높은 라운지와 북카페, 평일엔 누구나 들어갈 수 있어요',{cat:'sp',perm:true,visited:true,q:'서울시교육청'}),
+ // 지난 기록: 끝났지만 직접 다녀와 기록한 곳. 지도·'지금'에는 나오지 않는다
+ P('katjes','캇예스 져니더키 팝업','캇예스','캇예스 팝업 성수','성수',37.5440,127.0520,'2026-12-03','2026-12-06','온통 분홍으로 칠한 젤리 가게','독일 비건 젤리, GS25 협업 신제품',{kind:'팝업',visited:true}),
+ P('lvjourney','루이 비통 비저너리 저니','루이비통\n저니','신세계 더 리저브','명동·남산',37.5609,126.9810,'2026-11-17','2026-12-01','트렁크로 따라가는 여행의 역사','신세계 더 리저브 4~5층, 무료 사전예약',{kind:'전시',visited:true}),
+ P('artek','더 아르텍 홈','아르텍\n홈','아틀리에우이에','한남·용산',37.5437,126.9735,'2026-11-13','2026-11-29','알바 알토 가구로 꾸민 저녁의 집','스툴 60과 소반, 예약제로 둘러본 집',{kind:'팝업',visited:true}),
+ P('perfectpair','Perfect Pair in Sleeping','퍼펙트\n페어','미래빌딩','약수',37.5560,127.0080,'2026-11-21','2026-11-29','잠들기 전의 사물들','16팀 디자이너가 만든 침대 곁의 물건',{kind:'전시',visited:true}),
+ P('bray','브레이 GRAB & GO 팝업','브레이','브레이 팝업 성수','성수',37.5455,127.0545,'2026-11-12','2026-11-25','초록 철판 위에 늘어놓은 립','틴트 1+1과 키링 이벤트',{kind:'팝업',visited:true}),
+ P('hince','힌스 글릿 엔젤 팝업','힌스','올리브영N 성수','성수',37.5432,127.0565,'2026-11-12','2026-11-19','은빛 줄이 늘어진 겨울 화장대','글릿 엔젤 컬렉션과 미션 이벤트',{kind:'팝업',visited:true}),
+ P('barc','비아크 B.ARC 팝업','비아크','오늘의집 북촌','북촌',37.5785,126.9852,null,null,'이케아 해킹에서 시작된 가구','오늘의집 북촌 1층. 기간은 공개되지 않았어요',{kind:'팝업',visited:true,archive:true,seen:'2026-11-30'}),
+];
+ // ── 시즌 핫스팟: 기간 동안 지도에서 퍼지는 효과 + 목록 맨 위 고정. 시즌이 바뀌면 이 설정만 바꾸면 돼요.
+const SEASON={id:'xmas',label:'크리스마스 스팟',flag:'12월 한정',sub:'이번 달이 지나면 볼 수 없는 곳만 모았어요',until:'2027-01-10'};
+// ── 코스 데이터: p는 장소 id, 장소가 아닌 단계는 name만
+ const GUIDE={kicker:'영감 Pick',title:'가보면 후회하지 않을, 감도 높은 공간',body:'에디터가 직접 다녀온 곳만 고릅니다.',best:['teas','tamburins','lgart'],pick:['magpie','teab','foreplan','mittem','parkseobo'],picks:['teas','magpie','pov','timhortons','teab','tamburins','lgart','foreplan','mittem','jeomjeom','abp','parkseobo'],course:'seongsu'};
+const COURSES=[
+ {id:'seongsu',title:'성수 크리스마스 팝업 코스',sub:'팝업 4곳 + 카페 1곳 · 약 4시간 · 전부 걸어서',area:'성수',gets:['눈 덮인 트리 포토존','팝업 한정 제품과 샘플','캐나다 산장 같은 카페'],steps:[{t:'12:00',p:'tree',note:'예약 없이 입장. 유물로 꾸민 트리부터.'},{t:'13:00',p:'chanel',note:'설산 콘셉트 공간, 홀리데이 한정 제품.'},{t:'14:00',p:'longtake',note:'향 체험하고 파우치 만들기.'},{t:'15:00',p:'ugg',note:'겨울 슈즈 신어 보기.'},{t:'16:00',p:'timhortons',note:'산장 콘셉트 매장에서 쉬어 가기.'}]},
+ {gets:['모란디의 고요한 정물','1985년 뉴욕 크리스마스 골목','샤갈 65점'],title:'여의도 하루 코스',sub:'전시 2곳 · 약 6시간 · 비 와도 OK',area:'여의도',steps:[{t:'11:00',p:'morandi',note:'더현대 6층. 오픈 직후가 가장 한적해요.'},{t:'12:30',name:'더현대 서울에서 점심',note:'H빌리지 크리스마스 골목 구경까지.'},{t:'14:30',p:'chagall',note:'63빌딩 별관. 도보 약 20분, 택시 5분.'},{t:'17:00',name:'여의도 한강공원 산책',note:'해 질 녘 강변으로 마무리.'}]},
+ {gets:['무료 미디어아트 200여 점','바젤리츠 회고전','몽마르트르의 포스터들'],title:'광화문 무료+α 코스',sub:'전시 3곳 · 약 5시간 · 걸어서 다 돌아요',area:'시청',steps:[{t:'11:00',p:'lynn',note:'예약 없이 무료. 오후 3시 해설도 있어요.'},{t:'12:30',name:'덕수궁 돌담길 점심 산책',note:'정동길 따라 천천히.'},{t:'14:00',p:'basel',note:'서소문에서 걸어서 10분 남짓.'},{t:'15:30',p:'lautrec',note:'광화문 세종문화회관 안.'}]},
+ {gets:['거울 설치 체험','서도호의 천으로 지은 집','피카소부터 백남준까지 무료'],title:'북촌·서촌 하루 코스',sub:'전시 3곳 · 약 6시간 · 걷기 좋은 날',area:'북촌',steps:[{t:'11:00',p:'devlin',note:'가회동 한옥마을 한가운데.'},{t:'13:00',name:'가회동·계동 골목 점심',note:'골목 산책하며 천천히.'},{t:'14:30',p:'dohosuh',note:'푸투라 서울에서 걸어서 10분.'},{t:'16:30',p:'daelim',note:'경복궁 건너 서촌으로. 무료 관람.'}]},
+ {gets:['모네·자코메티 원화','솔 르윗 월 드로잉','리움 곳곳 숨은 작품 찾기'],title:'용산 미술관 코스',sub:'전시 3곳 · 약 6시간 · 택시 이동',area:'한남·용산',steps:[{t:'10:30',p:'zurich',note:'오전이 가장 여유로워요.'},{t:'13:30',p:'lewitt',note:'신용산역 근처, 택시 5분.'},{t:'15:30',p:'koo',note:'12월 27일 종료, 서두르세요.'}]},
+ {gets:['뉴욕 골목 H빌리지','광화문 15m 트리','명동 미디어파사드'],title:'크리스마스 이브 코스',sub:'시즌 스팟 3곳 · 오후부터 밤까지',area:'서촌·광화문',steps:[{t:'14:00',p:'hvillage',note:'예약 못 했다면 2~4층 QR로 현장 대기.'},{t:'17:30',p:'gwmarket',note:'마켓 불이 켜지는 시간에 맞춰 도착.'},{t:'19:30',name:'광화문에서 저녁',note:'마켓 먹거리로 해결해도 좋아요.'},{t:'21:00',p:'ssgfacade',note:'택시 10분. 서울중앙우체국 앞이 정면 자리.'}]},
+ {gets:['옛 여학교를 고친 공예박물관','김수근의 벽돌 건축','창덕궁 담장 보며 커피'],title:'북촌 건축 산책 코스',sub:'공간 3곳 + 카페 2곳 · 약 4시간 · 전부 걸어서',area:'북촌',steps:[{t:'10:30',p:'craft',note:'안국역 1번 출구 앞. 무료.'},{t:'12:00',p:'onionanguk',note:'한옥 마루에서 브런치.'},{t:'13:30',p:'arario',note:'벽돌 건물 안 좁은 계단을 따라.'},{t:'15:00',p:'fritz',note:'바로 옆, 창덕궁 담장 보며 커피.'},{t:'16:00',p:'jeongdok',note:'옛 경기고 건물, 정원 벤치에서 쉬어 가기.'}]},
+ {gets:['박서보의 마지막 묘법','연희동 골목 산책'],title:'연희 반나절 코스',sub:'전시 1곳 · 약 3시간 · 조용한 오후',area:'연희',steps:[{t:'14:00',p:'parkseobo',note:'경사진 골목 위. 1층 홀에서 쉬어 가기 좋아요.'},{t:'16:00',name:'연희동 골목 산책',note:'연남동까지 걸어 내려가도 좋아요.'}]}
+];
+const seasonOn=(()=>{const [y,m,d]=SEASON.until.split('-').map(Number),t=new Date();return new Date(y,m-1,d)>=new Date(t.getFullYear(),t.getMonth(),t.getDate())})();
+const CATS=[['all','전체'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍']];
+const COL={ex:'var(--ex)',sp:'var(--pop)',cafe:'var(--eat)'};
+const TITLES={map:'지금, 서울에서 볼 만한 것',course:'하루 코스',my:'저장한 곳'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+// 한국시간 기준 오늘
+const kst=new Date(Date.now()+9*36e5),today=new Date(kst.getUTCFullYear(),kst.getUTCMonth(),kst.getUTCDate());
+const days=s=>Math.round((pd(s)-today)/864e5);
+const fmt=s=>{const d=pd(s);return `${d.getMonth()+1}.${d.getDate()}`};
+const $=id=>document.getElementById(id);
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PX=lng=>(lng-126.86)/0.28*1000, PY=lat=>(37.67-lat)*4494;
+const IMGS=['parkseoboB','teab','magpie','teas','glamfarm','hanju','mujilogue','parkseobo','chanel','tree','abp','longtake','ugg','timhortons','mittem','foreplan','jeomjeom','lgart','tamburins','pov'];
+const GAL={"parkseoboB":["img/parkseoboB.jpg","img/psb-garden.jpg","img/psb-ramp.jpg","img/parkseobo-3.jpg"],"pov":["img/pov.jpg","img/pov-2.jpg"],"mujilogue": ["img/mujilogue.jpg", "img/mujilogue-2.jpg", "img/mujilogue-3.jpg"], "abp": ["img/abp.jpg", "img/abp-2.jpg", "img/abp-3.jpg"], "ugg": ["img/ugg.jpg", "img/ugg-2.jpg", "img/ugg-3.jpg"], "glamfarm": ["img/glamfarm.jpg", "img/glamfarm-2.jpg", "img/glamfarm-3.jpg"], "longtake": ["img/longtake.jpg", "img/longtake-2.jpg", "img/longtake-3.jpg", "img/longtake-4.jpg"], "magpie": ["img/magpie.jpg", "img/magpie-2.jpg", "img/magpie-3.jpg"], "parkseobo": ["img/parkseobo.jpg", "img/parkseobo-2.jpg", "img/parkseobo-3.jpg"], "chanel": ["img/chanel.jpg", "img/chanel-2.jpg", "img/chanel-3.jpg", "img/chanel-4.jpg"], "tree": ["img/tree.jpg", "img/tree-2.jpg"], "teas": ["img/teas.jpg", "img/teas-2.jpg", "img/teas-3.jpg", "img/teas-4.jpg"], "teab": ["img/teab.jpg", "img/teab-2.jpg", "img/teab-3.jpg", "img/teab-4.jpg"], "timhortons": ["img/timhortons.jpg", "img/timhortons-2.jpg"], "hanju": ["img/hanju.jpg", "img/hanju-2.jpg", "img/hanju-3.jpg"], "mittem": ["img/mittem.jpg", "img/mittem-2.jpg", "img/mittem-3.jpg"], "foreplan": ["img/foreplan.jpg", "img/foreplan-2.jpg", "img/foreplan-3.jpg"], "jeomjeom": ["img/jeomjeom.jpg", "img/jeomjeom-2.jpg", "img/jeomjeom-3.jpg"], "lgart": ["img/lgart.jpg", "img/lgart-2.jpg", "img/lgart-3.jpg"], "tamburins": ["img/tamburins.jpg", "img/tamburins-2.jpg", "img/tamburins-3.jpg"]};
+const INFO={
+ lemaire:{addr:'용산구 대사관로11길 8-3 · 한강진역 3번 출구 약 790m',hours:'11:00–20:00',entry:'예약 없이 무료 · 발렛 주차 가능'},
+ gander:{entry:'무료 관람'},
+ bigmat:{addr:'중구 세종대로 119 서울도시건축전시관 지하 2·3층',hours:'10:00–18:00 (토요일은 21:00까지)',entry:'무료'},
+ noppensan:{addr:'성동구 성수이로 18-1',hours:'10:00–18:00 · 수·목 휴무'},
+ sen:{addr:'용산구 두텁바위로 27 · 숙대입구역',hours:'평일 09:00–18:00 · 주말 휴무'},
+ katjes:{addr:'성동구 성수일로4길 52'},
+ lvjourney:{addr:'중구 소공로 63 신세계 더 리저브 4~5층'},
+ artek:{addr:'용산구 한강대로76길 21-3 · 남영역 1번 출구 약 350m'},
+ perfectpair:{addr:'중구 동호로15길 43 미래빌딩'},
+ bray:{addr:'성동구 성수이로 87'},
+ hince:{addr:'성동구 연무장7길 13 올리브영N 성수'},
+ barc:{addr:'종로구 북촌로5길 11 오늘의집 북촌 1층'},
+ chanel:{addr:'성동구 성수이로7가길 9 · 성수역 3번 출구 410m',hours:'11:00–20:00 (마지막 입장 19:30)',entry:'샤넬 뷰티 카카오톡 채널 사전 예약 · 무료',pts:['스탬프 3개 모으면 랜덤 기프트','틱택토 · 구슬 넣기 · 2층 스노우룸 미션','N°5 홀리데이 에디션 시향'],tip:'예약해도 현장 웨이팅이 있어요. 스노우룸 안은 촬영 불가.'},
+ tree:{addr:'성동구 연무장1길 7-1 · 뚝섬역 5번 출구 430m',hours:'11:00–20:00',entry:'예약 없이 현장 입장 · 무료',pts:['국립중앙박물관 유물 5점으로 꾸민 화이트 보물트리','AI가 정리해 주는 나의 2026 기억 결산표','키링을 만들어 하나는 서버랙 서랍에 보관'],tip:'트리 사진을 SNS에 올리면 유물 장식품을 받아요. 일찍 갈수록 좋아요.'},
+ longtake:{addr:'성동구 아차산로 103 올리브영 뷰티 더 맨션 성수 · 성수역 1번 출구 55m',hours:'10:00–22:00',entry:'예약 없이 자유 입장',pts:['좋아하는 향에 투표하고 가챠 한 판','향별로 꾸민 숲 같은 전시','구매 금액별 샌달우드 헤어오일 등 증정'],tip:'로즈 리메인즈 나무칩을 파우치에 담아 가는 체험도 있어요.'},
+ ugg:{addr:'성동구 연무장7길 16 · 성수역 4번 출구 100m',hours:'매장 운영시간',entry:'예약 없이 현장 입장',pts:['과자집 콘셉트 외관','한국에만 나온 코리안 에디션 퍼 로퍼','키링 하나만 사도 키링 2개 증정'],tip:'레이스업은 정사이즈 추천. 웨이팅은 적은 편.'},
+ glamfarm:{addr:'스테이지 엑스 성수 차봇 · 성수역 3번 출구 350m',hours:'매일 11:00–20:00',entry:'자유 입장 · 1:1 스타일링은 주말 네이버 예약',pts:['분장실 같은 백스테이지 공간','고데기로 캡슐 집는 꽝 없는 럭키드로우','고데기 15%, 드라이기 최대 30% 팝업 할인'],tip:'방문객 전원 헤어케어 샘플 키트 증정.'},
+ mujilogue:{addr:'서대문구 연희맛로 17-3 연희정음',hours:'11:00–20:00',entry:'현장 대기 등록 후 순서대로',pts:['향을 켜켜이 쌓은 돌탑','무인양품의 네 가지 향 체험','향에서 차 한 잔으로 이어지는 붉은 방'],tip:'MUJI 앱 회원 10% 할인. 주말엔 대기가 길어요.'},
+ hanju:{addr:'중구 충무로4길 2 한주 매장 1층 · 을지로3가역 8번 출구 앞',hours:'10:30–21:30',entry:'예약 없이 자유 입장',pts:['둘리와 친구들 얼굴 노트 3,000원','미니 메모지 1,000원','노트를 쌓아 만든 눈사람'],tip:'을지로 골목 산책 코스로 좋아요.'},
+ timhortons:{addr:'성동구 아차산로9길 8 · 성수역 2번 출구 150m',hours:'매일 08:00–22:00',entry:'자유 입장',pts:['폭포와 빨간 카누가 있는 실내','오두막 좌석과 캠핑 의자','성수점 한정 메뉴 50종'],tip:'몬트리올 베이글을 매장 화덕에서 구워요.'},
+ teab:{pts:['한옥 지붕이 보이는 창가','블렌딩 티와 티 칵테일'],tip:'평일 오전이 가장 한적해요.'},
+ teas:{pts:['곡선으로 이어진 바 좌석','통창 너머 성수 풍경'],tip:'바 자리에 앉아 차가 만들어지는 걸 보세요.'},
+ audeum:{addr:'서초구 헌릉로8길 6',hours:'목–토 10:00–17:00 (일–수 휴관)',entry:'무료 · 홈페이지 사전 예약, 도슨트 투어로만 관람',tip:'예약이 열리자마자 마감돼요. 예약 오픈 시간을 꼭 확인하세요.'},
+ songeun:{addr:'강남구 도산대로 441'},
+ arario:{addr:'종로구 율곡로 83 · 안국역'},
+ magpie:{pts:['팔각 테이블에 둘러앉는 구조','한국적인 다구와 차'],tip:'여럿이 함께 가기 좋아요.'}
+};
+const ARCH={
+ songeun:{ko:'헤르조그 앤 드 뫼롱',by:'Herzog & de Meuron',yr:2021,pt:'숨은 소나무라는 뜻의 이름을 나뭇결 무늬 콘크리트 벽에 새긴 삼각형 건물. 헤르조그 앤 드 뫼롱의 한국 첫 작품이에요.'},
+ lgart:{ko:'안도 다다오',by:'Tadao Ando',yr:2022,pt:'지상을 비스듬히 가로지르는 길이 80m의 타원형 통로 \'튜브\'. 마곡나루역에서 계단 아트리움으로 바로 이어져요.'},
+ audeum:{ko:'구마 겐고',by:'Kengo Kuma',yr:2024,pt:'알루미늄 파이프 2만 개가 숲처럼 감싼 오디오 박물관. 구마 겐고의 한국 첫 건축이에요.'},
+ amorehq:{ko:'데이비드 치퍼필드',by:'David Chipperfield',yr:2017,pt:'세로 핀으로 감싼 정육면체 한가운데를 비워 하늘과 바람이 드나들게 했어요.'},
+ leeumB:{ko:'마리오 보타 · 장 누벨 · 렘 콜하스',by:'Mario Botta · Jean Nouvel · Rem Koolhaas',yr:2004,pt:'세 건축가가 한 동씩 맡아, 건물을 옮겨 갈 때마다 재료와 빛이 바뀌어요.'},
+ ddpB:{ko:'자하 하디드',by:'Zaha Hadid',yr:2014,pt:'직선 없이 이어지는 곡면 외관. 자하 하디드의 서울 작품이에요.'},
+ arario:{ko:'김수근',by:'김수근',yr:1971,pt:'검은 전돌과 담쟁이, 반 층씩 엇갈리는 좁은 계단. 옛 공간 사옥으로 국가등록문화재예요.'},
+ snumoa:{ko:'렘 콜하스',by:'Rem Koolhaas · OMA',yr:2006,pt:'땅에서 떠 있는 듯한 외팔보 구조에 반투명 유리를 두른 미술관.'},
+ spacek:{ko:'조민석',by:'조민석 · 매스스터디스',yr:2020,pt:'75m 길이의 곡면 벽과 아치 입구. 경사로를 따라 옥상까지 걸어 올라갈 수 있어요.'},
+ photomuseum:{ko:'믈라덴 야드리치 · 윤근주',by:'Mladen Jadric · 윤근주',yr:2025,pt:'카메라 셔터가 열리고 닫히는 원리에서 출발한 외관. 국내 첫 공립 사진미술관이에요.'},
+ seosomun:{ko:'윤승현 · 이규상 · 우준승',by:'윤승현 · 이규상 · 우준승',yr:2019,pt:'공영주차장이던 자리를 지하 박물관으로. 하늘이 뚫린 붉은 벽돌의 하늘광장이 압권이에요. 2019 서울시 건축상 최우수상.'},
+ nodeul:{ko:'MMK+',by:'MMK+',yr:2019,pt:'건물을 낮게 깔아 한강과 노을을 가리지 않도록 비켜 앉힌 섬.'},
+ seonyudo:{ko:'조성룡',by:'조성룡 · 정영선',yr:2002,ren:1,pt:'옛 선유정수장을 허물지 않고 고쳐 만든 국내 첫 재생 공원. 물탱크 벽과 수조가 정원이 됐어요.'},
+ yundongju:{ko:'이소진',by:'이소진 · 아뜰리에 리옹',yr:2012,ren:1,pt:'버려진 가압장과 물탱크를 고친 문학관. 지붕을 걷어낸 물탱크가 하늘이 열린 우물이 됐어요. 2014 서울시 건축상 대상.'},
+ oiltank:{ko:'허서구',by:'허서구 · RoA',yr:2017,ren:1,pt:'석유를 담던 탱크를 그대로 살려 공연장과 전시장으로. 2019 서울시 건축상 대상.'},
+ sen:{ko:'이원석',by:'더블유아키텍츠 · 디자인랩스튜디오',pt:'용산공원과 후암동 녹지를 잇는 길을 대지 안으로 끌어들인 청사. 2026 서울시 건축상 최우수상.'},
+ craft:{ko:'천장환',by:'천장환',yr:2021,ren:1,pt:'옛 풍문여고 건물 다섯 동을 고친 공예박물관. 담장을 허물고 운동장은 그대로 열어 뒀어요.'},
+ parkseoboB:{ko:'최문규',by:'최문규 · 가아건축',yr:2026,pt:'골목에서 4m 물러나 앉힌 지하 2층·지상 3층 미술관. 꼭대기 큐브 전시장은 천장 높이가 8m예요.'},
+ ahnjg:{ko:'임영환 · 김선현',by:'임영환 · 김선현 (D·LIM)',yr:2010,pt:'땅에서 솟은 12개의 반투명 기둥은 단지동맹 12인을 뜻해요. 2010 서울시 건축상 대상.'},
+ semaarchive:{ko:'서울시 설계공모',by:'서울시 설계공모',yr:2023,pt:'건물을 높이 올리지 않고 평창동 비탈을 따라 세 동으로 나눠 앉힌 미술관. 옥상정원이 골목과 바로 이어져요.'},
+ kimokgil:{ko:'김인철',by:'김인철',pt:'노출 콘크리트로 지은 작은 기념관. 빛이 들어오는 방식을 보러 가는 곳.'},
+ arumjigi:{ko:'정일교',by:'정일교 · MARU',pt:'한옥과 현대 건물을 한 터에 엮은 사옥. 서울시 건축상 최우수상.'}
+};
+const MUS=['ararioG','pace','gallery508','sabina','seoseoul','semaarchive','piknic','culture284','urbanarch','choisunwoo'];
+const ARCH_ORDER=['songeun','lgart','audeum','amorehq','leeumB','ddpB','arario','snumoa','spacek','seosomun','yundongju','seonyudo','oiltank','craft','nodeul','photomuseum','parkseoboB','ahnjg','semaarchive','kimokgil','arumjigi','sen'];
+const PALS=[['#efece6','#1a1a1a','p-grid'],['#1d1d1b','#f2efe8','p-lines'],['#dfe3e6','#1b2530','p-stripe'],['#c9bfae','#24201a','p-dots'],['#3b4a3f','#eef0e8','p-circle'],['#f4f1ea','#3a2b1a','p-lines'],['#2b2f3a','#e4e7ef','p-grid'],['#e8ddd0','#4a2f1d','p-circle']];
+const BEST=['teab','magpie','teas','timhortons','abp','tamburins','lgart','foreplan','mittem','jeomjeom','parkseobo'];
+const EVENTS={daelim:'전시장이 음악회장으로 · 재즈·클래식 공연 12월 19일까지'};
+PLACES.forEach((p,k)=>{if(BEST.includes(p.id))p.best=true;if(EVENTS[p.id])p.event=EVENTS[p.id];if(!p.pal)p.pal=PALS[k%PALS.length];if(!IMGS.includes(p.id))p.pal=['#efefec','#7a7a76',''];if(IMGS.includes(p.id))p.img='img/'+p.id+'.jpg';if(GAL[p.id])p.gallery=GAL[p.id];if(INFO[p.id])p.info=INFO[p.id];if(ARCH[p.id])p.arch=ARCH[p.id]});
+// 공간 이야기: 왜 가야 하는지 + 가면 무엇을 얻어 오는지, 2~3문장
+const STORY={"parkseobo": "박서보가 생전에 서명하지 못한 마지막 백색 묘법 세 점이 8m 높이의 꼭대기 전시장에 나란히 걸려 있어요. 그림을 보러 갔다가, 그림 한 점을 위해 방의 높이와 빛을 어떻게 정했는지까지 보고 나오게 돼요.", "devlin": "무대 디자이너 에스 데블린의 국내 첫 개인전이에요. 거울과 빛으로 만든 방을 지나며 낯선 사람과 마주 서는 경험을 하게 되고, 공간 하나로 감정을 움직이는 연출을 가까이에서 볼 수 있어요.", "dohosuh": "천으로 지은 집을 접어 들고 다니는 작가, 서도호의 30년 작업을 한 번에 보는 대규모 개인전이에요. 실제 크기의 반투명 집 사이를 걸으며 '집'이라는 공간이 무엇으로 기억되는지 생각해 보게 돼요.", "morandi": "병과 그릇 몇 개만으로 평생을 그린 조르조 모란디의 정물을 모은 전시예요. 같은 사물을 조금씩 옮겨 놓은 그림들을 따라가다 보면, 덜어 낸 화면이 얼마나 오래 볼 수 있는지 알게 돼요.", "chagall": "새로 문을 연 퐁피두센터 한화 서울에서 샤갈의 회화와 조각, 도자 65점을 만나요. 꿈처럼 떠다니는 색과 인물을 한 공간에서 보고, 새 미술관의 전시실까지 함께 둘러볼 수 있어요.", "koo": "향과 자력, 빛으로 미술관 전체를 작품으로 바꾸는 구정아의 최대 규모 개인전이에요. 전시장 곳곳에 숨은 작품을 찾으며 걷다 보면, 리움이라는 건물을 평소와 다른 감각으로 보게 돼요.", "lewitt": "지시문만 남기고 다른 사람이 벽에 그리게 한 솔 르윗의 월 드로잉이 서울의 벽에 새로 그려졌어요. 아모레퍼시픽미술관의 하얀 공간과 선과 색이 만나는 모습을 보고, '작가의 손'이 꼭 필요한지 질문하게 돼요.", "zurich": "쿤스트하우스 취리히가 가진 모네부터 자코메티까지 85점이 서울에 왔어요. 유럽 근대미술이 어떻게 바뀌어 왔는지를 한 번에 따라갈 수 있는 드문 기회예요.", "antoinette": "마리 앙투아네트의 패션과 취향을 보여 주는 국립중앙박물관의 겨울 특별전이에요. 옷과 장식에 담긴 시대의 감각을 가까이에서 볼 수 있어요.", "walls": "발레 무용수를 위에서 내려다본 브래드 월스의 사진을 모은 전시예요. 사진 속 몸의 선을 따라가다 보면 정지된 장면에서도 움직임이 느껴지고, 주말 오전에는 실제 발레 공연까지 볼 수 있어요.", "lynn": "가상의 인물로 살아 보는 작업으로 알려진 미디어 아트 선구자 린 허쉬만 리슨의 작품 200여 점이에요. 예약 없이 무료로 들어가, 기술과 정체성에 대한 질문을 반세기 앞서 던진 작업들을 보게 돼요.", "paris": "파리로 건너가 작업한 김환기·이응노·이성자 등 한국 화가들의 작품을 모은 전시예요. 덕수궁 석조전 옆 미술관에서, 낯선 도시가 한 화가의 그림을 어떻게 바꾸는지 보게 돼요.", "basel": "그림을 거꾸로 그린 화가 게오르그 바젤리츠의 국내 첫 회고전이에요. 뒤집힌 인물과 풍경 앞에서 '무엇을 그렸나'보다 '어떻게 그렸나'를 먼저 보게 되는 경험을 하게 돼요.", "lautrec": "몽마르트르의 두 화가, 툴루즈 로트렉과 수잔 발라동을 함께 보는 전시예요. 같은 시대 같은 동네를 서로 다른 눈으로 그린 그림을 나란히 보며 파리 벨에포크의 분위기를 느낄 수 있어요.", "daelim": "대림문화재단 30주년을 맞아 처음 여는 소장품전으로, 피카소부터 백남준까지 70여 점을 무료로 볼 수 있어요. 서촌 골목 산책에 부담 없이 넣기 좋은 전시예요.", "ahn": "안중근 의사가 남긴 여덟 글자의 유묵을 중심으로 한 국립고궁박물관 특별전이에요. 글씨 한 점 앞에 오래 서 있게 되는, 조용하고 밀도 있는 전시예요.", "thiebaud": "케이크 진열장과 디저트를 그린 웨인 티보의 전시예요. 두껍게 올린 물감과 그림자가 만드는 단맛 같은 화면을 보고, 일상의 사물을 오래 바라보는 법을 배워 오게 돼요.", "reading": "종이에서 화면까지, 우리가 읽는 방식이 어떻게 바뀌어 왔는지를 보여 주는 국립현대미술관의 시각문화 전시예요. 책과 잡지, 화면 디자인을 좋아한다면 DDP에서 함께 들르기 좋아요.", "sound": "한국·폴란드·독일 작가들의 사운드 아트와 퍼포먼스로 채운 전시예요. 보는 대신 듣는 전시라, 미술관 공간이 소리에 따라 어떻게 달라지는지 경험하게 돼요.", "spain": "스페인 회화 500년의 흐름을 빛과 어둠이라는 주제로 따라가는 전시예요. 한 나라의 그림이 시대마다 어떻게 바뀌었는지 한 번에 훑을 수 있어요.", "mummy": "예술의전당의 겨울 특별전으로, 봉인된 미라와 그 시대의 유물을 보여 주는 전시예요.", "delacroix": "눈 내리는 옛 파리를 따뜻하게 그린 미셸 들라크루아의 전시예요. 연말 분위기에 잘 어울려서, 겨울 전시 데이트로 많이 꼽혀요.", "lemaire": "정원을 지나 집 안으로 들어가는 르메르 한남 플래그십에서 열린 롤랑 토포르 전시예요. 옷을 파는 공간이 그림과 영상, 알레시와 만든 오브제로 바뀐 모습을 보며, 브랜드가 공간을 어떻게 쓰는지 볼 수 있어요. 무료로 예약 없이 들어갈 수 있어요.", "gander": "에스더쉬퍼 서울에서 열린 라이언 갠더의 개인전이에요. 벽 콘센트 안에서 다람쥐가 말을 거는 작품처럼, 익숙한 사물에 엉뚱한 이야기를 붙여 다르게 보게 만드는 신작 13점을 무료로 볼 수 있어요.", "bigmat": "덴마크 건축그룹 BIG의 국내 첫 기획전으로, 돌·흙·나무·유리 등 열 가지 재료로 나눠 모형 110여 점을 보여 줘요. 아이디어가 재료와 모형을 거쳐 건물이 되는 과정을 따라가게 돼서, 건축을 처음 보는 사람도 편하게 볼 수 있어요. 무료예요.", "tree": "국립중앙박물관 유물 다섯 점으로 장식한 하얀 크리스마스 트리가 있는 팝업이에요. 예약 없이 들어가 트리를 보고, 나만의 2026년 기억 결산표와 키링을 만들어 나올 수 있어요.", "chanel": "성수 한 건물을 생모리츠 설산으로 바꾼 샤넬 뷰티의 홀리데이 팝업이에요. 층마다 미션을 하며 스탬프를 모으고, 눈 덮인 스노우룸과 N°5 홀리데이 에디션을 경험할 수 있어요.", "hvillage": "더현대 서울 5층이 1985년 뉴욕 거리로 바뀌었어요. 붉은 벽돌 건물과 옐로캡 사이를 걸으며 연말 분위기를 가장 쉽게 느낄 수 있는 곳이에요.", "gwmarket": "광화문광장 15m 트리 아래 열리는 유럽식 크리스마스 마켓이에요. 무료로 들어가 저녁 불빛 아래 산타마을을 걸을 수 있어요.", "lottemarket": "잠실 롯데월드몰 앞이 빅토리아 시대 마을로 바뀌는 크리스마스 마켓이에요. 밤 10시까지 열려서 퇴근 후 들르기 좋아요.", "ssgfacade": "신세계백화점 본점 외벽 전체가 3분 40초짜리 크리스마스 영상으로 바뀌어요. 서울중앙우체국 앞에서 정면으로 보면 가장 잘 보여요.", "hangangxmas": "뚝섬한강공원에서 크리스마스 무렵 잠깐 열리는 강변 마켓이에요. 24일 점등식부터 강바람 속 연말 분위기를 즐길 수 있어요.", "hogwarts": "성수에 호그와트를 옮겨 온 해리포터 특별전이에요. 영화 속 공간을 걸어 보는 연말 코스로 좋아요.", "longtake": "향수 브랜드 롱테이크가 올리브영 뷰티 더 맨션 성수를 향별로 꾸민 숲으로 바꿨어요. 좋아하는 향에 투표하고 가챠를 돌리고, 나무칩을 담은 나만의 파우치를 만들어 나올 수 있어요.", "ugg": "과자집처럼 꾸민 UGG의 성수 팝업이에요. 겨울 신발을 직접 신어 보고, 한국에만 나온 퍼 로퍼를 먼저 만나 볼 수 있어요. 웨이팅이 적은 편이에요.", "glamfarm": "배우 대기실 같은 백스테이지로 꾸민 글램팜 팝업이에요. 고데기로 캡슐을 집는 럭키드로우를 하고, 방문객 모두 헤어케어 샘플 키트를 받아 나와요.", "mujilogue": "연희동 연희정음에서 열린 무인양품의 리빙 팝업이에요. 향을 돌탑처럼 쌓은 방에서 네 가지 향을 맡고, 붉은 방에서 차 한 잔으로 마무리하게 돼요.", "hanju": "을지로 한주 매장에서 둘리와 친구들 다이어리와 노트를 고르는 팝업이에요.", "katjes": "독일 비건 젤리 캇예스가 성수에 연 분홍색 팝업이에요. 벽과 바닥, 진열장까지 온통 분홍으로 칠해 브랜드 색 하나로 공간을 채우는 방식을 볼 수 있었어요.", "lvjourney": "신세계 더 리저브 4~5층에서 열린 루이 비통의 무료 전시예요. 트렁크와 여행 가방을 따라 브랜드가 걸어온 여행의 역사를 보여 줬어요.", "artek": "알바 알토의 아르텍 가구로 저녁의 집을 꾸민 예약제 팝업이에요. 스툴 60과 소반이 놓인 거실을 직접 앉아 보며, 가구가 공간의 분위기를 어떻게 만드는지 느낄 수 있었어요.", "perfectpair": "잠들기 전의 사적인 순간을 사물로 풀어낸 디자인 전시예요. 16팀 디자이너가 만든 침대 곁의 조명과 의자, 수납을 보며 '잠'이라는 일상을 다시 보게 됐어요.", "bray": "브레이가 성수에 연 GRAB & GO 팝업이에요. 초록 철판 위에 립을 늘어놓은 진열이 인상적이었고, 틴트 1+1과 키링 이벤트가 있었어요.", "hince": "올리브영N 성수에서 열린 힌스의 글릿 엔젤 팝업이에요. 은빛 줄이 늘어진 겨울 화장대 같은 공간에서 새 컬렉션을 발라 볼 수 있었어요.", "barc": "이케아 가구를 해킹하는 데서 시작한 가구 브랜드 비아크의 팝업이에요. 오늘의집 북촌 1층에서 익숙한 스툴과 수납장이 디자인으로 다시 태어나는 모습을 볼 수 있었어요.", "songeun": "숨은 소나무라는 뜻의 이름을 나뭇결 무늬 콘크리트 벽에 새긴 삼각형 건물로, 헤르조그 앤 드 뫼롱의 한국 첫 작품이에요. 전시가 없는 날에도 건물 외벽과 로비만으로 볼거리가 충분해요.", "arario": "김수근이 설계한 옛 공간 사옥으로, 검은 전돌과 담쟁이로 덮인 국가등록문화재예요. 반 층씩 엇갈리는 좁은 계단과 낮은 방을 따라 걸으며, 건물 자체가 하나의 미로 같은 작품이라는 걸 느끼게 돼요.", "parkseoboB": "골목에서 4m 물러나 앉은 박서보미술관은 크기와 높이가 다른 여섯 개 전시장으로 이뤄져 있어요. 꼭대기 큐브 전시장은 천장 높이가 8m라, 단색화 한 점을 위해 방을 짓는다는 게 어떤 건지 보게 돼요.", "leeumB": "마리오 보타, 장 누벨, 렘 콜하스 세 건축가가 한 동씩 맡은 미술관이에요. 건물을 옮겨 갈 때마다 재료와 빛이 바뀌어서, 전시와 함께 세 건축가의 언어를 비교해 볼 수 있어요.", "amorehq": "데이비드 치퍼필드가 설계한 아모레퍼시픽 본사는 하얀 정육면체 한가운데를 비워 하늘과 바람이 드나들게 했어요. 1층 아트리움과 지하 미술관은 누구나 들어갈 수 있어서, 큰 건물이 도시에 공간을 내어 주는 방식을 볼 수 있어요.", "ddpB": "자하 하디드가 설계한 직선 없는 은빛 곡면 건물이에요. 해가 진 뒤 조명이 켜질 때 외관을 한 바퀴 걸어 보면, 건물이 하나의 지형처럼 느껴져요.", "craft": "옛 풍문여고 건물 다섯 동을 고쳐 만든 공예박물관이에요. 담장을 허물고 운동장을 그대로 열어 둬서, 무료로 들어가 공예품과 함께 학교였던 시간까지 보고 나오게 돼요.", "piknic": "옛 제약회사 건물을 고쳐 만든 문화공간으로, 전시와 숍, 카페가 한 건물에 있어요. 전시를 보고 옥상에 올라 남산을 바라보는 동선까지가 피크닉의 경험이에요.", "urbanarch": "서울시청 옆 땅 아래에 만든 건축 전시관이에요. 무료로 서울의 건축과 도시 이야기를 볼 수 있고, 지금은 BIG의 머티리얼리즘 전시가 열리고 있어요.", "nodeul": "한강 한가운데 섬에 건물을 낮게 깔아, 강과 노을을 가리지 않도록 비켜 앉힌 문화공간이에요. 해 질 녘에 가면 서점과 공연장 사이에서 한강 노을을 가장 가까이 볼 수 있어요.", "oiltank": "석유를 담던 탱크 여섯 개를 그대로 살려 공연장과 전시장으로 바꾼 공원이에요. 탱크마다 고친 방식이 달라서, 산업 시설이 문화 공간으로 바뀌는 여러 방법을 한 번에 볼 수 있어요. 2019 서울시 건축상 대상을 받았어요.", "seonyudo": "옛 선유정수장을 허물지 않고 고쳐 만든 국내 첫 재생 공원이에요. 물탱크 벽과 수조가 그대로 정원이 되어서, 콘크리트 사이를 산책하며 오래된 구조물이 풍경이 되는 과정을 보게 돼요.", "thanksbooks": "합정의 작은 디자인 서점으로, 책을 고르고 놓는 방식 자체가 하나의 기준처럼 여겨지는 곳이에요. 디자인과 출판에 관심 있다면 진열만 보고 나와도 얻어 오는 게 많아요.", "yundongju": "버려진 가압장과 물탱크를 고친 윤동주문학관이에요. 지붕을 걷어 낸 물탱크는 하늘만 열린 '열린 우물'이 되었고, 닫힌 물탱크 안에서는 시인의 마지막을 상상하게 돼요. 2014 서울시 건축상 대상을 받았어요.", "choisunwoo": "「무량수전 배흘림기둥에 기대서서」를 쓴 최순우의 한옥이에요. 작은 마당과 툇마루에 앉아 있으면, 한국의 아름다움을 글로 남긴 사람이 어떤 공간에서 살았는지 느낄 수 있어요.", "pov": "작업 도구와 문구를 오브제처럼 진열한 성수의 편집숍이에요. 물건을 놓는 방식만으로 작은 갤러리 같은 공간을 만드는 법을 볼 수 있어요.", "kimokgil": "김인철이 노출 콘크리트로 지은 작은 기념관이에요. 신촌 골목 안에서 계단과 벽 사이로 빛이 떨어지는 방식을 보러 가는 곳이에요.", "ohouse": "북촌 한옥 동네에 있는 오늘의집 쇼룸으로, 가구와 소품을 실제 집처럼 꾸며 놓았어요. 1층에서는 브랜드 팝업이 자주 바뀌어 열려요.", "bornto": "계동 골목에 있는 향수 브랜드 본투스탠드아웃의 플래그십이에요. 향을 공간으로 어떻게 보여 주는지, 브랜드의 연출을 구경하러 가기 좋아요.", "arumjigi": "한옥과 현대 건물을 한 터에 엮은 아름지기 통의동 사옥이에요. 전통을 지금의 감각으로 풀어낸 기획전을 보고, 두 건물이 마당을 사이에 두고 어떻게 이어지는지 볼 수 있어요.", "ararioG": "원서동의 현대미술 갤러리로, 바로 옆 아라리오뮤지엄 인 스페이스와 함께 보기 좋아요.", "jeongdok": "옛 경기고 건물을 쓰는 도서관이에요. 봄에는 벚꽃, 겨울에는 조용한 열람실이 좋아서 북촌을 걷다 쉬어 가기 좋아요.", "saytouche": "해방촌 건물 2~3층 전체를 쓰는 가구 브랜드 세이투셰의 플래그십이에요. 가구를 집처럼 배치한 방들을 지나며, 실제 생활 공간에 놓였을 때의 모습을 상상해 볼 수 있어요.", "goethe": "남산 아래 주한독일문화원 안의 조용한 도서관이에요. 디자인과 건축 서적이 많아 한적하게 자료를 찾아보기 좋아요.", "mmk": "후암동 골목에 있는 주방 브랜드의 쇼룸으로, 부엌을 전시처럼 보여 줘요.", "ahnjg": "남산 위에 놓인 유리 상자 같은 기념관이에요. 땅에서 솟은 12개의 반투명 기둥은 단지동맹 12인을 뜻하고, 남산 산책길에 들러 건물이 기억을 담는 방식을 볼 수 있어요. 2010 서울시 건축상 대상을 받았어요.", "namdaemun": "남대문 시장 옆의 작은 극장이에요. 옛 도심 속에 남은 문화 공간을 찾는 재미가 있어요.", "seosomun": "공영주차장이던 자리를 지하 박물관으로 바꾼 곳이에요. 하늘이 뚫린 붉은 벽돌의 하늘광장에 서면 빛과 침묵만으로 만든 공간이 어떤 힘을 갖는지 느끼게 돼요. 2019 서울시 건축상 최우수상을 받았어요.", "culture284": "옛 서울역사를 고쳐 만든 전시장이에요. 돔 천장 아래 바뀌는 기획전을 보며, 근대 건축의 공간을 그대로 걸어 볼 수 있어요.", "sonkijung": "서울역 뒤 만리동 언덕의 공원 속 작은 도서관이에요.", "semaarchive": "건물을 높이 올리지 않고 평창동 비탈을 따라 세 동으로 나눠 앉힌 미술 기록관이에요. 옥상정원이 골목과 바로 이어져서, 미술관이 동네와 만나는 방식을 볼 수 있어요.", "mittem": "바우하우스 가구를 모은 평창동 쇼룸이에요. 평창동 갤러리 길과 묶어 가기 좋아요.", "cheongun": "인왕산 자락에 한옥으로 지은 문학 도서관이에요. 툇마루 같은 열람실에 앉아 책을 읽을 수 있어요.", "odong": "숲 속에 들어앉은 도서관으로, 통창 너머로 나무만 보이는 열람실이 있어요.", "pokpo": "홍제천 인공폭포 앞에 있는 작은 책방이에요. 창가 자리에서 폭포를 보며 책을 읽을 수 있어요.", "snumoa": "렘 콜하스와 OMA가 설계한 서울대학교미술관이에요. 땅에서 떠 있는 듯한 외팔보 구조와 반투명 유리를 보러 가 볼 만해요.", "audeum": "알루미늄 파이프 2만 개가 숲처럼 감싼 오디오 박물관으로, 구마 겐고의 한국 첫 건축이에요. 빛에 따라 달라지는 외관을 보고, 안에서는 오래된 오디오의 소리를 듣게 돼요. 예약은 열리자마자 마감되니 오픈 시간을 꼭 확인하세요.", "fezh": "한남동의 복합문화공간으로, 전시와 행사가 계속 바뀌어요.", "hcartlib": "현대미술 도록과 희귀 아트북을 모은 현대카드의 서재예요.", "pace": "리움 옆에 있는 세계적 갤러리 페이스의 서울 공간이에요. 한남동 미술관 길을 걸을 때 함께 들르기 좋아요.", "bluedoor": "한남동 지하의 작은 서점으로, 여행과 예술 책을 골라 놓았어요.", "graphic": "전 세계 독립잡지만 모아 파는 서점이에요.", "tamburins": "매장 자체가 설치미술처럼 꾸며진 탬버린즈의 도산 공간이에요. 층마다 다른 작품 같은 연출을 보며, 브랜드가 공간으로 이야기하는 방식을 볼 수 있어요.", "yosae": "도산의 건물 한 채를 쓰는 문화공간으로, 브랜드 전시와 팝업이 열려요.", "gallery508": "청담동 1층에 있는 갤러리로, 송은과 묶어 보기 좋아요.", "sojeon": "청담동 지하에 있는 문학 도서관이에요. 서재 같은 공간에서 조용히 머물 수 있어요.", "kiaunplug": "성수에 있는 기아의 브랜드 체험관으로, 전시처럼 꾸며져 있어요.", "amoresungsu": "옛 자동차 정비소를 고쳐 만든 아모레의 뷰티 공간이에요. 정원과 함께 있어서 체험과 산책을 같이 할 수 있어요.", "indexshop": "커먼그라운드 3층에 있는 서점으로, 디자인과 문구를 골라 놓았어요.", "kumhoalbert": "금호동 언덕 위의 복합문화공간으로, 전시와 카페가 함께 있어요.", "mangrove": "코리빙 공간 맹그로브의 신설점이에요. 라운지와 공용 공간이 어떻게 함께 사는 생활을 만드는지 구경할 수 있어요.", "ddpmag": "DDP 안에 있는 잡지 전문 도서관이에요. 전시를 보고 들러 국내외 잡지를 넘겨 보기 좋아요.", "desker": "가구 브랜드 데스커가 만든 일하는 사람을 위한 라운지예요.", "freitag": "방수천 재활용 가방이 벽을 가득 채운 프라이탁 매장이에요. 하나뿐인 가방을 고르는 재미가 있어요.", "okilo": "성산동 2층에 있는 독립서점이에요.", "posset": "연희동 3층에 있는 책·문구점으로, 작은 출판물과 음반을 골라 놓았어요.", "laika": "연희동의 독립영화관이에요. 영화를 보고 나와 연희동 골목을 걷는 코스로 좋아요.", "sabina": "은평 한옥마을 옆, 북한산 아래에 있는 미술관이에요.", "photomuseum": "국내 첫 공립 사진미술관으로, 카메라 셔터가 열리고 닫히는 원리에서 출발한 외관이 특징이에요. 창동의 새 문화 거점으로 사진 전시와 건물을 함께 보러 가 볼 만해요.", "hannae": "중랑천 옆에 있는 숲 같은 도서관으로, 통창 열람실이 좋아요.", "seoseoul": "서울 서남권의 첫 공립미술관으로 문을 연 뉴미디어 미술관이에요.", "lgart": "안도 다다오가 설계한 공연장으로, 지상을 비스듬히 가로지르는 길이 80m의 타원형 통로 '튜브'가 핵심이에요. 공연이 없는 날에도 마곡나루역에서 계단 아트리움을 지나 튜브까지 걸으며 노출 콘크리트의 곡면을 볼 수 있어요.", "spacek": "조민석과 매스스터디스가 설계한 미술관으로, 75m 길이의 곡면 벽과 아치 입구가 있어요. 경사로를 따라 옥상까지 걸어 올라갈 수 있어서, LG아트센터와 묶어 마곡 건축 산책을 하기 좋아요.", "sen": "용산공원과 후암동 녹지를 잇는 길을 대지 안으로 끌어들인 서울시교육청 신청사예요. 볕이 잘 드는 라운지와 북카페, 높은 층고 아래에서 동네 사람들이 책을 읽고 일하는 모습을 보면 관공서라는 걸 잊게 돼요. 2026 서울시 건축상 최우수상을 받았어요.", "gyeongdong": "옛 극장 건물을 고친 스타벅스예요. 계단식 좌석과 천장 트러스를 그대로 살려, 커피를 마시며 극장이던 시간을 느낄 수 있고 경동시장 구경까지 이어져요.", "onionanguk": "한옥 대청마루에 앉아 빵을 먹는 어니언 안국이에요. 팡도르가 유명하고, 웨이팅은 각오하고 가야 해요.", "fritz": "창덕궁 담장 옆에 있는 프릳츠 원서점이에요. 아라리오 인 스페이스와 묶어 가기 좋아요.", "onionsungsu": "폐공장을 거의 그대로 둔 채 문을 연 어니언 성수예요. 성수 카페 붐이 여기서 시작됐다고 할 만큼, 낡은 구조를 살리는 방식을 처음 보여 준 곳이에요.", "suyeon": "소설가 이태준의 고택을 찻집으로 쓰는 곳이에요. 한옥 툇마루에 앉아 차를 마시며 성북동의 시간을 느낄 수 있어요.", "comfortableN": "후암동 4층에서 남산을 바라보며 커피를 마실 수 있는 곳이에요.", "comfortableA": "안국역 앞 1층 커피집으로, 북촌 코스의 시작점으로 좋아요.", "mano": "원서동 3층에 있는 커피집으로, 창덕궁 쪽 골목에 있어요.", "twelve": "남산 아래 장충동의 베이커리예요. 산책길에 들르기 좋아요.", "picaserie": "쌍림동의 테이크아웃 커피집으로, DDP 가는 길에 있어요.", "louis": "충무로의 티하우스로, 예약 후 방문해요.", "pippo": "신당동의 동네 빵집이에요. 신당 골목 산책 코스에 넣기 좋아요.", "abp": "황학동 1층의 바예요. 신당에서 저녁을 마무리하기 좋아요.", "recovery": "성수 1층의 커피바로, 전시를 보고 쉬어 가기 좋아요.", "foreplan": "성수의 예약제 카페로, 디저트가 좋아요.", "gongwon": "가로수길 지하부터 3층까지 쓰는 카페로, 층마다 분위기가 달라요.", "comma": "높은 서가로 둘러싸인 카페꼼마 합정이에요. 책장 아래 앉아 책을 고르며 쉬어 갈 수 있어요.", "chaegro": "마포 8층의 북카페로, 창밖으로 한강이 보여요.", "longboat": "연희동의 훈제 델리예요. 박서보미술관과 묶어 가기 좋아요.", "jeomjeom": "상암동의 양식 레스토랑으로, 문화비축기지에 들른 날 저녁으로 좋아요.", "lehans": "정릉의 예약제 양식당으로, 성북 나들이를 마무리하기 좋아요.", "roston": "대림동 건물 1~4층 전체를 쓰는 대형 카페예요.", "timhortons": "캐나다 밴프 마을을 옮겨 온 듯한 팀홀튼의 성수 연말 매장이에요. 폭포와 빨간 카누가 있는 실내, 오두막 좌석에 앉아 매장 화덕에서 구운 몬트리올 베이글과 성수점 한정 메뉴를 맛볼 수 있어요.", "teab": "한옥 지붕이 내려다보이는 창가에서 블렌딩 티를 마시는 티솔로지 북촌이에요. 평일 오전에 가면 창가를 독차지하고 조용히 차를 마실 수 있어요.", "magpie": "팔각 테이블에 둘러앉아 차를 나누는 맥파이앤타이거 성수예요. 테이블 모양 하나가 대화의 방식을 바꾸는 공간이라, 여럿이 함께 가면 더 좋아요.", "teas": "곡선으로 이어진 바에 앉아 차가 만들어지는 걸 보는 티솔로지 성수예요. 통창 너머 성수 풍경을 보며 구름 위에 떠 있는 듯한 기분을 느낄 수 있어요.", "noppensan": "인도식 밀크티 짜이만 내는 성수의 작은 찻집이에요. 바 앞에서 짜이가 끓는 걸 바라보고, 인도에서 들여온 잔에 담긴 마살라·사프란 짜이를 마시며 여행 같은 한때를 보내게 돼요."};
+PLACES.forEach(p=>{if(STORY[p.id])p.story=STORY[p.id]});
+const YP=window.YG_PHOTOS||{places:{},articles:{}};
+// 편집 페이지에서 고친 장소 정보: 문구·기간·숨기기. 숨긴 곳은 방문자 화면에서 빠지고 데이터는 남는다
+{const E=YP.edits||{};PLACES.forEach(p=>{const e=E[p.id];if(!e)return;for(const k of ['hook','why','start','end','story','ig'])if(k in e)p[k]=e[k]||null;if(e.hide)p.hidden=true});
+ for(let i=PLACES.length-1;i>=0;i--){const e=E[PLACES[i].id];if(e&&e.del)PLACES.splice(i,1)}}
+// 직접 찍은 사진이 있는 곳 = 다녀온 곳
+const BEEN_EXTRA=['saytouche'];PLACES.forEach(p=>{if(BEEN_EXTRA.includes(p.id))p.visited=true});
+// 장소별 사진: 썸네일(지도·저장·공간 기록 카드), 대표 사진(공간 상세). 서로 따로 바뀐다
+PLACES.forEach(p=>{const c=YP.places&&YP.places[p.id];if(!c)return;if(c.thumb){p.img=c.thumb.src;p.imgPos=c.thumb.pos}if(c.main){p.gallery=[c.main.src,...(c.more||[])];p.mainPos=c.main.pos}});
+// 지금 관람 가능한 것만: 상설 공간, 또는 종료일이 확인된 전시·팝업 중 시작했고 끝나지 않은 것. 기록은 PLACES에 그대로 둔다
+const live=PLACES.filter(p=>p.id!=='dmuseum'&&!p.archive&&!p.hidden&&(p.perm||(p.end&&days(p.end)>=0&&!(p.start&&days(p.start)>0)))).map((p,i)=>({...p,i:i+1,x:PX(p.lng),y:PY(p.lat)}));
+// 지난 기록: 끝났거나 숨긴 곳. 지도·매거진에는 나오지 않고, 같은 장소에 새 전시·팝업이 열리면 '이 장소의 지난 전시'로만 보인다
+const past=PLACES.filter(p=>!live.some(l=>l.id===p.id)&&p.id!=='dmuseum'&&(p.archive||p.hidden||(!p.perm&&p.end&&days(p.end)<0))).map(p=>({...p,past:true,x:PX(p.lng),y:PY(p.lat)})).sort((a,b)=>(b.end||b.seen||'').localeCompare(a.end||a.seen||''));
+const byId=Object.fromEntries([...past,...live].map(p=>[p.id,p]));
+const AREAS=[...new Set(live.map(p=>p.area))];
+const HOME=[-50,66,1100,858];
+let area=null,cat='all',sel=null,course=null,vb=HOME.slice(),focusId=null,withIds=[];
+let fav=[];try{fav=JSON.parse(localStorage.getItem('yg-fav')||'[]')}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('yg-fav',JSON.stringify(fav))}catch(e){};if(typeof badge==='function')badge()};
+
+$('asof').textContent=`업데이트 ${UPDATED.replaceAll('-','.')} · 오늘 ${today.getMonth()+1}월 ${today.getDate()}일 기준 · 서울 주요 국공립·사립 미술관과 화제의 팝업`;
+const isHot=p=>seasonOn&&p.season===SEASON.id;
+const vis=()=>live.filter(p=>cat==='all'||(cat==='season'?isHot(p):cat==='arch'?!!p.arch:cat==='ex'?(p.cat==='ex'||MUS.includes(p.id)):cat==='cafe'?(p.cat==='cafe'||(p.cat==='sp'&&!p.arch&&!MUS.includes(p.id))):p.cat===cat));
+let showAll=true;
+const isPick=p=>p.best||GUIDE.picks.includes(p.id)||isHot(p)||p.visited||(p.end&&!p.perm&&days(p.end)<=21)||(COURSES.find(c=>c.id===GUIDE.course)?.steps.some(s=>s.p===p.id));
+const mapVis=()=>(showAll||cat!=='all'||area)?vis():vis().filter(isPick);
+const colOf=p=>isHot(p)?'var(--hot)':COL[p.cat];
+const groups=()=>AREAS.map(a=>({a,ps:vis().filter(p=>p.area===a)})).filter(g=>g.ps.length).sort((a,b)=>b.ps.length-a.ps.length);
+
+// ── 지도
+const svg=$('map');svg.setAttribute('viewBox',HOME.join(' '));
+function setVB(v){
+  const w=Math.min(1100,Math.max(60,v[2])),h=w*.78;
+  const x=Math.min(1100-w*.25,Math.max(-w*.75-150,v[0]+(v[2]-w)/2)),y=Math.min(1044-h*.25,Math.max(-h*.75-100,v[1]+(v[3]-h)/2));
+  vb=[x,y,w,h];svg.setAttribute('viewBox',vb.join(' '));drawMap();
+}
+function zoomTo(t){
+  const f=vb.slice(),t0=performance.now(),D=rm?0:420;
+  const step=n=>{const k=D?Math.min(1,(n-t0)/D):1,e=1-(1-k)**3;setVB(f.map((v,j)=>v+(t[j]-v)*e));if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function boxFor(ps){
+  const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const w=Math.max(80,(Math.max(...xs)-Math.min(...xs))*2,(Math.max(...ys)-Math.min(...ys))*2/.78);
+  return [cx-w/2,cy-w*.39,w,w*.78];
+}
+// 화면에서 가까운 장소끼리 자동으로 묶기
+function clusters(u){
+  const R=(vb[2]>500?56:34)*u,out=[];
+  for(const p of mapVis().slice().sort((a,b)=>a.y-b.y)){
+    const c=out.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<R);
+    if(c){c.ps.push(p);const n=c.ps.length;c.x+=(p.x-c.x)/n;c.y+=(p.y-c.y)/n}else out.push({x:p.x,y:p.y,ps:[p]});
+  }
+  return out;
+}
+const GLY={ex:'<rect x="-9" y="-9" width="18" height="18" rx="2" fill="none" stroke="#fff" stroke-width="4"/>',sp:'<path d="M-11 11V-1L0-11L11-1V11Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>',cafe:'<path d="M-11-6H6V3A8 8 0 0 1-2 11H-3A8 8 0 0 1-11 3ZM6-3H8A4 4 0 0 1 8 5H6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>'};
+const majorCat=ps=>{const m={};ps.forEach(p=>m[p.cat]=(m[p.cat]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]};
+const major=ps=>{const m={};ps.forEach(p=>m[p.area]=(m[p.area]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]};
+function drawMap(){
+  const u=vb[2]/(svg.clientWidth||1000),L=$('layer');
+  if(course){
+    const pts=course.steps.filter(x=>x.p&&byId[x.p]).map(x=>byId[x.p]);
+    $('route').innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="${3*u}" stroke-dasharray="${7*u} ${6*u}" stroke-linecap="round"/>`:'';
+  }else $('route').innerHTML='';
+  const showName=vb[2]<330;
+  const gl=$('gul');gl.style.display=vb[2]<760?'':'none';gl.querySelectorAll('text').forEach(t=>t.style.fontSize=(10*u)+'px');
+  const cl=clusters(u);L._cl=cl;
+  L.innerHTML=cl.map((c,ci)=>{
+    if(c.ps.length===1){const p=c.ps[0];
+      return `<g class="pin${sel===p.i?' on':''}${isHot(p)?' hot':''}${fav.includes(p.id)?' fv':''}${p.best?' bp':''}" data-i="${p.i}" transform="translate(${p.x} ${p.y}) scale(${.55*u})" tabindex="0" role="button" aria-label="${esc(p.venue)}">${isHot(p)?'<circle class="rip" r="24" stroke-width="4"/><circle class="rip b" r="24" stroke-width="4"/>':''}${p.best?'<circle class="pkr" r="33" stroke-width="2"/>':''}<circle class="halo" r="24" stroke-width="4"/><circle class="dot" r="24" stroke-width="5" fill="${colOf(p)}"/>${GLY[p.cat]}</g>`+
+      (showName?`<text class="lbl" x="${p.x}" y="${p.y+26*u}" style="font-size:${11*u}px;stroke-width:${4*u}px">${esc(p.venue)}</text>`:'');}
+    const n=c.ps.length,h=c.ps.filter(isHot).length,S=46*u,o=4*u,x0=c.x-S/2,y0=c.y-S/2;
+    const rep=c.ps.find(q=>q.i===sel)||c.ps.slice().sort((a,b)=>(isHot(b)-isHot(a))||(!!b.visited-!!a.visited)||((a.cat==='ex')?-1:1))[0];
+    const [bg,fg]=rep.pal||['#eee','#111'];const lines=rep.pt.split('\n');
+    const back=(k)=>`<rect x="${x0+o*k}" y="${y0-o*k}" width="${S}" height="${S}" rx="${7*u}" fill="var(--bg)" stroke="var(--gu)" stroke-width="${1.2*u}"/>`;
+    const face=`<clipPath id="cp${ci}"><rect x="${x0}" y="${y0}" width="${S}" height="${S}" rx="${7*u}"/></clipPath><g clip-path="url(#cp${ci})">`+(rep.img?`<image href="${esc(rep.img)}" x="${x0}" y="${y0}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid slice"/>`
+      :lines.map((t,k)=>`<text class="ft" x="${x0+5*u}" y="${y0+S-6*u-(lines.length-1-k)*11*u}" style="font-size:${10*u}px;fill:${esc(fg)}">${esc(t)}</text>`).join(''))+'</g>';
+    return `<g class="bub${h?' hot':''}${sel!=null&&c.ps.some(q=>q.i===sel)?' on':''}" data-c="${ci}" tabindex="0" role="button" aria-label="${esc(major(c.ps))} ${n}곳, 대표 ${esc(rep.venue)}${h?', 시즌 핫스팟 포함':''}">`+
+      (h?`<circle class="rip" cx="${c.x}" cy="${c.y}" r="${S*.62}" stroke-width="${2.5*u}"/><circle class="rip b" cx="${c.x}" cy="${c.y}" r="${S*.62}" stroke-width="${2.5*u}"/>`:'')+
+      (n>2?back(2):'')+(n>1?back(1):'')+
+      `<g class="m"><rect x="${x0}" y="${y0}" width="${S}" height="${S}" rx="${7*u}" fill="${esc(bg)}" stroke="${h?'var(--hot)':'#fff'}" stroke-width="${2.5*u}"/>${face}</g>`+
+      `<circle cx="${x0+S-1*u}" cy="${y0+1*u}" r="${5*u}" fill="${h?'var(--hot)':COL[majorCat(c.ps)]}" stroke="#fff" stroke-width="${1.5*u}"/>`+
+      `<text class="lbl" x="${c.x}" y="${y0+S+14*u}" style="font-size:${11*u}px;stroke-width:${4*u}px">${esc(major(c.ps))}</text></g>`;
+  }).join('');
+  $('back').classList.toggle('show',vb[2]<960||!!area);
+  const at=$('allt');at.style.display=(cat==='all'&&!area)?'':'none';at.textContent=showAll?'에디터 픽만 보기':`전체 ${live.length}곳 보기`;
+}
+// 손가락 확대·이동
+const PT=new Map();let g0=null,moved=0,maxP=0;
+const snap=()=>{g0={vb:vb.slice(),pts:[...PT.values()].map(p=>({...p}))}};
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PT.size===1){moved=0;maxP=0}maxP=Math.max(maxP,PT.size);snap()});
+svg.addEventListener('pointermove',e=>{
+  if(!PT.has(e.pointerId)||!g0)return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...PT.values()],r=svg.getBoundingClientRect(),k=g0.vb[2]/r.width;
+  if(pts.length===1&&g0.pts.length===1){const dx=pts[0].x-g0.pts[0].x,dy=pts[0].y-g0.pts[0].y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>6)setVB([g0.vb[0]-dx*k,g0.vb[1]-dy*k,g0.vb[2],g0.vb[3]])}
+  else if(pts.length>=2&&g0.pts.length>=2){
+    const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),m=(a,b)=>({x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top});
+    const w=Math.min(1100,Math.max(60,g0.vb[2]*d(g0.pts[0],g0.pts[1])/Math.max(1,d(pts[0],pts[1])))),m0=m(g0.pts[0],g0.pts[1]),m1=m(pts[0],pts[1]);
+    const sx=g0.vb[0]+m0.x*k,sy=g0.vb[1]+m0.y*k,k2=w/r.width;moved=99;
+    setVB([sx-m1.x*k2,sy-m1.y*k2,w,w*.78]);
+  }
+});
+const up=e=>{
+  if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);snap();
+  if(e.type==='pointerup'&&PT.size===0&&maxP===1&&moved<=6)tap(document.elementFromPoint(e.clientX,e.clientY));
+};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),k=vb[2]/r.width,sx=vb[0]+(e.clientX-r.left)*k,sy=vb[1]+(e.clientY-r.top)*k,w=Math.min(1100,Math.max(60,vb[2]*Math.exp(e.deltaY*.0015))),k2=w/r.width;setVB([sx-(e.clientX-r.left)*k2,sy-(e.clientY-r.top)*k2,w,w*.78])},{passive:false});
+const zc=f=>{const w=Math.min(1100,Math.max(60,vb[2]*f));zoomTo([vb[0]+vb[2]/2-w/2,vb[1]+vb[3]/2-w*.39,w,w*.78])};
+$('zin').onclick=()=>zc(.55);$('zout').onclick=()=>zc(1/.55);
+function tap(el){
+  const b=el&&el.closest&&el.closest('.bub');
+  if(b){const c=$('layer')._cl[+b.dataset.c];if(!c)return;
+    const xs=c.ps.map(p=>p.x),ys=c.ps.map(p=>p.y),spread=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+    const a=major(c.ps);if(area!==a){area=a;renderChips();renderList()}
+    if(spread<3||vb[2]<=70){mark(c.ps[0].i);scrollCard(c.ps[0].i)}else zoomTo(boxFor(c.ps));return}
+  const g=el&&el.closest&&el.closest('.pin');if(g){const p=live.find(x=>x.i===+g.dataset.i);if(area!==p.area){area=p.area;renderChips();renderList()}mark(p.i);scrollCard(p.i);openDetail(p.id)}
+}
+$('layer').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e.target)}});
+
+// ── 카드
+function dd(p){
+  if(p.perm)return p.best?'<span class="dd pk">영감 Pick</span>':'<span class="dd">상시</span>';
+  if(p.open&&!p.end)return '<span class="dd">종료일 미정</span>';
+  if(!p.end)return '<span class="dd">기간 확인</span>';
+  if(p.start&&days(p.start)>0)return `<span class="dd soon">${fmt(p.start)} 오픈</span>`;
+  const n=days(p.end);return n<=21?`<span class="dd soon">D-${n}</span>`:`<span class="dd">~${fmt(p.end)}</span>`;
+}
+const FOOD=['jeomjeom','lehans','longboat','abp'];
+const TYPE=p=>FOOD.includes(p.id)?(p.id==='abp'?'바':'식당'):p.cat==='cafe'?'카페':p.cat==='sp'?'공간':(p.kind||'전시');
+const period=p=>p.perm?'상시 운영':(!p.end?(p.open?'종료일 미정':'기간 확인'):(days(p.end)<=21?`D-${days(p.end)} · ${fmt(p.end)}까지`:`${p.start?fmt(p.start)+' – ':''}${fmt(p.end)}`));
+const mini=(p,w=220)=>`<svg class="mini" viewBox="${(p.x-w/2).toFixed(1)} ${(p.y-w*.625).toFixed(1)} ${w} ${w*1.25}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#gu"/><use href="#rv"/><circle cx="${p.x}" cy="${p.y}" r="${w*.022}" fill="var(--ink)"/><circle cx="${p.x}" cy="${p.y}" r="${w*.055}" fill="none" stroke="var(--ink)" stroke-width="${w*.004}" opacity=".3"/></svg>`;
+// 카드 규칙: 이름(굵게) → 장소·동네 또는 종류·동네(작게) → 기간. 한 줄 소개는 상세 화면에서
+const isEv=p=>!p.perm&&!!(p.start||p.end);
+const metaLine=p=>isEv(p)?`${p.venue===p.name?TYPE(p):p.venue} · ${p.area}`:`${TYPE(p)} · ${p.area}`;
+// 사진 없는 카드: 지도 대신 단색 바탕에 이름만
+const nophoto=(p,big)=>`<div class="npl2${big?' big':''}"><span>사진 준비 중</span></div>`;
+const gal=(p,arrows)=>{const L=p.gallery||(p.img?[p.img]:[]);const P0=`object-position:${esc(p.mainPos||'50% 50%')}`;if(L.length<2)return `<img src="${esc(L[0])}" style="${P0}" alt="${esc(p.name)}" loading="lazy">`;
+  return `<div class="gal"><div class="gtk">${L.map((u,k)=>`<img src="${esc(u)}"${k?'':` style="${P0}"`} alt="${esc(p.name)} 사진 ${k+1}" loading="lazy" draggable="false">`).join('')}</div><div class="gdots">${L.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div>${arrows?'<button class="gar l" data-gs="-1" aria-label="이전 사진">‹</button><button class="gar r" data-gs="1" aria-label="다음 사진">›</button>':''}</div>`};
+const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const card=(p,k)=>{const [bg,fg,pt]=p.pal||['#eee','#111',''];return `<article class="card${sel===p.i?' on':''}" id="${k}${p.i}" data-i="${p.i}" data-d="${esc(p.id)}">
+  <div class="poster ${p.img?'':esc(pt)}" style="background:${esc(bg)};color:${esc(fg)}">
+    ${p.img?gal(p,false):nophoto(p)}
+    ${p.kind?`<span class="kind${isHot(p)?' x':''}">${esc(p.kind)}</span>`:''}
+    <button class="fav" data-f="${esc(p.id)}" aria-pressed="${fav.includes(p.id)}" aria-label="저장">${heart}</button>
+  </div>
+  <div class="cb">
+    <div class="meta"><span><b class="ty">${esc(TYPE(p))}</b> · ${esc(p.venue)}</span></div>
+    <p class="hook">${esc(p.hook)}</p>
+    ${p.perm?'':`<p class="per${p.end&&days(p.end)<=21?' soon':''}">${esc(period(p))}</p>`}
+  </div></article>`};
+const sec=(id,title,ps,k,x)=>`<section class="sec${x?' season':''}"><div class="sh"><div>${x?`<span class="flag">${esc(SEASON.flag)}</span>`:''}<h2>${esc(title)}<span>${ps.length}곳</span></h2>${x?`<p>${esc(SEASON.sub)}</p>`:''}</div><div class="nav"><button data-t="${id}" data-d="-1" aria-label="이전">‹</button><button data-t="${id}" data-d="1" aria-label="다음">›</button></div></div><div class="track" id="${id}" tabindex="0">${ps.map(p=>card(p,k)).join('')}</div></section>`;
+let listMore=false;
+function renderList(){
+  const rank=p=>(p.best?0:isHot(p)?1:(p.end&&!p.perm&&days(p.end)<=21)?2:p.img?3:4);
+  const pri=p=>p.id===focusId?2:withIds.includes(p.id)?1:0;
+  const ps=vis().filter(p=>!area||p.area===area).sort((a,b)=>pri(b)-pri(a)||rank(a)-rank(b));
+  const lim=listMore?ps.length:20;
+  $('secs').innerHTML=ps.length?`<div class="wrap"><p class="lcount">${area?esc(area)+' · ':''}${ps.length}곳</p><div class="pgrid">${ps.slice(0,lim).map(p=>p.id===focusId?pcard(p).replace('class="pc"','class="pc fx"'):withIds.includes(p.id)?pcard(p).replace('class="pc"','class="pc fw"'):pcard(p)).join('')}</div>${ps.length>lim?'<button class="cbtn" data-more>더 보기</button>':''}</div>`:'<p class="empty">찾는 곳이 없어요</p>';
+}
+function watch(){}
+function renderChips(){
+  $('areaRow').innerHTML=`<button class="chip" data-a="" aria-pressed="${!area}">서울 전체</button>`+groups().map(x=>`<button class="chip" data-a="${esc(x.a)}" aria-pressed="${area===x.a}">${esc(x.a)}<small>${x.ps.length}</small></button>`).join('');
+  $('catRow').innerHTML=CATS.map(([k,l])=>`<button class="chip s${k==='season'?' x':''}" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}</button>`).join('');
+}
+function setArea(a,i){
+  focusId=null;withIds=[];listMore=false;area=a||null;sel=i||null;course=null;renderChips();renderList();
+  const ps=vis().filter(p=>p.area===area);zoomTo(area&&ps.length?boxFor(ps):HOME);
+  if(i)scrollCard(i);
+}
+const scrollCard=i=>{const c=$('a'+i);if(c)c.scrollIntoView({behavior:rm?'auto':'smooth',block:'nearest',inline:'start'})};
+function mark(i){sel=i;document.querySelectorAll('.pin').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',+c.dataset.i===i))}
+
+
+// ── 코스·저장
+const thumb=(p,cls='')=>{const [bg,fg,pt]=p.pal;return `<div class="th ${cls} ${p.img?'':esc(pt)}" style="background:${esc(bg)};color:${esc(fg)}">${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:`<span class="thn">${esc(p.name.slice(0,2))}</span>`}</div>`};
+const cover=c=>{const ps=c.steps.filter(s=>s.p&&byId[s.p]).map(s=>byId[s.p]).slice(0,3);return `<div class="cover n${ps.length}">${ps.map(p=>thumb(p)).join('')}</div>`};
+const coMeta=c=>c.sub;
+const IG='younggam.magazine';const IGURL='https://www.instagram.com/'+IG+'/';
+const SHARE_URL=/claude|anthropic/.test(location.hostname)||location.protocol==='file:'?'https://younggam-map.netlify.app/':location.origin+location.pathname.replace(/index\.html$/,'');
+const naver=p=>'https://map.naver.com/p/search/'+encodeURIComponent(p.q);
+const rfav=p=>`<button class="rfav" data-f="${esc(p.id)}" aria-pressed="${fav.includes(p.id)}" aria-label="저장">${heart}</button>`;
+const pcard=p=>`<div class="pc" data-d="${esc(p.id)}"><div class="pci">${p.best?'<i class="pkc">PICK</i>':''}${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="rn">${esc(p.name)}</b><small class="cm">${esc(metaLine(p))}</small>${p.perm||!p.end?'':`<small class="${days(p.end)<=21?'soon':''}">${esc(period(p))}</small>`}</div>`;
+const row2=p=>`<div class="prw"><button class="prow" data-d="${esc(p.id)}">${thumb(p,'sm')}<span><b>${esc(p.name)}</b><small>${esc(metaLine(p))}${isEv(p)&&p.end?' · '+esc(period(p)):''}</small></span></button>${rfav(p)}</div>`;
+const row=p=>`<div class="prw"><button class="prow" data-d="${esc(p.id)}">${thumb(p,'sm')}<span><b>${esc(p.name)}</b><small>${p.dm!=null?`<b class="dist">${walk(p.dm)}</b> · `:''}${esc(metaLine(p))} · ${esc(period(p))}</small></span></button>${rfav(p)}</div>`;
+function myStrip(){
+  const ps=fav.map(id=>byId[id]).filter(Boolean);
+  if(!ps.length)return `<div class="wrap"><div class="mycta"><b>마음에 드는 곳의 ♡를 눌러 저장해 보세요</b><span>저장한 곳은 가까운 것끼리 묶어 동선으로도 보여 드려요</span></div></div>`;
+  return `<div class="wrap"><button class="mycard" data-go="my"><div class="mythumbs">${ps.slice(0,4).map(p=>thumb(p)).join('')}</div><span><b>저장 · ${ps.length}곳</b><em>${ps.map(p=>esc(p.venue)).join(' → ')}</em></span><i>›</i></button></div>`;
+}
+const acard=p=>`<div class="ac pc" data-d="${esc(p.id)}"><div class="pci">${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="aby">${esc(p.arch.by)}</b><em>${esc(p.venue)}</em><small>${esc(p.area)}${p.arch.yr?' · '+p.arch.yr:''}${p.arch.ren?' · 리노베이션':''}</small></div>`;
+const WEEK={id:'parkseoboB',vol:'01'};
+// 매거진처럼 읽는 글. 인스타 캐러셀을 다듬어 옮기는 자리
+const IGSVG='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>';
+const ARTICLES={
+ parkseoboB:{week:'2026-12-07',vol:'01',place:'박서보미술관 · 연희동',title:'서명 없이 남은\n세 점을 위한 집',
+  dek:'전시를 보고 나와 오래 생각한 건, 이 미술관의 명료함이었어요.',
+  // 첫 화면에서 클릭 없이 읽히는 부분. 글마다 따로 정한다
+  preview:['지하 2층 전시장에는 길고 좁은 정원을 향해 창이 나 있어요. 그림을 보던 시선이 잠시 바깥으로 향합니다. 맨 위층에 올라가면 박서보가 마지막까지 작업한 백색 〈묘법〉 세 점이 나란히 서 있어요.','그 세 점에는 서명이 없습니다.'],
+  // 기본 사진. photos.js 의 articles.parkseoboB 가 있으면 그쪽을 쓴다
+  photos:{cover:{src:'img/psb-cube.jpg',pos:'50% 50%'},body:[{src:'img/psb-alley.jpg',cap:'연희동 골목 끝, 박서보미술관'},{src:'img/psb-sign.jpg',cap:'층마다 이름이 다른 전시장. 맨 위는 큐브다'},{src:'img/psb-b2.jpg',cap:'지하 전시장'},{src:'img/psb-red.jpg',cap:''},{src:'img/psb-garden.jpg',cap:'전시장 안으로 들어온 지하 정원'},{src:'img/psb-ramp.jpg',cap:'경사로를 따라 오르는 흰 전시장'}]},
+  // 이어서 읽기 이후 본문. {ph:n}은 본문 사진 n번째 자리
+  blocks:[
+   {p:'작은 기념관으로 계획됐던 이곳은 2026년 8월, 미술관으로 문을 열었습니다. 박서보가 살고 그리던 연희동 작업실 바로 옆이에요.'},
+   {ph:0},
+   {h:'여섯 개의 높이',p:'회화부터 미디어아트, 대형 설치까지 담을 수 있도록 여섯 전시장의 높이를 모두 달리했습니다. 설계는 건축가 최문규와 가아건축이 맡았어요. 층을 옮길 때마다 방의 크기와 천장이 바뀝니다.'},
+   {ph:1},
+   {h:'지하에서 시작하는 전시',p:'개관전 《비움 그 충만》은 박서보와 흐엉 도딘의 2인전이에요. 전시는 지하 2층, 두 작가의 1990년대 작품에서 시작합니다.'},
+   {ph:2},{ph:3},
+   {h:'땅 아래로 드는 빛',p:'창 너머의 정원은 지하 전시장까지 빛을 들이기 위해 낸 것이에요. 어두운 방에 서 있다 보면 그 빛이 먼저 눈에 들어옵니다.'},
+   {ph:4},{ph:5},
+   {h:'큐브의 세 점',p:'미술관이 문을 열면 꼭 함께 걸고 싶어 했던 그림들입니다. 그는 이 미술관을 보지 못했고, 그림에는 끝내 서명이 들어가지 않았어요.'},
+   {p:'그의 바람대로, 세 점은 지금 큐브에 나란히 서 있습니다.'}
+  ],
+  facts:[['지금 전시','박서보와 흐엉 도딘: 비움 그 충만 · 2027.1.3까지'],['설계','최문규 · 가아건축, 2026'],['위치','서대문구 연희동, 박서보 작업실 옆']]}
+};
+let artRet=null;
+const artPh=id=>{const a=ARTICLES[id],o=YP.articles&&YP.articles[id];return {cover:(o&&o.cover)||a.photos.cover,body:(o&&o.body)||a.photos.body}};
+const fig=(ph,cls='')=>ph&&ph.src?`<figure class="${cls}"><img src="${esc(ph.src)}" style="object-position:${esc(ph.pos||'50% 50%')}" alt="" loading="lazy">${ph.cap?`<figcaption>${esc(ph.cap)}</figcaption>`:''}</figure>`:'';
+function relArt(id){
+  const p=byId[id],ko=p.arch&&p.arch.ko;
+  for(const k of Object.keys(ARTICLES)){if(k===id||!byId[k])continue;const q=byId[k];if(ko&&q.arch&&q.arch.ko===ko)return [k,'같은 건축가의 공간']}
+  for(const k of Object.keys(ARTICLES)){if(k===id||!byId[k])continue;if(byId[k].area===p.area)return [k,'같은 동네의 다른 공간']}
+  return null;
+}
+// 이어서 읽기 이후 본문 + 장소 정보 + 관련 글 + 인스타
+// 글 아래 '○○에서 함께 들를 곳': 같은 동네에서 지금 갈 수 있는 곳 2개 (끝난 전시 제외)
+function withList(id){const p=byId[id];return near(p,10).filter(x=>x.area===p.area&&byId[x.id]&&(x.perm||(x.end&&days(x.end)>=0))).sort((a,b)=>(!!b.img-!!a.img)||(b.perm-a.perm)||(a.dm-b.dm)).slice(0,2).map(x=>byId[x.id])}
+function withHTML(id){const a=ARTICLES[id],L=withList(id);if(!L.length)return '';const dong=(a.place.split('·')[1]||byId[id].area).trim();
+  return `<section class="withs"><h3>${esc(dong)}에서 함께 들를 곳</h3><div class="wl">${L.map(q=>`<button class="wc" data-d="${esc(q.id)}">${q.img?`<img src="${esc(q.img)}" style="object-position:${esc(q.imgPos||'50% 50%')}" alt="">`:'<span class="wn"></span>'}<span><b>${esc(q.venue)}</b><small>${esc(TYPE(q))}${!q.perm&&q.end?` · <i>${esc(fmt(q.end))} 종료</i>`:''}</small></span></button>`).join('')}</div><button class="wmap" data-withmap="${esc(id)}">지도에서 함께 보기 →</button></section>`}
+function artCont(id,withs=true){
+  const a=ARTICLES[id],p=byId[id],ph=artPh(id),r=relArt(id),ra=r&&ARTICLES[r[0]];
+  return `${a.blocks.map(b=>b.ph!=null?fig(ph.body[b.ph]):`${b.h?`<h2>${esc(b.h)}</h2>`:''}<p>${esc(b.p)}</p>`).join('')}
+  ${ph.body.slice(a.blocks.filter(b=>b.ph!=null).length).map(x=>fig(x)).join('')}${withs?withHTML(id):'<i class="wslot"></i>'}
+  <section class="ainfo"><h3>장소 정보</h3><dl class="afacts">${a.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  <div class="aact"><button class="sbtn fav2" data-f="${esc(id)}" aria-pressed="${fav.includes(id)}">${heart}<span>${fav.includes(id)?'저장됨':'저장'}</span></button><button class="sbtn" data-onmap="${esc(id)}"><span>지도에서 보기</span></button></div>
+  <button class="sbtn wide" data-artinfo="${esc(id)}">위치·정보 보기 <small>네이버 지도 · 걸어서 같이 가볼 공간</small></button></section>
+  ${ra?`<button class="arel" data-art="${esc(r[0])}"><small>${esc(r[1])}</small><b>${esc(ra.title.replace('\n',' '))}</b><span>${esc(ra.place)}</span></button>`:''}
+  ${p.ig?`<a class="igl" href="${esc(p.ig)}">${IGSVG}<span>인스타 캐러셀로 보기</span><i>›</i></a>`:''}<a class="igl" href="${IGURL}">${IGSVG}<span>${p.ig?'@'+esc(IG)+' 팔로우하기':'영감매거진 인스타 보기'}</span><i>›</i></a>`;
+}
+function openArt(id,push=true){
+  const a=ARTICLES[id],p=byId[id];if(!a||!p)return;
+  if(push)artRet={v:view,y:scrollY};
+  const ph=artPh(id);
+  $('art').innerHTML=`<div class="abar"><button data-artx aria-label="뒤로 가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>${esc(issue(a))} · Vol. ${esc(a.vol)}</span><span></span></div>
+  <div class="abody"><p class="aplace">${esc(a.place)}</p><h1>${esc(a.title).replace('\n','<br>')}</h1><p class="alede">${esc(a.dek)}</p>
+  <button class="ajump" data-artjump>장소 정보 ↓</button>
+  ${fig(ph.cover,'acv')}
+  ${a.preview.map(t=>`<p>${esc(t)}</p>`).join('')}
+  ${artCont(id)}</div>`;
+  $('art').hidden=false;$('art').scrollTop=0;document.body.classList.add('lock');
+  if(push&&location.hash.slice(1)!=='a-'+id)history.pushState({art:id},'','#a-'+id);
+}
+function hideArt(){$('art').hidden=true;document.body.classList.remove('lock')}
+function closeArt(){
+  if(history.state&&history.state.art){history.back();return}
+  hideArt();artRet=null;view='pick';history.replaceState(null,'','#pick');showView();window.scrollTo(0,0);
+}
+const been=p=>p.visited||IMGS.includes(p.id);
+const dcard=p=>`<div class="ac pc" data-d="${esc(p.id)}"><div class="pci">${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="aby">${esc(p.arch?p.arch.by:p.venue)}</b><em>${esc(p.arch?p.venue:p.hook)}</em><small>${esc(p.area)}${p.arch&&p.arch.yr?' · '+p.arch.yr:''}</small></div>`;
+const recLine=p=>[p.arch&&(p.arch.ko||p.arch.by),p.area,p.arch&&p.arch.yr].filter(Boolean).join(' · ');
+const rcard=p=>`<div class="ac pc" ${ARTICLES[p.id]?`data-art="${esc(p.id)}"`:`data-d="${esc(p.id)}"`}><div class="pci">${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="rn">${esc(p.name)}</b><small>${esc(recLine(p))}</small>${ARTICLES[p.id]?'<small class="ra">글 읽기 →</small>':''}</div>`;
+const ncard=p=>`<div class="pc" data-d="${esc(p.id)}"><div class="pci">${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="rn">${esc(p.name)}</b><small>${esc(metaLine(p))}</small><small class="end">${esc(p.end.slice(5).replace('-','.').replace(/^0/,''))} 종료</small></div>`;
+const md=d=>d?d.slice(5).replace('-','.').replace(/^0/,''):'';
+const pastcard=p=>`<div class="ac pc pastc" data-d="${esc(p.id)}"><div class="pci">${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}</div><b class="rn">${esc(p.name)}</b><small>${esc(p.venue)}</small><small class="pend">${p.end?esc(md(p.end))+' 종료':esc(md(p.seen))+' 방문'}</small></div>`;
+// 상세 화면 순서: 머리줄(건축가 — 연도 / 장소 · 기간 / 종류 · 동네) → 이름(가장 크게) → 한 줄 소개 → 공간 이야기
+const headLine=p=>p.arch?`${p.arch.by}${p.arch.yr?' — '+p.arch.yr:''}${p.arch.ren?' · 리노베이션':''}`:(!p.perm&&(p.start||p.end))?`${p.venue} · ${p.start?md(p.start)+' – ':''}${p.end?md(p.end):''}`:`${TYPE(p)} · ${p.area}`;
+// 주차 표시: 그 주 목요일이 속한 달 기준 (12월 7일–13일 → 12월 둘째 주)
+const weekLabel=d=>{const t=new Date(d+'T00:00:00');const th=new Date(t);th.setDate(t.getDate()-((t.getDay()+6)%7)+3);const n=Math.ceil(th.getDate()/7);return `${th.getMonth()+1}월 ${['','첫째','둘째','셋째','넷째','다섯째'][n]} 주`};
+const weekRange=d=>{const t=new Date(d+'T00:00:00');const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));const sun=new Date(mon);sun.setDate(mon.getDate()+6);return `${mon.getMonth()+1}.${mon.getDate()} – ${sun.getMonth()+1}.${sun.getDate()}`};
+const issue=a=>`${weekLabel(a.week)}의 공간`;
+function renderGuide(){
+  const w=byId[WEEK.id],a=w&&ARTICLES[w.id];
+  const rec=live.filter(p=>p.id!==WEEK.id&&been(p)&&(p.arch||(p.perm&&p.cat!=='ex'))).sort((x,y)=>(!!ARTICLES[y.id]-!!ARTICLES[x.id])||(!!y.arch-!!x.arch));
+  const now=live.filter(p=>been(p)&&p.end&&!p.perm&&days(p.end)>=0).sort((x,y)=>days(x.end)-days(y.end)).slice(0,10);
+  $('guide').innerHTML=`<div class="wrap brand"><img class="logo" src="img/logo-black.png" alt="younggam"><div class="bact"><button data-gosearch aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button data-shareapp aria-label="영감맵 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>
+  <div class="wrap mast"><b>영감맵</b><span>매주 금요일, 서울의 공간 한 곳</span></div>
+  ${a?`<section class="mcov"><div class="wrap"><p class="ck"><b>${esc(issue(a))}</b> · Vol. ${esc(a.vol)}<span>${esc(weekRange(a.week))}</span></p><p class="cp">${esc(a.place)}</p>
+  <h1 class="ct">${esc(a.title).replace('\n','<br>')}</h1></div>
+  <div class="cimg"><img src="${esc(artPh(w.id).cover.src)}" style="object-position:${esc(artPh(w.id).cover.pos||'50% 50%')}" alt="${esc(w.name)}"></div>
+  <div class="wrap mag abody"><p class="cd">${esc(a.dek)}</p>${a.preview.map(t=>`<p>${esc(t)}</p>`).join('')}
+  <button class="cmore" data-cont aria-expanded="false">이어서 읽기 ↓</button>${withHTML(w.id)}
+  <div class="cont" hidden>${artCont(w.id,false)}<p class="cfri">매주 금요일, 새 글이 올라와요</p></div></div></section>`:''}
+  ${rec.length?`<section class="sec"><div class="wrap sech"><h2>공간 기록</h2><p>직접 서 보고 기록한 곳</p></div><div class="track atrack">${rec.map(rcard).join('')}</div></section>`:''}
+  ${now.length?`<section class="sec"><div class="wrap sech"><h2>지금</h2><p>기간 한정, 연출이 좋은 전시·팝업</p></div><div class="wrap"><div class="pgrid">${now.map(ncard).join('')}</div></div></section>`:''}
+  <div class="wrap"><a class="follow" href="${IGURL}"><b>새 글은 인스타에 먼저 올라와요</b><span>@${esc(IG)} 팔로우하고 금요일 업데이트 받기</span><i>›</i></a></div>`;
+}
+// ── 상세 시트: 소개 + 코스 + 근처, 밖으로 나가지 않게
+const near=(p,n)=>live.filter(x=>x.id!==p.id&&x.venue!==p.venue).map(x=>({...x,dm:Math.hypot(x.x-p.x,x.y-p.y)*24.7})).sort((a,b)=>a.dm-b.dm).slice(0,n);
+const walk=m=>m<500?'바로 근처':m<1000?'도보 10분 안':m<1800?'도보 20분 안':`약 ${(m/1000).toFixed(1)}km`;
+function openDetail(id,push=true){
+  const p=byId[id];if(!p)return;const [bg,fg,pt]=p.pal;
+  const co=COURSES.map((c,ci)=>[c,ci]).find(([c])=>c.steps.some(s=>s.p&&byId[s.p]&&(s.p===p.id||byId[s.p].venue===p.venue)));
+  // 걸어서 들를 만한 곳: 같은 동네에서 가까운 순, 최대 3곳. 좌표가 대략값이라 거리는 표시하지 않는다
+  const nb=near(p,6).filter(x=>x.area===p.area&&x.dm<1500).slice(0,3);
+  $('sheet').innerHTML=`<div class="sbar"><button class="sx" data-close aria-label="닫기">✕</button><span>${esc(p.area)}</span><span></span></div>
+  ${p.img?`<div class="shero" style="background:${esc(bg)};color:${esc(fg)}">${gal(p,true)}</div>`:'<div class="shero0"></div>'}
+  <div class="wrap sbody">
+    <p class="sby"><b>${esc(headLine(p))}</b></p>
+    ${p.past?`<p class="spast">${p.end?`${esc(md(p.end))}에 끝났어요. 다녀와서 남겨 둔 기록이에요`:`${esc(md(p.seen))}에 다녀온 기록이에요. 지금도 하는지는 공식 계정에서 확인해 주세요`}</p>`:''}
+    <h2 class="sname">${esc(p.name)}</h2><p class="shook">${esc(p.hook)}</p>${ARTICLES[p.id]?`<button class="sart" data-art="${esc(p.id)}">이 공간의 글 읽기 →</button>`:''}
+    <div class="sstory">${(p.story||(p.arch?p.arch.pt+' '+(p.why||''):p.why)||'').split(/\n\s*\n|\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join('')}</div>
+    <details class="more"><summary>정보</summary>${p.info&&p.info.pts?`<ul class="pts">${p.info.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<dl class="facts"><div><dt>장소</dt><dd>${esc(p.venue)}</dd></div><div><dt>동네</dt><dd>${esc(p.area)}</dd></div><div><dt>종류</dt><dd>${esc(TYPE(p))}</dd></div><div><dt>${p.perm?'운영':'기간'}</dt><dd>${p.perm?'상시':(p.start?esc(p.start.slice(5).replace('-','.'))+' – ':'')+(p.end?esc(p.end.slice(5).replace('-','.')):(p.perm?'':'미정'))}</dd></div>${p.info&&p.info.hours?`<div class="w"><dt>운영시간</dt><dd>${esc(p.info.hours)}</dd></div>`:''}${p.info&&p.info.entry?`<div class="w"><dt>입장</dt><dd>${esc(p.info.entry)}</dd></div>`:''}${p.info&&p.info.addr?`<div class="w"><dt>주소</dt><dd>${esc(p.info.addr)}</dd></div>`:''}</dl>
+    ${p.info&&p.info.tip?`<p class="tip"><b>TIP</b>${esc(p.info.tip)}</p>`:''}</details>
+    ${p.note?`<details class="snoteb"><summary>에디터 노트</summary><p>${esc(p.note)}</p></details>`:''}
+    <div class="sact">
+      <button class="sbtn fav2" data-f="${esc(p.id)}" aria-pressed="${fav.includes(p.id)}">${heart}<span>${fav.includes(p.id)?'저장됨':'저장'}</span></button>
+      <button class="sbtn" data-share="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span>공유</span></button>
+      <a class="sbtn" href="${naver(p)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>네이버 지도</span></a>
+    </div>
+    ${p.ig?`<a class="igl" href="${esc(p.ig)}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>이 공간 인스타 게시물 보기</span><i>›</i></a>`:''}
+    ${p.past?'':`<button class="sbtn wide" data-onmap="${esc(p.id)}">지도에서 보기</button>`}
+    ${(()=>{const pv=past.filter(x=>x.id!==p.id&&(x.venue===p.venue||(x.info&&p.info&&x.info.addr&&x.info.addr===p.info.addr)));return pv.length?`<h3 class="lab">이 장소의 지난 전시·팝업</h3><div class="plist">${pv.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(TYPE(x))} · ${x.start?esc(md(x.start))+' – ':''}${x.end?esc(md(x.end)):esc(md(x.seen))+' 방문'}</small></span></button>`).join('')}</div>`:''})()}
+    ${nb.length?`<h3 class="lab">걸어서 같이 가볼 공간</h3><div class="plist">${nb.map(row2).join('')}</div>`:''}
+    ${co?(()=>{const [c,ci]=co,st=c.steps[0],sp=st.p&&byId[st.p],tm=(c.sub.match(/약\s*[\d.]+\s*시간/)||[''])[0];return `<h3 class="lab">이 공간이 들어간 코스</h3><button class="scourse" data-co="${ci}">${cover(c)}<span><b>${esc(c.title)}</b><em>시작 ${esc(st.t)} · ${esc(sp?sp.venue:st.name)}${tm?' · '+esc(tm):''}</em></span></button>`})():''}
+  </div>`;
+  $('sheet').hidden=false;$('sheet').scrollTop=0;document.body.classList.add('po');document.querySelectorAll('.card,.prow').forEach(c=>c.classList.toggle('cur',c.dataset.d===p.id));
+  if(push&&location.hash.slice(1)!=='p-'+p.id)history.replaceState(null,'','#p-'+p.id);
+}
+function closeDetail(){$('sheet').hidden=true;document.body.classList.remove('po');document.querySelectorAll('.cur').forEach(c=>c.classList.remove('cur'));if(location.hash.startsWith('#p-')||location.hash.startsWith('#c-'))history.replaceState(null,'','#'+view)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('링크를 복사했어요. 카톡에 붙여넣어 보내세요')}catch(_){
+  $('sheet').hidden=false;$('sheet').insertAdjacentHTML('afterbegin',`<div class="copybox"><p>아래 글을 길게 눌러 복사하세요</p><textarea readonly>${esc(t)}</textarea><button data-closecopy>닫기</button></div>`);$('sheet').querySelector('textarea').select()}}
+const sharePlace=p=>copyText(`${p.venue} — ${p.hook}\n${SHARE_URL}#p-${p.id}\n\n영감맵 by @${IG}`);
+const shareMy=ri=>{const ps=RT[ri]?RT[ri].path:fav.map(id=>byId[id]).filter(Boolean);copyText(`서울 코스 ${ps.length}곳: ${ps.map(p=>p.venue).join(' → ')}\n${SHARE_URL}#c-${ps.map(p=>p.id).join('-')}\n\n영감맵 by @${IG}`)};
+function openShared(ids){
+  const ps=ids.map(id=>byId[id]).filter(Boolean);if(!ps.length)return;
+  $('sheet').innerHTML=`<div class="sbar"><button class="sx" data-close aria-label="닫기">✕</button><span>공유받은 코스</span><span></span></div>
+  <div class="wrap sbody"><p class="smeta"><span class="pk">공유받은 코스</span><span>${ps.length}곳</span></p><h2>친구가 보낸 서울 코스</h2>
+  <ol class="mysteps">${ps.map((p,k)=>`<li><button class="prow" data-d="${esc(p.id)}">${thumb(p,'sm')}<span><b>${k+1}. ${esc(p.venue)}</b><em>${esc(p.hook)}</em><small>${esc(p.why)}</small></span></button></li>`).join('')}</ol>
+  <button class="sbtn wide dark" data-import="${esc(ids.join('-'))}">내 저장에 담기</button></div>`;
+  $('sheet').hidden=false;
+}
+const SHOWC=['성수 크리스마스 팝업 코스','북촌 건축 산책 코스','여의도 하루 코스'];
+function renderCourses(){
+  $('courses').innerHTML=COURSES.map((c,ci)=>{if(!SHOWC.includes(c.title))return '';const st=c.steps.filter(s=>!s.p||byId[s.p]);let n=0;
+    return `<article class="course" id="co${ci}">${cover(c)}<h2>${esc(c.title)}</h2><p class="cs">${esc(c.sub.split(' · ').slice(1).join(' · '))}</p>
+    <ol class="cstep">${st.map(s=>{const p=s.p&&byId[s.p];if(p)n++;
+      return p?`<li data-d="${esc(p.id)}" class="tap">${thumb(p,'cs')}<div><small>${n} · ${esc(s.t)}</small><b>${esc(p.pt.replace('\n',' '))}</b><span>${esc(s.note)}</span></div>${rfav(p)}</li>`
+             :`<li class="rest"><div><small>${esc(s.t)}</small><span>${esc(s.name)}</span></div></li>`}).join('')}</ol>
+    <button class="cbtn" data-course="${ci}">지도에서 동선 보기</button></article>`}).join('');
+}
+// 담은 곳을 가까운 것끼리 묶고, 묶음 안에서는 가까운 순서로 잇기
+const M=24.7; // 지도 1단위 ≈ 24.7m
+function routes(ps){
+  const gs=[];
+  for(const p of ps){const g=gs.find(g=>g.some(q=>Math.hypot(q.x-p.x,q.y-p.y)*M<1800));g?g.push(p):gs.push([p])}
+  for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++)if(gs[i].some(a=>gs[j].some(b=>Math.hypot(a.x-b.x,a.y-b.y)*M<1800))){gs[i].push(...gs[j]);gs.splice(j,1);j=i}
+  return gs.map(g=>{let rest=g.slice().sort((a,b)=>a.x-b.x),path=[rest.shift()];while(rest.length){const l=path[path.length-1];rest.sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y));path.push(rest.shift())}
+    let d=0;for(let k=1;k<path.length;k++)d+=Math.hypot(path[k].x-path[k-1].x,path[k].y-path[k-1].y)*M;
+    const ar={};path.forEach(p=>ar[p.area]=(ar[p.area]||0)+1);return {path,dist:d,area:Object.keys(ar).sort((a,b)=>ar[b]-ar[a]).join('·')}}).sort((a,b)=>b.path.length-a.path.length);
+}
+let RT=[],showRT=false;
+function renderFavs(){
+  const ps=fav.map(id=>byId[id]).filter(Boolean);
+  if(!ps.length){$('favs').innerHTML='<h1 class="vh">저장</h1><div class="my-empty"><b>아직 저장한 곳이 없어요</b>카드의 ♡를 누르면 여기 차례대로 쌓여요.<br>저장한 곳은 가까운 것끼리 묶어 동선으로도 보여 드려요.</div>';return}
+  RT=routes(ps.filter(p=>!p.past));
+  const km=d=>d<1000?Math.round(d/50)*50+'m':(d/1000).toFixed(1)+'km';
+  const sun=(()=>{const d=new Date();d.setHours(0,0,0,0);return (7-d.getDay())%7})();
+  const endTag=p=>{if(p.perm||!p.end)return '';const d=days(p.end);if(d<0)return '<i class="et">종료됨</i>';return d<=sun?'<i class="et">이번 주 종료</i>':`<i class="et">${esc(p.end.slice(5).replace('-','.').replace(/^0/,''))} 종료</i>`};
+  const saved=`<ol class="mysteps">${ps.map((p,k)=>`<li><button class="prow" data-d="${esc(p.id)}">${thumb(p,'sm')}<span><b>${esc(p.venue)}${endTag(p)}</b><em>${esc(p.hook)}</em><small>${esc(p.area)} · ${esc(TYPE(p))}${ARTICLES[p.id]?' · 글 있음':''}</small></span></button>${rfav(p)}</li>`).join('')}</ol>`;
+  $('favs').innerHTML=`<h1 class="vh">저장 <span class="vc">${ps.length}</span></h1><p class="vnote">저장은 지금 쓰는 브라우저에만 남아요. 인스타 앱 안에서 연 화면과 사파리는 따로 저장돼요.</p>${saved}
+  ${ps.length>=3&&RT.some(r=>r.path.length>1)?`<button class="cbtn" data-rtt>${showRT?'동선 닫기':'동선으로 보기'}</button>`:''}${showRT?'<div class="rtw">':'<div class="rtw" hidden>'}
+  ${RT.map((r,ri)=>r.path.length<2?'':`<section class="rt"><div class="rth"><b>${esc(r.area)}</b><span>${r.path.length}곳${r.path.length>1?` · 이동 약 ${km(r.dist)}${r.dist<2500?' · 걸어서':''}`:''}</span></div>
+    <ol class="mysteps">${r.path.map((p,k)=>`<li><button class="prow" data-d="${esc(p.id)}">${thumb(p,'sm')}<span><b>${k+1}. ${esc(p.venue)}</b><em>${esc(p.hook)}</em></span></button></li>`).join('')}</ol>
+    <div class="sact"><button class="sbtn wide dark" data-mymap="${ri}">지도에서 동선 보기</button><button class="sbtn wide" data-myshare="${ri}">이 동선 공유</button></div></section>`).join('')}
+  </div><p class="ss" hidden>`;
+}
+const badge=()=>{const b=$('tb');if(b){b.textContent=fav.length||'';b.hidden=!fav.length}};
+function toggleFav(id){badgeLater=1;
+  fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];saveFav();
+  document.querySelectorAll('[data-f]').forEach(b=>{if(b.dataset.f===id){b.setAttribute('aria-pressed',fav.includes(id));const t=b.querySelector('span');if(t)t.textContent=fav.includes(id)?'저장됨':'저장'}});
+  let first=false;try{first=fav.includes(id)&&!localStorage.getItem('yg-saved1');if(first)localStorage.setItem('yg-saved1','1')}catch(e){}
+  if(first){const h=$('hint');h.classList.add('on');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('on'),7000)}
+  else toast(fav.includes(id)?`저장했어요 · ${fav.length}곳`:'저장을 취소했어요');
+  if(view==='my')renderFavs();renderGuide();drawMap();
+}
+document.addEventListener('click',e=>{
+  if(!$('sheet').hidden&&!e.target.closest('#sheet')&&!e.target.closest('.tabs,.copybox')&&(innerWidth<700||!e.target.closest('[data-d],[data-f]'))){e.preventDefault();e.stopPropagation();closeDetail();return}
+  if(e.target.closest('[data-artx]')){closeArt();return}
+  if(e.target.closest('[data-artjump]')){e.target.closest('.abody').querySelector('.ainfo').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});return}
+  {const cm=e.target.closest('[data-cont]');if(cm){const box=cm.parentNode,c=box.querySelector('.cont'),w=box.querySelector(':scope > .withs'),sl=c.querySelector('.wslot');if(w&&sl)sl.replaceWith(w);c.hidden=false;cm.remove();return}}
+  {const wm=e.target.closest('[data-withmap]');if(wm){const p=byId[wm.dataset.withmap],L=withList(p.id);if(!$('art').hidden)hideArt();closeDetail();go('map');cat='all';focusId=p.id;withIds=L.map(q=>q.id);listMore=false;area=p.area;sel=p.i;course=null;renderChips();renderList();const B=boxFor([p,...L]);zoomTo(B);document.querySelector('.mapbox').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});return}}
+  if(e.target.closest('[data-hintgo]')){$('hint').classList.remove('on');go('my');return}
+  {const ai=e.target.closest('[data-artinfo]');if(ai){openDetail(ai.dataset.artinfo,false);return}}
+  {const ar=e.target.closest('[data-art]');if(ar&&!e.target.closest('[data-f]')){if(!$('sheet').hidden)closeDetail();openArt(ar.dataset.art);return}}
+  if(e.target.closest('[data-gosearch]')){go('map');setTimeout(()=>$('q').focus(),50);return}
+  if(e.target.closest('[data-shareapp]')){copyText(`영감맵 — 매주 금요일, 서울의 공간 한 곳\n${SHARE_URL}\n\nby @${IG}`);return}
+  if(e.target.closest('[data-rtt]')){showRT=!showRT;renderFavs();return}
+  if(e.target.closest('[data-more]')){listMore=true;renderList();return}
+  const f=e.target.closest('[data-f]');if(f){e.preventDefault();toggleFav(f.dataset.f);return}
+  if(e.target.closest('[data-close]')){closeDetail();return}
+  if(e.target.closest('[data-closecopy]')){e.target.closest('.copybox').remove();if(!document.querySelector('.sbody'))closeDetail();return}
+  const sh=e.target.closest('[data-share]');if(sh){sharePlace(byId[sh.dataset.share]);return}
+  const im=e.target.closest('[data-import]');if(im){im.dataset.import.split('-').forEach(id=>{if(byId[id]&&!fav.includes(id))fav.push(id)});saveFav();closeDetail();go('my');renderFavs();toast('저장에 담았어요');return}
+  const sc=e.target.closest('[data-co]');if(sc){closeDetail();go('course');const el=$('co'+sc.dataset.co);if(el)el.scrollIntoView({block:'start'});return}
+  const om=e.target.closest('[data-onmap]');if(om){const p=byId[om.dataset.onmap];if(!$('art').hidden)hideArt();closeDetail();go('map');cat='all';focusId=p.id;withIds=[];listMore=false;area=p.area;sel=p.i;course=null;renderChips();renderList();{const B=boxFor([p]),W=150;zoomTo([p.x-W/2,p.y-W*.39,W,W*.78])}document.querySelector('.mapbox').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});return}
+  const d=e.target.closest('[data-d]');if(d&&!e.target.closest('a')){openDetail(d.dataset.d);return}
+  if(e.target.closest('[data-archall]')){go('map');cat='arch';setArea(null);return}
+  const gm=e.target.closest('[data-go]');if(gm){go(gm.dataset.go);return}
+  const up=e.target.closest('[data-up]');if(up){const k=+up.dataset.up;[fav[k-1],fav[k]]=[fav[k],fav[k-1]];saveFav();renderFavs();renderGuide();return}
+  const rmv=e.target.closest('[data-rm]');if(rmv){toggleFav(rmv.dataset.rm);return}
+  {const ms=e.target.closest('[data-myshare]');if(ms){shareMy(+ms.dataset.myshare);return}}
+  {const mm=e.target.closest('[data-mymap]');if(mm){const pts=(RT[+mm.dataset.mymap]||{path:[]}).path;if(!pts.length)return;go('map');area=null;renderChips();renderList();course={steps:pts.map(p=>({p:p.id}))};zoomTo(boxFor(pts));document.querySelector('.mapbox').scrollIntoView({block:'start'});return}}
+  const a=e.target.closest('#areaRow [data-a]');if(a){setArea(a.dataset.a);return}
+  const c=e.target.closest('#catRow [data-c]');if(c){cat=c.dataset.c;if(cat==='season'){area=null;sel=null;course=null;renderChips();renderList();zoomTo(HOME)}else setArea(area&&vis().some(p=>p.area===area)?area:null);return}
+  const n=e.target.closest('.nav button');if(n){const t=$(n.dataset.t);t.scrollBy({left:+n.dataset.d*((t.querySelector('.card')?.offsetWidth||220)+12),behavior:rm?'auto':'smooth'});return}
+  const cb=e.target.closest('[data-course]');if(cb){const co=COURSES[+cb.dataset.course];go('map');setArea(co.area);course=co;
+    const pts=co.steps.filter(x=>x.p&&byId[x.p]).map(x=>byId[x.p]);if(pts.length)zoomTo(boxFor(pts));return}
+});
+document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('gtk'))return;const k=Math.round(t.scrollLeft/t.clientWidth);t.parentNode.querySelectorAll('.gdots i').forEach((d,j)=>d.classList.toggle('on',j===k))},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gs]');if(!b)return;e.stopPropagation();const t=b.parentNode.querySelector('.gtk');t.scrollBy({left:+b.dataset.gs*t.clientWidth,behavior:rm?'auto':'smooth'})},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeDetail()});
+$('back').onclick=()=>setArea(null);
+$('allt').onclick=()=>{showAll=!showAll;drawMap()};
+document.addEventListener('keydown',e=>{const t=document.activeElement?.closest?.('.track');if(t&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();t.scrollBy({left:(e.key==='ArrowRight'?1:-1)*232,behavior:rm?'auto':'smooth'})}});
+
+// ── 탭
+let view='pick';
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('a-')){showView();openArt(h.slice(2),false);return}
+  const fromArt=!$('art').hidden;if(fromArt)hideArt();
+  if(h.startsWith('p-')){showView();openDetail(h.slice(2),false);return}
+  if(h.startsWith('c-')){showView();openShared(h.slice(2).split('-'));return}
+  if(!$('sheet').hidden){$('sheet').hidden=true;document.body.classList.remove('lock')}
+  view=['pick','map','course','my'].includes(h)?h:'pick';showView();
+  if(fromArt&&artRet&&artRet.v===view){const y=artRet.y;requestAnimationFrame(()=>window.scrollTo(0,y))}else window.scrollTo(0,0);
+  if(fromArt)artRet=null;
+}
+function showView(){
+  for(const v of ['pick','map','course','my'])$('v-'+v).hidden=v!==view;
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(view==='my')renderFavs();else if(view==='map'){renderList();requestAnimationFrame(drawMap)}
+}
+const go=v=>{if(!$('sheet').hidden){$('sheet').hidden=true;document.body.classList.remove('lock')}if(view!==v||location.hash.slice(1)!==v){view=v;history.pushState(null,'','#'+v);showView();window.scrollTo(0,0)}};
+addEventListener('popstate',route);addEventListener('hashchange',route);
+let badgeLater=0;
+renderChips();renderCourses();renderGuide();drawMap();route();badge();
+$('q').addEventListener('input',()=>{const v=$('q').value.trim().toLowerCase(),r=$('qr');if(!v){r.hidden=true;r.innerHTML='';return}
+  const hits=live.filter(p=>(p.name+' '+p.venue+' '+p.area+' '+p.hook+' '+TYPE(p)).toLowerCase().includes(v)).slice(0,8);
+  r.innerHTML=hits.length?hits.map(row).join(''):'<p class="ss">찾는 곳이 없어요</p>';r.hidden=false});
+const ro=new ResizeObserver(()=>drawMap());ro.observe(svg);
+}
+</script>
+</body>
+</html>
