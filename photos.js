@@ -1,4 +1,4 @@
-// 영감맵 사진 설정. 사진 편집 화면의 "편집본 내보내기"로 만든 파일로 바꿔 끼우면 반영돼요
+// 영감맵 사진·장소 설정. 편집 화면의 "편집본 내보내기"로 만든 파일이에요
 window.YG_PHOTOS={
  "v": 1,
  "updated": "2026-12-10",
@@ -674,11 +674,11 @@ window.YG_PHOTOS={
   },
   "lemaire": {
    "main": {
-    "src": "img/p-lemaire.jpg",
+    "src": "img/u-20261211-005825.jpg",
     "pos": "50% 50%"
    },
    "thumb": {
-    "src": "img/p-lemaire.jpg",
+    "src": "img/u-20261211-005817.jpg",
     "pos": "50% 50%"
    },
    "more": [
@@ -852,5 +852,45 @@ window.YG_PHOTOS={
    ]
   }
  },
- "articles": {}
+ "articles": {
+  "parkseoboB": {
+   "cover": {
+    "src": "img/psb-cube.jpg",
+    "pos": "50% 50%"
+   },
+   "body": [
+    {
+     "src": "img/psb-alley.jpg",
+     "cap": "연희동 골목 끝, 박서보미술관"
+    },
+    {
+     "src": "img/psb-sign.jpg",
+     "cap": "층마다 이름이 다른 전시장. 맨 위는 큐브다"
+    },
+    {
+     "src": "img/psb-b2.jpg",
+     "cap": "지하 전시장"
+    },
+    {
+     "src": "img/psb-red.jpg",
+     "cap": ""
+    },
+    {
+     "src": "img/psb-garden.jpg",
+     "cap": "전시장 안으로 들어온 지하 정원"
+    },
+    {
+     "src": "img/psb-ramp.jpg",
+     "cap": "경사로를 따라 오르는 흰 전시장"
+    }
+   ]
+  }
+ },
+ "edits": {
+  "lemaire": {
+   "hook": "프랑스에서 건너온 르메르 전시",
+   "story": "정원을 지나 집 안으로 들어가는 르메르 한남 플래그십에서 열린 롤랑 토포르 전시예요. 르메르의 고향, 프랑스에서 그대로 넘어온 전시입니다. 옷을 파는 공간이 그림과 영상, 알레시와 만든 오브제로 바뀐 모습을 보며, 브랜드가 공간을 어떻게 쓰는지 볼 수 있어요. 무료로 예약 없이 들어갈 수 있어요."
+  }
+ },
+ "added": {}
 };
