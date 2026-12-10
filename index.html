@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>영감맵</title>
 <meta name="description" content="가보면 후회하지 않을, 감도 높은 서울 공간. 영감매거진이 직접 다녀와 고른 공간과 전시·팝업 지도.">
-<meta property="og:url" content="https://younggam-map.netlify.app/"><meta property="og:title" content="영감맵 — 서울 영감 지도"><meta property="og:description" content="매주 금요일, 서울의 공간 한 곳"><meta property="og:image" content="https://younggam-map.netlify.app/thumb.png"><meta property="og:type" content="website">
+<meta property="og:url" content="https://younggam-map.github.io/"><meta property="og:title" content="영감맵 — 서울 영감 지도"><meta property="og:description" content="매주 금요일, 서울의 공간 한 곳"><meta property="og:image" content="https://younggam-map.github.io/thumb.png"><meta property="og:type" content="website">
 <meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="영감맵"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="A mobile app-style city guide for Seoul exhibitions, pop-ups, spaces and cafes, opened from an Instagram bio link. A pinch-to-zoom illustrated map groups places into neighborhood bubbles, a course tab suggests one-day routes like a Yeouido day trip, and a saved tab keeps hearted places. Magazine-like black, white and signal orange with a bottom tab bar like a map app.">
@@ -1038,7 +1038,7 @@ const thumb=(p,cls='')=>{const [bg,fg,pt]=p.pal;return `<div class="th ${cls} ${
 const cover=c=>{const ps=c.steps.filter(s=>s.p&&byId[s.p]).map(s=>byId[s.p]).slice(0,3);return `<div class="cover n${ps.length}">${ps.map(p=>thumb(p)).join('')}</div>`};
 const coMeta=c=>c.sub;
 const IG='younggam.magazine';const IGURL='https://www.instagram.com/'+IG+'/';
-const SHARE_URL=/claude|anthropic/.test(location.hostname)||location.protocol==='file:'?'https://younggam-map.netlify.app/':location.origin+location.pathname.replace(/index\.html$/,'');
+const SHARE_URL=/claude|anthropic/.test(location.hostname)||location.protocol==='file:'?'https://younggam-map.github.io/':location.origin+location.pathname.replace(/index\.html$/,'');
 const naver=p=>'https://map.naver.com/p/search/'+encodeURIComponent(p.q);
 const rfav=p=>`<button class="rfav" data-f="${esc(p.id)}" aria-pressed="${fav.includes(p.id)}" aria-label="저장">${heart}</button>`;
 const pcard=p=>`<div class="pc" data-d="${esc(p.id)}"><div class="pci">${p.best?'<i class="pkc">PICK</i>':''}${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="rn">${esc(p.name)}</b><small class="cm">${esc(metaLine(p))}</small>${p.perm||!p.end?'':`<small class="${days(p.end)<=21?'soon':''}">${esc(period(p))}</small>`}</div>`;
