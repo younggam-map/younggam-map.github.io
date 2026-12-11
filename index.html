@@ -633,7 +633,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261211145339";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261211160717";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -1162,7 +1162,7 @@ function renderGuide(){
   const w=byId[WEEK.id],a=w&&ARTICLES[w.id];
   const rec=live.filter(p=>p.id!==WEEK.id&&been(p)&&(p.arch||(p.perm&&p.cat!=='ex'))).sort((x,y)=>(!!ARTICLES[y.id]-!!ARTICLES[x.id])||(!!y.arch-!!x.arch));
   const now=live.filter(p=>been(p)&&p.end&&!p.perm&&days(p.end)>=0).sort((x,y)=>days(x.end)-days(y.end)).slice(0,10);
-  $('guide').innerHTML=`<div class="wrap brand"><img class="logo" src="img/logo-black.png" alt="younggam"><div class="bact">${ENV.app?'':'<button class="inst" data-install aria-label="앱으로 설치">앱 설치</button>'}<button data-gosearch aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button data-shareapp aria-label="영감맵 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>
+  $('guide').innerHTML=`<div class="wrap brand"><img class="logo" src="img/logo-black.png" alt="younggam"><div class="bact">${ENV.app?'':'<button class="inst" data-install aria-label="홈 화면에 추가">홈 화면에 추가</button>'}<button data-gosearch aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button data-shareapp aria-label="영감맵 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>
   ${a?`<section class="mcov"><div class="wrap"><div class="iss"><div class="irow"><b>THIS WEEK’S SPACE</b><b>VOL. ${esc(String(a.vol).padStart(2,'0'))}</b></div><span>이번 주, 단 한 곳을 소개한다면.</span></div>
   <p class="cp">${esc(a.place)}</p>
   <h1 class="ct">${esc(a.title).replace('\n','<br>')}</h1></div>
@@ -1282,11 +1282,11 @@ if(ENV.ig)GC('inapp-ig','인스타 안에서 열기',1);
 function openInstall(){
   if(A2HS){A2HS.prompt();A2HS.userChoice.then(r=>{A2HS=null;if(r.outcome==='accepted'){toast('홈 화면에 추가했어요');GC('a2hs-installed','홈 화면 추가 완료',1)}});return}
   let d=$('instSheet');if(d)d.remove();d=document.createElement('div');d.id='instSheet';d.className='inst-sh';
-  d.innerHTML=`<div class="inst-in" role="dialog" aria-modal="true" aria-label="앱으로 설치">${a2hsCard()}<button class="sbtn wide" data-instclose>닫기</button></div>`;
+  d.innerHTML=`<div class="inst-in" role="dialog" aria-modal="true" aria-label="홈 화면에 추가">${a2hsCard()}<button class="sbtn wide" data-instclose>닫기</button></div>`;
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-instclose]'))d.remove()});
   document.body.appendChild(d);
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-install]')){GC('install-btn','상단 앱 설치 버튼',1);openInstall()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-install]')){GC('install-btn','상단 홈 화면에 추가 버튼',1);openInstall()}});
 
 // ── 새 버전 확인: 홈 화면 앱으로 다시 열 때 바뀐 게 있으면 새로 불러오기
 let vcLast=0;const vCheck=()=>{if(BUILD==='dev'||Date.now()-vcLast<30000)return;vcLast=Date.now();
