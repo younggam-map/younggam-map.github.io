@@ -631,8 +631,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .bact .inst{width:auto;height:30px;padding:0 11px;margin-right:6px;border:1px solid var(--line);border-radius:999px;font:inherit;font-size:12px;font-weight:600;letter-spacing:-.01em;color:var(--ink);align-self:center}
 .inst-sh{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
+.igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261211143528";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261211144042";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -702,7 +703,7 @@ const PLACES=[
  ['arumjigi','아름지기','서촌·광화문',37.5790,126.9715,'sp','전통을 지금의 감각으로','통의동 사옥에서 여는 기획전'],
  ['ararioG','아라리오갤러리 서울','북촌',37.5772,126.9893,'sp','원서동의 현대미술 갤러리','아라리오 인 스페이스 바로 옆'],
  ['jeongdok','정독도서관','북촌',37.5815,126.9830,'sp','옛 경기고 건물의 도서관','봄엔 벚꽃, 겨울엔 조용한 열람실'],
- ['saytouche','세이투셰 플래그십스토어','명동·남산',37.5440,126.9850,'sp','해방촌의 가구 플래그십','2~3층 전체를 쓰는 리빙 공간'],
+ ['saytouche','세이투셰 플래그십스토어','한남·용산',37.5440,126.9850,'sp','해방촌의 가구 플래그십','2~3층 전체를 쓰는 리빙 공간'],
  ['goethe','주한독일문화원 도서관','명동·남산',37.5512,126.9796,'sp','남산 아래 조용한 독일 도서관','디자인·건축 서적이 많은 열람실'],
  ['mmk','MMK 뮤지엄오브모던키친','명동·남산',37.5480,126.9780,'sp','부엌을 전시하는 쇼룸','후암동 골목의 주방 브랜드 공간'],
  ['ahnjg','안중근의사기념관','명동·남산',37.5530,126.9830,'sp','남산 위 유리 상자 기념관','남산 산책 코스에 넣기 좋아요'],
@@ -1119,7 +1120,7 @@ function artCont(id,withs=true){
   <div class="aact"><button class="sbtn fav2" data-f="${esc(id)}" aria-pressed="${fav.includes(id)}">${heart}<span>${fav.includes(id)?'저장됨':'저장'}</span></button><button class="sbtn" data-onmap="${esc(id)}"><span>지도에서 보기</span></button></div>
   <button class="sbtn wide" data-artinfo="${esc(id)}">위치·정보 보기 <small>네이버 지도 · 걸어서 같이 가볼 공간</small></button></section>
   ${ra?`<button class="arel" data-art="${esc(r[0])}"><small>${esc(r[1])}</small><b>${esc(ra.title.replace('\n',' '))}</b><span>${esc(ra.place)}</span></button>`:''}
-  ${p.ig?`<a class="igl" href="${esc(p.ig)}">${IGSVG}<span>${/\/reel\//.test(p.ig)?'인스타 릴스로 보기':'인스타 게시물로 보기'}</span><i>›</i></a>`:''}<a class="igl" href="${IGURL}">${IGSVG}<span>${p.ig?'@'+esc(IG)+' 팔로우하기':'영감매거진 인스타 보기'}</span><i>›</i></a>`;
+  ${p.ig?`<a class="igl" href="${esc(p.ig)}">${IGSVG}<span>${/\/reel\//.test(p.ig)?'영상으로 보기':'카드로 읽기'}</span></a>`:''}<a class="igl" href="${IGURL}">${IGSVG}<span>${p.ig?'@'+esc(IG)+' 팔로우하기':'영감매거진 인스타 보기'}</span><i>›</i></a>`;
 }
 function openArt(id,push=true){
   const a=ARTICLES[id],p=byId[id];if(!a||!p)return;
@@ -1194,7 +1195,7 @@ function openDetail(id,push=true){
       <button class="sbtn" data-share="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span>공유</span></button>
       <a class="sbtn" href="${naver(p)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>네이버 지도</span></a>
     </div>
-    ${p.ig?`<a class="igl" href="${esc(p.ig)}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>이 공간 인스타 ${/\/reel\//.test(p.ig)?'릴스':'게시물'} 보기</span><i>›</i></a>`:''}
+    ${p.ig?`<a class="igl" href="${esc(p.ig)}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>${/\/reel\//.test(p.ig)?'영상으로 보기':'카드로 읽기'}</span></a>`:''}
     ${p.past?'':`<button class="sbtn wide" data-onmap="${esc(p.id)}">지도에서 보기</button>`}
     ${(()=>{const pv=past.filter(x=>x.id!==p.id&&(x.venue===p.venue||(x.info&&p.info&&x.info.addr&&x.info.addr===p.info.addr)));return pv.length?`<h3 class="lab">이 장소의 지난 전시·팝업</h3><div class="plist">${pv.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(TYPE(x))} · ${x.start?esc(md(x.start))+' – ':''}${x.end?esc(md(x.end)):esc(md(x.seen))+' 방문'}</small></span></button>`).join('')}</div>`:''})()}
     ${nb.length?`<h3 class="lab">걸어서 같이 가볼 공간</h3><div class="plist">${nb.map(row2).join('')}</div>`:''}
