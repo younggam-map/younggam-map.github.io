@@ -26,6 +26,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
+<script>window.goatcounter={no_onload:true}</script>
+<script data-goatcounter="https://younggam.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -1254,6 +1256,22 @@ function a2hsCard(){
   return `<section class="a2hs"><div class="a2h"><img src="icon-192.png" alt=""><span><b>영감맵을 앱처럼 쓰기</b><em>${ENV.ig?'지금은 인스타 안에서 보고 있어요. 브라우저로 열어야 홈 화면에 둘 수 있어요.':'홈 화면에 두면 매주 금요일 새 공간을 바로 열어 볼 수 있어요.'}</em></span></div>
   ${steps?`<ol>${steps}</ol>`:`<button class="sbtn wide dark" data-a2hs>홈 화면에 추가</button>`}</section>`;
 }
+
+// ── 방문 분석 (GoatCounter, 쿠키 없음)
+const GC=(path,title,ev)=>{const f=n=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path,title:title||path,event:!!ev})}catch(e){}}else if(n<20)setTimeout(()=>f(n+1),500)};f(0)};
+const gcPath=()=>{const h=location.hash.slice(1);if(!h)return '/';if(/^[pac]-/.test(h))return '/'+h[0]+'/'+h.slice(2).split('-')[0];return '/'+h};
+let gcLast='';const gcView=()=>{const p=gcPath();if(p===gcLast)return;gcLast=p;const id=p.split('/')[2];GC(p,id&&byId[id]?byId[id].venue:(id&&ARTICLES[id]?ARTICLES[id].title.replace('\n',' '):p))};
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]');if(f&&!fav.includes(f.dataset.f))GC('save/'+f.dataset.f,'저장 · '+((byId[f.dataset.f]||{}).venue||''),1);
+  const sh=e.target.closest('[data-share]');if(sh)GC('share/'+sh.dataset.share,'공유 · '+((byId[sh.dataset.share]||{}).venue||''),1);
+  if(e.target.closest('[data-shareapp]'))GC('share-app','영감맵 공유',1);
+  const nv=e.target.closest('a[href^="https://map.naver.com"]');if(nv){const id=gcPath().split('/')[2]||'';GC('naver/'+id,'네이버 지도 · '+((byId[id]||{}).venue||id),1)}
+  if(e.target.closest('[data-a2hs]'))GC('a2hs-click','홈 화면 추가 버튼',1);
+  if(e.target.closest('[data-mymap],[data-myshare]'))GC('route','저장 동선 보기·공유',1);
+},true);
+addEventListener('appinstalled',()=>GC('a2hs-installed','홈 화면 추가 완료',1));
+if(ENV.app)GC('launch-app','홈 화면 아이콘으로 열기',1);
+if(ENV.ig)GC('inapp-ig','인스타 안에서 열기',1);
 function igBar(){
   if(!ENV.ig||ENV.app)return;try{if(sessionStorage.getItem('yg-igbar'))return}catch(e){}
   const d=document.createElement('div');d.className='igbar';
@@ -1329,7 +1347,7 @@ document.addEventListener('keydown',e=>{const t=document.activeElement?.closest?
 // ── 탭
 let view='pick';
 function route(){
-  const h=location.hash.slice(1);
+  const h=location.hash.slice(1);setTimeout(gcView,0);
   if(h.startsWith('a-')){showView();openArt(h.slice(2),false);return}
   const fromArt=!$('art').hidden;if(fromArt)hideArt();
   if(h.startsWith('p-')){showView();openDetail(h.slice(2),false);return}
