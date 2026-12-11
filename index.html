@@ -1259,8 +1259,8 @@ function a2hsCard(){
 
 // ── 방문 분석 (GoatCounter, 쿠키 없음)
 const GC=(path,title,ev)=>{const f=n=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path,title:title||path,event:!!ev})}catch(e){}}else if(n<20)setTimeout(()=>f(n+1),500)};f(0)};
-const gcPath=()=>{const h=location.hash.slice(1);if(!h)return '/';if(/^[pac]-/.test(h))return '/'+h[0]+'/'+h.slice(2).split('-')[0];return '/'+h};
-let gcLast='';const gcView=()=>{const p=gcPath();if(p===gcLast)return;gcLast=p;const id=p.split('/')[2];GC(p,id&&byId[id]?byId[id].venue:(id&&ARTICLES[id]?ARTICLES[id].title.replace('\n',' '):p))};
+const gcPath=()=>{const h=location.hash.slice(1);if(!h||h==='pick')return '/';if(/^[pac]-/.test(h))return '/'+h[0]+'/'+h.slice(2).split('-')[0];return '/'+h};
+let gcLast='';const gcView=()=>{const p=gcPath();if(p===gcLast)return;gcLast=p;const id=p.split('/')[2];GC(p,id&&byId[id]?byId[id].venue:(id&&ARTICLES[id]?ARTICLES[id].title.replace('\n',' '):({'/':'매거진','/map':'지도','/course':'코스','/my':'저장'}[p]||p)))};
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-f]');if(f&&!fav.includes(f.dataset.f))GC('save/'+f.dataset.f,'저장 · '+((byId[f.dataset.f]||{}).venue||''),1);
   const sh=e.target.closest('[data-share]');if(sh)GC('share/'+sh.dataset.share,'공유 · '+((byId[sh.dataset.share]||{}).venue||''),1);
