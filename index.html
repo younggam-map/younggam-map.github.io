@@ -633,7 +633,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261211144246";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261211144321";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -1120,7 +1120,7 @@ function artCont(id,withs=true){
   <div class="aact"><button class="sbtn fav2" data-f="${esc(id)}" aria-pressed="${fav.includes(id)}">${heart}<span>${fav.includes(id)?'저장됨':'저장'}</span></button><button class="sbtn" data-onmap="${esc(id)}"><span>지도에서 보기</span></button></div>
   <button class="sbtn wide" data-artinfo="${esc(id)}">위치·정보 보기 <small>네이버 지도 · 걸어서 같이 가볼 공간</small></button></section>
   ${ra?`<button class="arel" data-art="${esc(r[0])}"><small>${esc(r[1])}</small><b>${esc(ra.title.replace('\n',' '))}</b><span>${esc(ra.place)}</span></button>`:''}
-  ${p.ig?`<a class="igl" href="${esc(p.ig)}">${IGSVG}<span>${/\/reel\//.test(p.ig)?'영상으로 둘러보기':'카드로 읽기'}</span></a>`:''}<a class="igl" href="${IGURL}">${IGSVG}<span>${p.ig?'@'+esc(IG)+' 팔로우하기':'영감매거진 인스타 보기'}</span><i>›</i></a>`;
+  ${p.ig?`<a class="igl" href="${esc(p.ig)}">${IGSVG}<span>${/\/reel\//.test(p.ig)?'1분 만에 둘러보기':'카드로 읽기'}</span></a>`:''}<a class="igl" href="${IGURL}">${IGSVG}<span>${p.ig?'@'+esc(IG)+' 팔로우하기':'영감매거진 인스타 보기'}</span><i>›</i></a>`;
 }
 function openArt(id,push=true){
   const a=ARTICLES[id],p=byId[id];if(!a||!p)return;
@@ -1195,7 +1195,7 @@ function openDetail(id,push=true){
       <button class="sbtn" data-share="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span>공유</span></button>
       <a class="sbtn" href="${naver(p)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>네이버 지도</span></a>
     </div>
-    ${p.ig?`<a class="igl" href="${esc(p.ig)}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>${/\/reel\//.test(p.ig)?'영상으로 둘러보기':'카드로 읽기'}</span></a>`:''}
+    ${p.ig?`<a class="igl" href="${esc(p.ig)}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>${/\/reel\//.test(p.ig)?'1분 만에 둘러보기':'카드로 읽기'}</span></a>`:''}
     ${p.past?'':`<button class="sbtn wide" data-onmap="${esc(p.id)}">지도에서 보기</button>`}
     ${(()=>{const pv=past.filter(x=>x.id!==p.id&&(x.venue===p.venue||(x.info&&p.info&&x.info.addr&&x.info.addr===p.info.addr)));return pv.length?`<h3 class="lab">이 장소의 지난 전시·팝업</h3><div class="plist">${pv.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(TYPE(x))} · ${x.start?esc(md(x.start))+' – ':''}${x.end?esc(md(x.end)):esc(md(x.seen))+' 방문'}</small></span></button>`).join('')}</div>`:''})()}
     ${nb.length?`<h3 class="lab">걸어서 같이 가볼 공간</h3><div class="plist">${nb.map(row2).join('')}</div>`:''}
