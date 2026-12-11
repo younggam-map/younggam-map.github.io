@@ -632,7 +632,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-sh{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 </style>
-<script src="photos.js"></script>
+<script>const BUILD="20261211143528";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -1284,6 +1284,11 @@ function openInstall(){
   document.body.appendChild(d);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-install]')){GC('install-btn','상단 앱 설치 버튼',1);openInstall()}});
+
+// ── 새 버전 확인: 홈 화면 앱으로 다시 열 때 바뀐 게 있으면 새로 불러오기
+let vcLast=0;const vCheck=()=>{if(BUILD==='dev'||Date.now()-vcLast<30000)return;vcLast=Date.now();
+  fetch('version.txt?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD){try{if(sessionStorage.getItem('yg-rl')===v)return;sessionStorage.setItem('yg-rl',v)}catch(e){}location.reload()}}).catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')vCheck()});addEventListener('pageshow',vCheck);setTimeout(vCheck,1500);
 function igBar(){
   if(!ENV.ig||ENV.app)return;try{if(sessionStorage.getItem('yg-igbar'))return}catch(e){}
   const d=document.createElement('div');d.className='igbar';
