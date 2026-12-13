@@ -633,7 +633,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261213003125";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261213003210";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -803,7 +803,7 @@ const COURSES=[
  {gets:['박서보의 마지막 묘법','연희동 골목 산책'],title:'연희 반나절 코스',sub:'전시 1곳 · 약 3시간 · 조용한 오후',area:'연희',steps:[{t:'14:00',p:'parkseobo',note:'경사진 골목 위. 1층 홀에서 쉬어 가기 좋아요.'},{t:'16:00',name:'연희동 골목 산책',note:'연남동까지 걸어 내려가도 좋아요.'}]}
 ];
 const seasonOn=(()=>{const [y,m,d]=SEASON.until.split('-').map(Number),t=new Date();return new Date(y,m-1,d)>=new Date(t.getFullYear(),t.getMonth(),t.getDate())})();
-const CATS=[['all','전체'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍'],['free','무료로 머무는 곳']];
+const CATS=[['all','전체'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍'],['free','무료 작업공간']];
 const COL={ex:'var(--ex)',sp:'var(--pop)',cafe:'var(--eat)'};
 const TITLES={map:'지금, 서울에서 볼 만한 것',course:'하루 코스',my:'저장한 곳'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
