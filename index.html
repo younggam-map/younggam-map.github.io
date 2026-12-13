@@ -633,7 +633,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261211164217";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261213003125";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -803,7 +803,7 @@ const COURSES=[
  {gets:['박서보의 마지막 묘법','연희동 골목 산책'],title:'연희 반나절 코스',sub:'전시 1곳 · 약 3시간 · 조용한 오후',area:'연희',steps:[{t:'14:00',p:'parkseobo',note:'경사진 골목 위. 1층 홀에서 쉬어 가기 좋아요.'},{t:'16:00',name:'연희동 골목 산책',note:'연남동까지 걸어 내려가도 좋아요.'}]}
 ];
 const seasonOn=(()=>{const [y,m,d]=SEASON.until.split('-').map(Number),t=new Date();return new Date(y,m-1,d)>=new Date(t.getFullYear(),t.getMonth(),t.getDate())})();
-const CATS=[['all','전체'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍']];
+const CATS=[['all','전체'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍'],['free','무료로 머무는 곳']];
 const COL={ex:'var(--ex)',sp:'var(--pop)',cafe:'var(--eat)'};
 const TITLES={map:'지금, 서울에서 볼 만한 것',course:'하루 코스',my:'저장한 곳'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -870,6 +870,7 @@ const ARCH={
  kimokgil:{ko:'김인철',by:'김인철',pt:'노출 콘크리트로 지은 작은 기념관. 빛이 들어오는 방식을 보러 가는 곳.'},
  arumjigi:{ko:'정일교',by:'정일교 · MARU',pt:'한옥과 현대 건물을 한 터에 엮은 사옥. 서울시 건축상 최우수상.'}
 };
+const FREE=['sonkijung','sen','jeongdok','goethe','cheongun','odong','pokpo','hannae','ddpmag','semaarchive'];
 const MUS=['ararioG','pace','gallery508','sabina','seoseoul','semaarchive','piknic','culture284','urbanarch','choisunwoo'];
 const ARCH_ORDER=['songeun','lgart','audeum','amorehq','leeumB','ddpB','arario','snumoa','spacek','seosomun','yundongju','seonyudo','oiltank','craft','nodeul','photomuseum','parkseoboB','ahnjg','semaarchive','kimokgil','arumjigi','sen'];
 const PALS=[['#efece6','#1a1a1a','p-grid'],['#1d1d1b','#f2efe8','p-lines'],['#dfe3e6','#1b2530','p-stripe'],['#c9bfae','#24201a','p-dots'],['#3b4a3f','#eef0e8','p-circle'],['#f4f1ea','#3a2b1a','p-lines'],['#2b2f3a','#e4e7ef','p-grid'],['#e8ddd0','#4a2f1d','p-circle']];
@@ -906,7 +907,7 @@ const saveFav=()=>{try{localStorage.setItem('yg-fav',JSON.stringify(fav))}catch(
 
 $('asof').textContent=`업데이트 ${UPDATED.replaceAll('-','.')} · 오늘 ${today.getMonth()+1}월 ${today.getDate()}일 기준 · 서울 주요 국공립·사립 미술관과 화제의 팝업`;
 const isHot=p=>seasonOn&&p.season===SEASON.id;
-const vis=()=>live.filter(p=>cat==='all'||(cat==='season'?isHot(p):cat==='arch'?!!p.arch:cat==='ex'?(p.cat==='ex'||MUS.includes(p.id)):cat==='cafe'?(p.cat==='cafe'||(p.cat==='sp'&&!p.arch&&!MUS.includes(p.id))):p.cat===cat));
+const vis=()=>live.filter(p=>cat==='all'||(cat==='season'?isHot(p):cat==='free'?FREE.includes(p.id):cat==='arch'?!!p.arch:cat==='ex'?(p.cat==='ex'||MUS.includes(p.id)):cat==='cafe'?(p.cat==='cafe'||(p.cat==='sp'&&!p.arch&&!MUS.includes(p.id))):p.cat===cat));
 let showAll=true;
 const isPick=p=>p.best||GUIDE.picks.includes(p.id)||isHot(p)||p.visited||(p.end&&!p.perm&&days(p.end)<=21)||(COURSES.find(c=>c.id===GUIDE.course)?.steps.some(s=>s.p===p.id));
 const mapVis=()=>(showAll||cat!=='all'||area)?vis():vis().filter(isPick);
@@ -1373,6 +1374,7 @@ function route(){
   if(h.startsWith('p-')){showView();openDetail(h.slice(2),false);return}
   if(h.startsWith('c-')){showView();openShared(h.slice(2).split('-'));return}
   if(!$('sheet').hidden){$('sheet').hidden=true;document.body.classList.remove('lock')}
+  if(h==='free'){cat='free';area=null;sel=null;course=null;view='map';showView();renderChips();window.scrollTo(0,0);return}
   view=['pick','map','course','my'].includes(h)?h:'pick';showView();
   if(fromArt&&artRet&&artRet.v===view){const y=artRet.y;requestAnimationFrame(()=>window.scrollTo(0,y))}else window.scrollTo(0,0);
   if(fromArt)artRet=null;
