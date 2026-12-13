@@ -651,7 +651,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261213032236";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261213040843";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -730,6 +730,13 @@ const PLACES=[
  ['culture284','문화역서울284','시청',37.5560,126.9720,'sp','옛 서울역사가 전시장으로','돔 천장 아래 기획전'],
  ['sonkijung','손기정문화도서관','시청',37.5560,126.9650,'sp','공원 속 작은 도서관','서울역 뒤 만리동 언덕'],
  ['semaarchive','서울시립 미술아카이브','평창',37.6130,126.9750,'sp','평창동 언덕 위 미술 기록관','기록과 전시가 함께 있는 공간'],
+ ['sacey','서울문화예술교육센터 용산','한남·용산',37.5290,126.9640,'sp','용산역 앞 문화예술교육센터','누구나 쓰는 열린 라운지'],
+ ['sapy','청년예술청 SAPY','시청',37.5605,126.9640,'sp','충정로의 청년 예술 공간','카페형 공유 작업 공간'],
+ ['doksanlib','금천구립 독산도서관','금천',37.4710,126.8950,'sp','Public Room 03 · 독산동 도서관','머물기 좋은 열람 공간'],
+ ['jayanglib','자양한강도서관','건대',37.5310,127.0700,'sp','한강 가까운 자양동 도서관','통유리 건물의 열람실'],
+ ['dasanlib','다산성곽도서관','신당·황학',37.5560,127.0110,'sp','한양도성 성곽 옆 작은 도서관','성곽길 산책과 함께'],
+ ['songpabook','송파책박물관','잠실',37.4990,127.1180,'sp','책을 주제로 한 공립 박물관','전시와 함께 쉬어 가는 곳'],
+ ['gangdonglib','강동중앙도서관','강동',37.5280,127.1400,'sp','2025년 문을 연 인문예술특화도서관','LP와 미술을 즐기는 열람 공간'],
  ['arko','아르코미술관 라운지·아카이브','대학로',37.5810,127.0037,'sp','마로니에공원을 내려다보는 라운지','김수근의 붉은 벽돌 미술관'],
  ['mmcadi','국립현대미술관 서울 디지털정보실','북촌',37.5787,126.9800,'sp','잔디마당을 바라보는 미술 서재','예술 잡지와 미술 책을 자유롭게'],
  ['seoularchives','서울기록원','은평',37.6106,126.9345,'sp','서울의 기록을 모은 공공 아카이브','28석 열람실과 계단형 쉼터'],
@@ -840,6 +847,13 @@ const PX=lng=>(lng-126.86)/0.28*1000, PY=lat=>(37.67-lat)*4494;
 const IMGS=['parkseoboB','teab','magpie','teas','glamfarm','hanju','mujilogue','parkseobo','chanel','tree','abp','longtake','ugg','timhortons','mittem','foreplan','jeomjeom','lgart','tamburins','pov'];
 const GAL={"parkseoboB":["img/parkseoboB.jpg","img/psb-garden.jpg","img/psb-ramp.jpg","img/parkseobo-3.jpg"],"pov":["img/pov.jpg","img/pov-2.jpg"],"mujilogue": ["img/mujilogue.jpg", "img/mujilogue-2.jpg", "img/mujilogue-3.jpg"], "abp": ["img/abp.jpg", "img/abp-2.jpg", "img/abp-3.jpg"], "ugg": ["img/ugg.jpg", "img/ugg-2.jpg", "img/ugg-3.jpg"], "glamfarm": ["img/glamfarm.jpg", "img/glamfarm-2.jpg", "img/glamfarm-3.jpg"], "longtake": ["img/longtake.jpg", "img/longtake-2.jpg", "img/longtake-3.jpg", "img/longtake-4.jpg"], "magpie": ["img/magpie.jpg", "img/magpie-2.jpg", "img/magpie-3.jpg"], "parkseobo": ["img/parkseobo.jpg", "img/parkseobo-2.jpg", "img/parkseobo-3.jpg"], "chanel": ["img/chanel.jpg", "img/chanel-2.jpg", "img/chanel-3.jpg", "img/chanel-4.jpg"], "tree": ["img/tree.jpg", "img/tree-2.jpg"], "teas": ["img/teas.jpg", "img/teas-2.jpg", "img/teas-3.jpg", "img/teas-4.jpg"], "teab": ["img/teab.jpg", "img/teab-2.jpg", "img/teab-3.jpg", "img/teab-4.jpg"], "timhortons": ["img/timhortons.jpg", "img/timhortons-2.jpg"], "hanju": ["img/hanju.jpg", "img/hanju-2.jpg", "img/hanju-3.jpg"], "mittem": ["img/mittem.jpg", "img/mittem-2.jpg", "img/mittem-3.jpg"], "foreplan": ["img/foreplan.jpg", "img/foreplan-2.jpg", "img/foreplan-3.jpg"], "jeomjeom": ["img/jeomjeom.jpg", "img/jeomjeom-2.jpg", "img/jeomjeom-3.jpg"], "lgart": ["img/lgart.jpg", "img/lgart-2.jpg", "img/lgart-3.jpg"], "tamburins": ["img/tamburins.jpg", "img/tamburins-2.jpg", "img/tamburins-3.jpg"]};
 const INFO={
+ sacey:{addr:'용산구 한강로3가 98 업무동 1층, 공공시설동 5-6층'},
+ sapy:{addr:'서대문구 충정로3가 480'},
+ doksanlib:{addr:'금천구 독산동 375-2'},
+ jayanglib:{addr:'광진구 자양동 594 자양문화체육복합센터'},
+ dasanlib:{addr:'중구 신당동 432-612'},
+ songpabook:{addr:'송파구 가락동 910'},
+ gangdonglib:{addr:'강동구 둔촌동 172-1'},
  arko:{addr:'종로구 동숭길 3 · 혜화역',hours:'아카이브는 목·금·토 11:00–19:00',entry:'라운지·아카이브 무료 · 예약 없이 이용',pts:['마로니에공원이 보이는 2층 라운지','라운지와 이어진 아카이브 자료실'],tip:'자료는 안에서만 볼 수 있고 대출은 안 돼요.'},
  mmcadi:{addr:'종로구 삼청로 30 국립현대미술관 서울',pts:['잔디마당이 보이는 개방형 열람 공간','예술 잡지 서가와 미술 전문 도서']},
  seoularchives:{addr:'은평구 서울혁신파크 안',hours:'기록열람실 화~일 10:00–17:00 · 월요일 휴관',pts:['2층 기록열람실 28석','계단형 쉼터']},
@@ -896,10 +910,10 @@ const ARCH={
  kimokgil:{ko:'김인철',by:'김인철',pt:'노출 콘크리트로 지은 작은 기념관. 빛이 들어오는 방식을 보러 가는 곳.'},
  arumjigi:{ko:'정일교',by:'정일교 · MARU',pt:'한옥과 현대 건물을 한 터에 엮은 사옥. 서울시 건축상 최우수상.'}
 };
-const FREE=['arko','mmcadi','craft','seoularchives','sonkijung','sen','jeongdok','goethe','cheongun','odong','pokpo','hannae','ddpmag','semaarchive'];
-const QUIET=['jeongdok','goethe','cheongun','odong','pokpo','hannae','sonkijung','semaarchive','seoularchives','mmcadi','arko','ddpmag','sojeon','hcartlib','choisunwoo','suyeon','yundongju','seosomun','kimokgil','sen','craft'];
+const FREE=['sacey','sapy','doksanlib','jayanglib','dasanlib','songpabook','gangdonglib','nodeul','arko','mmcadi','craft','seoularchives','sonkijung','sen','jeongdok','goethe','cheongun','odong','pokpo','hannae','ddpmag','semaarchive'];
+const QUIET=['doksanlib','jayanglib','dasanlib','gangdonglib','jeongdok','goethe','cheongun','odong','pokpo','hannae','sonkijung','semaarchive','seoularchives','mmcadi','arko','ddpmag','sojeon','hcartlib','choisunwoo','suyeon','yundongju','seosomun','kimokgil','sen','craft'];
 const FREE_X=['craft','seosomun','yundongju','seonyudo','oiltank','nodeul','amorehq','urbanarch','ddpB','ahnjg','sen'];
-const ADDED={sbnamsan:'2026-12-11',arko:'2026-12-13',mmcadi:'2026-12-13',seoularchives:'2026-12-13'};
+const ADDED={sacey:'2026-12-13',sapy:'2026-12-13',doksanlib:'2026-12-13',jayanglib:'2026-12-13',dasanlib:'2026-12-13',songpabook:'2026-12-13',gangdonglib:'2026-12-13',sbnamsan:'2026-12-11',arko:'2026-12-13',mmcadi:'2026-12-13',seoularchives:'2026-12-13'};
 const MUS=['ararioG','pace','gallery508','sabina','seoseoul','semaarchive','piknic','culture284','urbanarch','choisunwoo'];
 const ARCH_ORDER=['songeun','lgart','audeum','amorehq','leeumB','ddpB','arario','snumoa','spacek','seosomun','yundongju','seonyudo','oiltank','craft','nodeul','photomuseum','parkseoboB','ahnjg','semaarchive','kimokgil','arumjigi','sen'];
 const PALS=[['#efece6','#1a1a1a','p-grid'],['#1d1d1b','#f2efe8','p-lines'],['#dfe3e6','#1b2530','p-stripe'],['#c9bfae','#24201a','p-dots'],['#3b4a3f','#eef0e8','p-circle'],['#f4f1ea','#3a2b1a','p-lines'],['#2b2f3a','#e4e7ef','p-grid'],['#e8ddd0','#4a2f1d','p-circle']];
