@@ -651,7 +651,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261213040843";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261213120355";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -831,8 +831,8 @@ const COURSES=[
  {gets:['박서보의 마지막 묘법','연희동 골목 산책'],title:'연희 반나절 코스',sub:'전시 1곳 · 약 3시간 · 조용한 오후',area:'연희',steps:[{t:'14:00',p:'parkseobo',note:'경사진 골목 위. 1층 홀에서 쉬어 가기 좋아요.'},{t:'16:00',name:'연희동 골목 산책',note:'연남동까지 걸어 내려가도 좋아요.'}]}
 ];
 const seasonOn=(()=>{const [y,m,d]=SEASON.until.split('-').map(Number),t=new Date();return new Date(y,m-1,d)>=new Date(t.getFullYear(),t.getMonth(),t.getDate())})();
-const LENS=['work','ending','freeall','quiet'];
-const CATS=[['all','전체'],['work','앉아서 일하기'],['ending','이번 주 끝나는 전시'],['freeall','무료로 누구나'],['quiet','조용한 곳'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍']];
+const LENS=['work'];
+const CATS=[['all','전체'],['work','무료 작업공간'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍']];
 const COL={ex:'var(--ex)',sp:'var(--pop)',cafe:'var(--eat)'};
 const TITLES={map:'지금, 서울에서 볼 만한 것',course:'하루 코스',my:'저장한 곳'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1095,7 +1095,7 @@ function renderList(){
 function watch(){}
 function renderChips(){
   $('areaRow').innerHTML=`<button class="chip" data-a="" aria-pressed="${!area}">서울 전체</button>`+groups().map(x=>`<button class="chip" data-a="${esc(x.a)}" aria-pressed="${area===x.a}">${esc(x.a)}<small>${x.ps.length}</small></button>`).join('');
-  $('catRow').innerHTML=CATS.map(([k,l])=>{const ln=LENS.includes(k);const n=ln?live.filter(p=>k==='work'?FREE.includes(p.id):k==='ending'?ending(p):k==='freeall'?isFree(p):QUIET.includes(p.id)).length:0;if(ln&&!n)return '';return `<button class="chip s${k==='season'?' x':''}${ln?' ln':''}${k==='quiet'?' lnl':''}" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}${ln?`<small>${n}</small>`:''}</button>`}).join('');
+  $('catRow').innerHTML=CATS.map(([k,l])=>{const ln=LENS.includes(k);const n=ln?live.filter(p=>k==='work'?FREE.includes(p.id):k==='ending'?ending(p):k==='freeall'?isFree(p):QUIET.includes(p.id)).length:0;if(ln&&!n)return '';return `<button class="chip s${k==='season'?' x':''}${ln?' ln':''}${k==='work'?' lnl':''}" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}${ln?`<small>${n}</small>`:''}</button>`}).join('');
 }
 function setArea(a,i){
   focusId=null;withIds=[];listMore=false;area=a||null;sel=i||null;course=null;renderChips();renderList();
@@ -1213,7 +1213,7 @@ function weekHTML(){
   const row=(x,sub)=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small>${sub}</small></span></button>`;
   return `<section class="sec wk"><div class="wrap sech"><h2>이번 주 영감맵</h2><p>매주 금요일, 새로 들어간 곳과 곧 빠지는 곳을 알려 드려요</p></div><div class="wrap">
   ${nw.length?`<h3 class="lab">새로 들어간 곳 <em>${nw.length}</em></h3><div class="plist">${nw.map(x=>row(x,`NEW · ${esc(x.area)} · ${esc(TYPE(x))}`)).join('')}</div>`:''}
-  ${ed.length?`<h3 class="lab">이번 주 빠지는 곳 <em>${ed.length}</em></h3><div class="plist">${ed.map(x=>row(x,`<i class="soon">${days(x.end)===0?'오늘 마감':'D-'+days(x.end)}</i> · ${esc(md(x.end))}까지 · ${esc(x.venue)}`)).join('')}</div><a class="wkgo" href="#ending">끝나기 전에 지도에서 보기 →</a>`:''}
+  ${ed.length?`<h3 class="lab">이번 주 빠지는 곳 <em>${ed.length}</em></h3><div class="plist">${ed.map(x=>row(x,`<i class="soon">${days(x.end)===0?'오늘 마감':'D-'+days(x.end)}</i> · ${esc(md(x.end))}까지 · ${esc(x.venue)}`)).join('')}</div><a class="wkgo" href="#space">공간 탭에서 보기 →</a>`:''}
   </div></section>`;
 }
 function renderGuide(){
@@ -1296,8 +1296,8 @@ function renderSpaces(){
   <nav class="sjump"><div class="wrap">${J.map(([i,l])=>`<button class="chip s" data-jump="${i}">${l}</button>`).join('')}</div></nav>
   ${sec('sp-work','작업하기 좋은 곳',`서울에서 무료로 앉아 일할 수 있는 곳 · ${work.length}곳`,`<div class="wrap"><a class="nvl" href="${NAVER_WORK}" data-nvl>네이버 지도에 한 번에 저장하기<span>영감매거진 | 서울 무료 작업공간 리스트 →</span></a><div class="pgrid">${work.map(p=>card(p)).join('')}</div></div>`,'work')}
   ${sec('sp-arch','거장의 건축','이름만 들어도 아는 건축가가 지은 서울',`<div class="wrap"><div class="pgrid">${ms.map(p=>card(p,p.arch?`${p.arch.ko}${p.arch.yr?' · '+p.arch.yr:''}`:'')).join('')}</div></div>`,'arch')}
-  ${qt.length?sec('sp-quiet','조용한 곳','혼자 오래 머물러도 좋은 곳',`<div class="track">${qt.map(p=>card(p)).join('')}</div>`,'quiet'):''}
-  ${ed.length?sec('sp-end','이번 주 끝나는 전시','지금 가야 볼 수 있어요',`<div class="wrap"><div class="plist">${ed.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small><i class="soon">${days(x.end)?'D-'+days(x.end):'오늘 마감'}</i> · ${esc(md(x.end))}까지 · ${esc(x.venue)}</small></span></button>`).join('')}</div></div>`,'ending'):''}`;
+  ${qt.length?sec('sp-quiet','조용한 곳','혼자 오래 머물러도 좋은 곳',`<div class="track">${qt.map(p=>card(p)).join('')}</div>`,''):''}
+  ${ed.length?sec('sp-end','이번 주 끝나는 전시','지금 가야 볼 수 있어요',`<div class="wrap"><div class="plist">${ed.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small><i class="soon">${days(x.end)?'D-'+days(x.end):'오늘 마감'}</i> · ${esc(md(x.end))}까지 · ${esc(x.venue)}</small></span></button>`).join('')}</div></div>`,''):''}`;
 }
 function renderCourses(){
   $('courses').innerHTML=COURSES.map((c,ci)=>{if(!SHOWC.includes(c.title))return '';const st=c.steps.filter(s=>!s.p||byId[s.p]);let n=0;
