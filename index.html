@@ -503,6 +503,14 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <style>
 .pkc{position:absolute;left:0;top:0;z-index:2;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.24em;color:#fff;background:#111111b3;padding:5px 8px 5px 10px;border-bottom-right-radius:4px}
 #v-pick .pkc{display:none}
+.rlb,.nwb{position:absolute;z-index:2;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#111111c0;padding:4px 8px;border-radius:99px;bottom:8px}
+.rlb{left:8px}.nwb{right:8px;background:var(--hot)}
+.rlm circle{fill:#111;stroke:#fff;stroke-width:2.5}.rlm path{fill:#fff}
+.chip.s.ln{font-weight:600}.chip.s.lnl{margin-right:18px;position:relative}.chip.s.lnl::after{content:"";position:absolute;right:-12px;top:25%;height:50%;border-right:1px solid var(--line)}
+.igl.rlk{margin:12px 0 4px;justify-content:center;gap:8px}.igl.rlk b{font-size:12px}
+.wk .lab{display:flex;gap:6px;align-items:baseline}.wk .lab em{font-style:normal;color:var(--mute);font-weight:500}
+.wk .soon{font-style:normal;color:var(--hot);font-weight:700}
+.wkgo{display:block;margin:10px 0 4px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 .brand{padding-top:14px!important;padding-bottom:14px!important}
 .bact{display:flex;gap:2px;margin-right:-10px}
 .bact button{width:40px;height:40px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
@@ -633,7 +641,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261213011249";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261213011839";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -806,7 +814,8 @@ const COURSES=[
  {gets:['박서보의 마지막 묘법','연희동 골목 산책'],title:'연희 반나절 코스',sub:'전시 1곳 · 약 3시간 · 조용한 오후',area:'연희',steps:[{t:'14:00',p:'parkseobo',note:'경사진 골목 위. 1층 홀에서 쉬어 가기 좋아요.'},{t:'16:00',name:'연희동 골목 산책',note:'연남동까지 걸어 내려가도 좋아요.'}]}
 ];
 const seasonOn=(()=>{const [y,m,d]=SEASON.until.split('-').map(Number),t=new Date();return new Date(y,m-1,d)>=new Date(t.getFullYear(),t.getMonth(),t.getDate())})();
-const CATS=[['all','전체'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍'],['free','무료 작업공간']];
+const LENS=['work','ending','freeall','quiet'];
+const CATS=[['all','전체'],['work','앉아서 일하기'],['ending','이번 주 끝나는 전시'],['freeall','무료로 누구나'],['quiet','조용한 곳'],...(seasonOn?[['season',SEASON.label]]:[]),['ex','전시·팝업'],['arch','건축'],['cafe','카페·숍']];
 const COL={ex:'var(--ex)',sp:'var(--pop)',cafe:'var(--eat)'};
 const TITLES={map:'지금, 서울에서 볼 만한 것',course:'하루 코스',my:'저장한 곳'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -878,6 +887,9 @@ const ARCH={
  arumjigi:{ko:'정일교',by:'정일교 · MARU',pt:'한옥과 현대 건물을 한 터에 엮은 사옥. 서울시 건축상 최우수상.'}
 };
 const FREE=['arko','mmcadi','craft','seoularchives','sonkijung','sen','jeongdok','goethe','cheongun','odong','pokpo','hannae','ddpmag','semaarchive'];
+const QUIET=['jeongdok','goethe','cheongun','odong','pokpo','hannae','sonkijung','semaarchive','seoularchives','mmcadi','arko','ddpmag','sojeon','hcartlib','choisunwoo','suyeon','yundongju','seosomun','kimokgil','sen','craft'];
+const FREE_X=['craft','seosomun','yundongju','seonyudo','oiltank','nodeul','amorehq','urbanarch','ddpB','ahnjg','sen'];
+const ADDED={sbnamsan:'2026-12-11',arko:'2026-12-13',mmcadi:'2026-12-13',seoularchives:'2026-12-13'};
 const MUS=['ararioG','pace','gallery508','sabina','seoseoul','semaarchive','piknic','culture284','urbanarch','choisunwoo'];
 const ARCH_ORDER=['songeun','lgart','audeum','amorehq','leeumB','ddpB','arario','snumoa','spacek','seosomun','yundongju','seonyudo','oiltank','craft','nodeul','photomuseum','parkseoboB','ahnjg','semaarchive','kimokgil','arumjigi','sen'];
 const PALS=[['#efece6','#1a1a1a','p-grid'],['#1d1d1b','#f2efe8','p-lines'],['#dfe3e6','#1b2530','p-stripe'],['#c9bfae','#24201a','p-dots'],['#3b4a3f','#eef0e8','p-circle'],['#f4f1ea','#3a2b1a','p-lines'],['#2b2f3a','#e4e7ef','p-grid'],['#e8ddd0','#4a2f1d','p-circle']];
@@ -914,7 +926,11 @@ const saveFav=()=>{try{localStorage.setItem('yg-fav',JSON.stringify(fav))}catch(
 
 $('asof').textContent=`업데이트 ${UPDATED.replaceAll('-','.')} · 오늘 ${today.getMonth()+1}월 ${today.getDate()}일 기준 · 서울 주요 국공립·사립 미술관과 화제의 팝업`;
 const isHot=p=>seasonOn&&p.season===SEASON.id;
-const vis=()=>live.filter(p=>cat==='all'||(cat==='season'?isHot(p):cat==='free'?FREE.includes(p.id):cat==='arch'?!!p.arch:cat==='ex'?(p.cat==='ex'||MUS.includes(p.id)):cat==='cafe'?(p.cat==='cafe'||(p.cat==='sp'&&!p.arch&&!MUS.includes(p.id))):p.cat===cat));
+const isNew=p=>!!ADDED[p.id]&&days(ADDED[p.id])>=-7;
+const ending=p=>!p.perm&&!!p.end&&days(p.end)>=0&&days(p.end)<=7;
+const isFree=p=>p.cat!=='cafe'&&!FOOD.includes(p.id)&&(FREE.includes(p.id)||FREE_X.includes(p.id)||/무료|자유 입장/.test(((p.info&&p.info.entry)||'')+' '+(p.why||'')+' '+(p.hook||'')));
+const isReel=p=>!!p.ig&&/\/reel\//.test(p.ig);
+const vis=()=>live.filter(p=>cat==='all'||(cat==='season'?isHot(p):cat==='work'?FREE.includes(p.id):cat==='ending'?ending(p):cat==='freeall'?isFree(p):cat==='quiet'?QUIET.includes(p.id):cat==='arch'?!!p.arch:cat==='ex'?(p.cat==='ex'||MUS.includes(p.id)):cat==='cafe'?(p.cat==='cafe'||(p.cat==='sp'&&!p.arch&&!MUS.includes(p.id))):p.cat===cat));
 let showAll=true;
 const isPick=p=>p.best||GUIDE.picks.includes(p.id)||isHot(p)||p.visited||(p.end&&!p.perm&&days(p.end)<=21)||(COURSES.find(c=>c.id===GUIDE.course)?.steps.some(s=>s.p===p.id));
 const mapVis=()=>(showAll||cat!=='all'||area)?vis():vis().filter(isPick);
@@ -961,7 +977,7 @@ function drawMap(){
   const cl=clusters(u);L._cl=cl;
   L.innerHTML=cl.map((c,ci)=>{
     if(c.ps.length===1){const p=c.ps[0];
-      return `<g class="pin${sel===p.i?' on':''}${isHot(p)?' hot':''}${fav.includes(p.id)?' fv':''}${p.best?' bp':''}" data-i="${p.i}" transform="translate(${p.x} ${p.y}) scale(${.55*u})" tabindex="0" role="button" aria-label="${esc(p.venue)}">${isHot(p)?'<circle class="rip" r="24" stroke-width="4"/><circle class="rip b" r="24" stroke-width="4"/>':''}${p.best?'<circle class="pkr" r="33" stroke-width="2"/>':''}<circle class="halo" r="24" stroke-width="4"/><circle class="dot" r="24" stroke-width="5" fill="${colOf(p)}"/>${GLY[p.cat]}</g>`+
+      return `<g class="pin${sel===p.i?' on':''}${isHot(p)?' hot':''}${fav.includes(p.id)?' fv':''}${p.best?' bp':''}" data-i="${p.i}" transform="translate(${p.x} ${p.y}) scale(${.55*u})" tabindex="0" role="button" aria-label="${esc(p.venue)}">${isHot(p)?'<circle class="rip" r="24" stroke-width="4"/><circle class="rip b" r="24" stroke-width="4"/>':''}${p.best?'<circle class="pkr" r="33" stroke-width="2"/>':''}<circle class="halo" r="24" stroke-width="4"/><circle class="dot" r="24" stroke-width="5" fill="${colOf(p)}"/>${GLY[p.cat]}${isReel(p)?'<g class="rlm" transform="translate(19 -19)"><circle r="11"/><path d="M-3.5 -5.5L5.5 0L-3.5 5.5z"/></g>':''}</g>`+
       (showName?`<text class="lbl" x="${p.x}" y="${p.y+26*u}" style="font-size:${11*u}px;stroke-width:${4*u}px">${esc(p.venue)}</text>`:'');}
     const n=c.ps.length,h=c.ps.filter(isHot).length,S=46*u,o=4*u,x0=c.x-S/2,y0=c.y-S/2;
     const rep=c.ps.find(q=>q.i===sel)||c.ps.slice().sort((a,b)=>(isHot(b)-isHot(a))||(!!b.visited-!!a.visited)||((a.cat==='ex')?-1:1))[0];
@@ -1018,11 +1034,11 @@ function dd(p){
   if(p.open&&!p.end)return '<span class="dd">종료일 미정</span>';
   if(!p.end)return '<span class="dd">기간 확인</span>';
   if(p.start&&days(p.start)>0)return `<span class="dd soon">${fmt(p.start)} 오픈</span>`;
-  const n=days(p.end);return n<=21?`<span class="dd soon">D-${n}</span>`:`<span class="dd">~${fmt(p.end)}</span>`;
+  const n=days(p.end);return n<=21?`<span class="dd soon">${n?'D-'+n:'오늘 마감'}</span>`:`<span class="dd">~${fmt(p.end)}</span>`;
 }
 const FOOD=['jeomjeom','lehans','longboat','abp'];
 const TYPE=p=>FOOD.includes(p.id)?(p.id==='abp'?'바':'식당'):p.cat==='cafe'?'카페':p.cat==='sp'?'공간':(p.kind||'전시');
-const period=p=>p.perm?'상시 운영':(!p.end?(p.open?'종료일 미정':'기간 확인'):(days(p.end)<=21?`D-${days(p.end)} · ${fmt(p.end)}까지`:`${p.start?fmt(p.start)+' – ':''}${fmt(p.end)}`));
+const period=p=>p.perm?'상시 운영':(!p.end?(p.open?'종료일 미정':'기간 확인'):(days(p.end)<=21?`${days(p.end)?'D-'+days(p.end):'오늘 마감'} · ${fmt(p.end)}까지`:`${p.start?fmt(p.start)+' – ':''}${fmt(p.end)}`));
 const mini=(p,w=220)=>`<svg class="mini" viewBox="${(p.x-w/2).toFixed(1)} ${(p.y-w*.625).toFixed(1)} ${w} ${w*1.25}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#gu"/><use href="#rv"/><circle cx="${p.x}" cy="${p.y}" r="${w*.022}" fill="var(--ink)"/><circle cx="${p.x}" cy="${p.y}" r="${w*.055}" fill="none" stroke="var(--ink)" stroke-width="${w*.004}" opacity=".3"/></svg>`;
 // 카드 규칙: 이름(굵게) → 장소·동네 또는 종류·동네(작게) → 기간. 한 줄 소개는 상세 화면에서
 const isEv=p=>!p.perm&&!!(p.start||p.end);
@@ -1055,7 +1071,7 @@ function renderList(){
 function watch(){}
 function renderChips(){
   $('areaRow').innerHTML=`<button class="chip" data-a="" aria-pressed="${!area}">서울 전체</button>`+groups().map(x=>`<button class="chip" data-a="${esc(x.a)}" aria-pressed="${area===x.a}">${esc(x.a)}<small>${x.ps.length}</small></button>`).join('');
-  $('catRow').innerHTML=CATS.map(([k,l])=>`<button class="chip s${k==='season'?' x':''}" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}</button>`).join('');
+  $('catRow').innerHTML=CATS.map(([k,l])=>{const ln=LENS.includes(k);const n=ln?live.filter(p=>k==='work'?FREE.includes(p.id):k==='ending'?ending(p):k==='freeall'?isFree(p):QUIET.includes(p.id)).length:0;if(ln&&!n)return '';return `<button class="chip s${k==='season'?' x':''}${ln?' ln':''}${k==='quiet'?' lnl':''}" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}${ln?`<small>${n}</small>`:''}</button>`}).join('');
 }
 function setArea(a,i){
   focusId=null;withIds=[];listMore=false;area=a||null;sel=i||null;course=null;renderChips();renderList();
@@ -1074,7 +1090,7 @@ const IG='younggam.magazine';const IGURL='https://www.instagram.com/'+IG+'/';
 const SHARE_URL=/claude|anthropic/.test(location.hostname)||location.protocol==='file:'?'https://younggam-map.github.io/':location.origin+location.pathname.replace(/index\.html$/,'');
 const naver=p=>'https://map.naver.com/p/search/'+encodeURIComponent(p.q);
 const rfav=p=>`<button class="rfav" data-f="${esc(p.id)}" aria-pressed="${fav.includes(p.id)}" aria-label="저장">${heart}</button>`;
-const pcard=p=>`<div class="pc" data-d="${esc(p.id)}"><div class="pci">${p.best?'<i class="pkc">PICK</i>':''}${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="rn">${esc(p.name)}</b><small class="cm">${esc(metaLine(p))}</small>${p.perm||!p.end?'':`<small class="${days(p.end)<=21?'soon':''}">${esc(period(p))}</small>`}</div>`;
+const pcard=p=>`<div class="pc" data-d="${esc(p.id)}"><div class="pci">${p.best?'<i class="pkc">PICK</i>':''}${isReel(p)?'<i class="rlb">▶ 릴스</i>':''}${isNew(p)?'<i class="nwb">NEW</i>':''}${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="rn">${esc(p.name)}</b><small class="cm">${esc(metaLine(p))}</small>${p.perm||!p.end?'':`<small class="${days(p.end)<=21?'soon':''}">${esc(period(p))}</small>`}</div>`;
 const row2=p=>`<div class="prw"><button class="prow" data-d="${esc(p.id)}">${thumb(p,'sm')}<span><b>${esc(p.name)}</b><small>${esc(metaLine(p))}${isEv(p)&&p.end?' · '+esc(period(p)):''}</small></span></button>${rfav(p)}</div>`;
 const row=p=>`<div class="prw"><button class="prow" data-d="${esc(p.id)}">${thumb(p,'sm')}<span><b>${esc(p.name)}</b><small>${p.dm!=null?`<b class="dist">${walk(p.dm)}</b> · `:''}${esc(metaLine(p))} · ${esc(period(p))}</small></span></button>${rfav(p)}</div>`;
 function myStrip(){
@@ -1166,6 +1182,16 @@ const issue=a=>`${weekLabel(a.week)}의 공간`;
 const fullRange=d=>{const t=new Date(d+'T00:00:00');const m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7));const e=new Date(m);e.setDate(m.getDate()+6);const p=n=>String(n).padStart(2,'0');return `${p(m.getMonth()+1)}.${p(m.getDate())} — ${p(e.getMonth()+1)}.${p(e.getDate())}`};
 const nextFri=d=>{const t=new Date(d+'T00:00:00');const f=new Date(t);f.setDate(t.getDate()-((t.getDay()+6)%7)+11);return `${f.getMonth()+1}.${f.getDate()}`};
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
+function weekHTML(){
+  const nw=live.filter(isNew).sort((a,b)=>ADDED[b.id].localeCompare(ADDED[a.id]));
+  const ed=live.filter(ending).sort((a,b)=>days(a.end)-days(b.end));
+  if(!nw.length&&!ed.length)return '';
+  const row=(x,sub)=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small>${sub}</small></span></button>`;
+  return `<section class="sec wk"><div class="wrap sech"><h2>이번 주 영감맵</h2><p>매주 금요일, 새로 들어간 곳과 곧 빠지는 곳을 알려 드려요</p></div><div class="wrap">
+  ${nw.length?`<h3 class="lab">새로 들어간 곳 <em>${nw.length}</em></h3><div class="plist">${nw.map(x=>row(x,`NEW · ${esc(x.area)} · ${esc(TYPE(x))}`)).join('')}</div>`:''}
+  ${ed.length?`<h3 class="lab">이번 주 빠지는 곳 <em>${ed.length}</em></h3><div class="plist">${ed.map(x=>row(x,`<i class="soon">${days(x.end)===0?'오늘 마감':'D-'+days(x.end)}</i> · ${esc(md(x.end))}까지 · ${esc(x.venue)}`)).join('')}</div><a class="wkgo" href="#ending">끝나기 전에 지도에서 보기 →</a>`:''}
+  </div></section>`;
+}
 function renderGuide(){
   const w=byId[WEEK.id],a=w&&ARTICLES[w.id];
   const rec=live.filter(p=>p.id!==WEEK.id&&been(p)&&(p.arch||(p.perm&&p.cat!=='ex'))).sort((x,y)=>(!!ARTICLES[y.id]-!!ARTICLES[x.id])||(!!y.arch-!!x.arch));
@@ -1178,6 +1204,7 @@ function renderGuide(){
   <div class="wrap mag abody"><p class="cd">${esc(a.dek)}</p>${a.preview.map(t=>`<p>${esc(t)}</p>`).join('')}
   <button class="cmore" data-cont aria-expanded="false">이어서 읽기 ↓</button>${withHTML(w.id)}
   <div class="cont" hidden>${artCont(w.id,false)}<p class="cfri">매주 금요일, 새 글이 올라와요</p></div></div></section>`:''}
+  ${weekHTML()}
   ${rec.length?`<section class="sec"><div class="wrap sech"><h2>${esc(jo((w&&w.venue)||'이 공간','이','가'))} 좋았다면</h2><p>같은 결의 서울 공간</p></div><div class="track atrack">${rec.map(rcard).join('')}</div></section>`:''}
   ${now.length?`<section class="sec"><div class="wrap sech"><h2>지금</h2><p>기간 한정, 연출이 좋은 전시·팝업</p></div><div class="wrap"><div class="pgrid">${now.map(ncard).join('')}</div></div></section>`:''}
   <div class="wrap"><a class="follow" href="${IGURL}"><b>새 글은 인스타에 먼저 올라와요</b><span>@${esc(IG)} 팔로우하고 금요일 업데이트 받기</span><i>›</i></a></div>`;
@@ -1195,7 +1222,7 @@ function openDetail(id,push=true){
   <div class="wrap sbody">
     <p class="sby"><b>${esc(headLine(p))}</b></p>
     ${p.past?`<p class="spast">${p.end?`${esc(md(p.end))}에 끝났어요. 다녀와서 남겨 둔 기록이에요`:`${esc(md(p.seen))}에 다녀온 기록이에요. 지금도 하는지는 공식 계정에서 확인해 주세요`}</p>`:''}
-    <h2 class="sname">${esc(p.name)}</h2><p class="shook">${esc(p.hook)}</p>${ARTICLES[p.id]?`<button class="sart" data-art="${esc(p.id)}">이 공간의 글 읽기 →</button>`:''}
+    <h2 class="sname">${esc(p.name)}</h2><p class="shook">${esc(p.hook)}</p>${isReel(p)?`<a class="igl rlk" href="${esc(p.ig)}"><b>▶</b><span>영감매거진 릴스로 1분 만에 둘러보기</span></a>`:''}${ARTICLES[p.id]?`<button class="sart" data-art="${esc(p.id)}">이 공간의 글 읽기 →</button>`:''}
     <div class="sstory">${(p.story||(p.arch?p.arch.pt+' '+(p.why||''):p.why)||'').split(/\n\s*\n|\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join('')}</div>
     <details class="more"><summary>정보</summary>${p.info&&p.info.pts?`<ul class="pts">${p.info.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<dl class="facts"><div><dt>장소</dt><dd>${esc(p.venue)}</dd></div><div><dt>동네</dt><dd>${esc(p.area)}</dd></div><div><dt>종류</dt><dd>${esc(TYPE(p))}</dd></div><div><dt>${p.perm?'운영':'기간'}</dt><dd>${p.perm?'상시':(p.start?esc(p.start.slice(5).replace('-','.'))+' – ':'')+(p.end?esc(p.end.slice(5).replace('-','.')):(p.perm?'':'미정'))}</dd></div>${p.info&&p.info.hours?`<div class="w"><dt>운영시간</dt><dd>${esc(p.info.hours)}</dd></div>`:''}${p.info&&p.info.entry?`<div class="w"><dt>입장</dt><dd>${esc(p.info.entry)}</dd></div>`:''}${p.info&&p.info.addr?`<div class="w"><dt>주소</dt><dd>${esc(p.info.addr)}</dd></div>`:''}</dl>
     ${p.info&&p.info.tip?`<p class="tip"><b>TIP</b>${esc(p.info.tip)}</p>`:''}</details>
@@ -1205,7 +1232,7 @@ function openDetail(id,push=true){
       <button class="sbtn" data-share="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span>공유</span></button>
       <a class="sbtn" href="${naver(p)}"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>네이버 지도</span></a>
     </div>
-    ${p.ig?`<a class="igl" href="${esc(p.ig)}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>${/\/reel\//.test(p.ig)?'1분 만에 둘러보기':'카드로 읽기'}</span></a>`:''}
+    ${p.ig&&!isReel(p)?`<a class="igl" href="${esc(p.ig)}"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>${/\/reel\//.test(p.ig)?'1분 만에 둘러보기':'카드로 읽기'}</span></a>`:''}
     ${p.past?'':`<button class="sbtn wide" data-onmap="${esc(p.id)}">지도에서 보기</button>`}
     ${(()=>{const pv=past.filter(x=>x.id!==p.id&&(x.venue===p.venue||(x.info&&p.info&&x.info.addr&&x.info.addr===p.info.addr)));return pv.length?`<h3 class="lab">이 장소의 지난 전시·팝업</h3><div class="plist">${pv.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(TYPE(x))} · ${x.start?esc(md(x.start))+' – ':''}${x.end?esc(md(x.end)):esc(md(x.seen))+' 방문'}</small></span></button>`).join('')}</div>`:''})()}
     ${nb.length?`<h3 class="lab">걸어서 같이 가볼 공간</h3><div class="plist">${nb.map(row2).join('')}</div>`:''}
@@ -1381,7 +1408,7 @@ function route(){
   if(h.startsWith('p-')){showView();openDetail(h.slice(2),false);return}
   if(h.startsWith('c-')){showView();openShared(h.slice(2).split('-'));return}
   if(!$('sheet').hidden){$('sheet').hidden=true;document.body.classList.remove('lock')}
-  if(h==='free'){cat='free';area=null;sel=null;course=null;view='map';showView();renderChips();window.scrollTo(0,0);return}
+  const LR={free:'work',work:'work',ending:'ending',nocost:'freeall',quiet:'quiet'};if(LR[h]){cat=LR[h];area=null;sel=null;course=null;view='map';showView();renderChips();window.scrollTo(0,0);return}
   view=['pick','map','course','my'].includes(h)?h:'pick';showView();
   if(fromArt&&artRet&&artRet.v===view){const y=artRet.y;requestAnimationFrame(()=>window.scrollTo(0,y))}else window.scrollTo(0,0);
   if(fromArt)artRet=null;
