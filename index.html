@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="view" id="v-pick">
 <div id="guide"></div>
 </section>
+<section class="view" id="v-space" hidden><div id="spaces"></div></section>
 <section class="view" id="v-map" hidden>
 <div class="wrap mhead"><h1 class="vh">내 입맛대로 고르기</h1><div class="qbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="장소, 동네 검색" autocomplete="off" aria-label="장소 검색"></div><div id="qr" class="qr" hidden></div></div>
 <style>
@@ -180,8 +181,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <nav class="tabs" aria-label="메뉴">
   <a href="#pick" data-v="pick"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg>매거진</a>
+  <a href="#space" data-v="space"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9.5 20v-6h5v6"/></svg>공간</a>
   <a href="#map" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>지도</a>
-  <a href="#course" data-v="course"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>코스</a>
   <a href="#my" data-v="my"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>저장<b class="tb" id="tb"></b></a>
 </nav>
 <div id="art" class="art" hidden role="dialog" aria-modal="true" aria-label="읽기"></div>
@@ -510,6 +511,14 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .igl.rlk{margin:12px 0 4px;justify-content:center;gap:8px}.igl.rlk b{font-size:12px}
 .wk .lab{display:flex;gap:6px;align-items:baseline}.wk .lab em{font-style:normal;color:var(--mute);font-weight:500}
 .wk .soon{font-style:normal;color:var(--hot);font-weight:700}
+.vsub{margin:0 0 4px;color:var(--mute);font-size:14px}
+.sjump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.sjump .wrap{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+.sjump .chip{flex:none}
+.spsec{padding-top:26px;scroll-margin-top:52px}
+.spsec .track .pc{flex:0 0 44%;scroll-snap-align:start}
+.ak{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ink);margin-top:8px}
+#v-space .soon{font-style:normal;color:var(--hot);font-weight:700}
 .wkgo{display:block;margin:10px 0 4px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 .brand{padding-top:14px!important;padding-bottom:14px!important}
 .bact{display:flex;gap:2px;margin-right:-10px}
@@ -641,7 +650,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261213011839";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261213020853";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -1214,7 +1223,7 @@ const near=(p,n)=>live.filter(x=>x.id!==p.id&&x.venue!==p.venue).map(x=>({...x,d
 const walk=m=>m<500?'바로 근처':m<1000?'도보 10분 안':m<1800?'도보 20분 안':`약 ${(m/1000).toFixed(1)}km`;
 function openDetail(id,push=true){
   const p=byId[id];if(!p)return;const [bg,fg,pt]=p.pal;
-  const co=COURSES.map((c,ci)=>[c,ci]).find(([c])=>c.steps.some(s=>s.p&&byId[s.p]&&(s.p===p.id||byId[s.p].venue===p.venue)));
+  const co=null&&COURSES.map((c,ci)=>[c,ci]).find(([c])=>c.steps.some(s=>s.p&&byId[s.p]&&(s.p===p.id||byId[s.p].venue===p.venue)));
   // 걸어서 들를 만한 곳: 같은 동네에서 가까운 순, 최대 3곳. 좌표가 대략값이라 거리는 표시하지 않는다
   const nb=near(p,6).filter(x=>x.area===p.area&&x.dm<1500).slice(0,3);
   $('sheet').innerHTML=`<div class="sbar"><button class="sx" data-close aria-label="닫기">✕</button><span>${esc(p.area)}</span><span></span></div>
@@ -1256,6 +1265,24 @@ function openShared(ids){
   $('sheet').hidden=false;
 }
 const SHOWC=['성수 크리스마스 팝업 코스','북촌 건축 산책 코스','여의도 하루 코스'];
+const MASTERS=['songeun','lgart','audeum','amorehq','leeumB','ddpB','snumoa','arario','spacek'];
+function renderSpaces(){
+  const byImg=(a,b)=>(!!b.img-!!a.img);
+  const work=live.filter(p=>FREE.includes(p.id)).sort(byImg);
+  const ms=MASTERS.map(id=>live.find(p=>p.id===id)).filter(Boolean);
+  const qt=live.filter(p=>QUIET.includes(p.id)&&!FREE.includes(p.id)&&!MASTERS.includes(p.id)).sort(byImg);
+  const ed=live.filter(ending).sort((a,b)=>days(a.end)-days(b.end));
+  const img=p=>p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p);
+  const card=(p,kick)=>`<div class="pc" data-d="${esc(p.id)}"><div class="pci">${isReel(p)?'<i class="rlb">▶ 릴스</i>':''}${isNew(p)?'<i class="nwb">NEW</i>':''}${img(p)}${rfav(p)}</div>${kick?`<small class="ak">${esc(kick)}</small>`:''}<b class="rn">${esc(p.name)}</b><small class="cm">${esc(p.area)} · ${esc(p.hook||'')}</small></div>`;
+  const sec=(id,t,sub,body,go)=>`<section class="spsec" id="${id}"><div class="wrap sech"><h2>${t}</h2><p>${sub}</p></div>${body}${go?`<div class="wrap"><a class="wkgo" href="#${go}">지도에서 모두 보기 →</a></div>`:''}</section>`;
+  const J=[['sp-work','작업하기 좋은 곳'],['sp-arch','거장의 건축'],...(qt.length?[['sp-quiet','조용한 곳']]:[]),...(ed.length?[['sp-end','이번 주 끝나는 전시']]:[])];
+  $('spaces').innerHTML=`<div class="wrap mhead"><h1 class="vh">공간</h1><p class="vsub">에디터가 용도별로 골라 둔 서울 공간</p></div>
+  <nav class="sjump"><div class="wrap">${J.map(([i,l])=>`<button class="chip s" data-jump="${i}">${l}</button>`).join('')}</div></nav>
+  ${sec('sp-work','작업하기 좋은 곳',`서울에서 무료로 앉아 일할 수 있는 곳 · ${work.length}곳`,`<div class="wrap"><div class="pgrid">${work.map(p=>card(p)).join('')}</div></div>`,'work')}
+  ${sec('sp-arch','거장의 건축','이름만 들어도 아는 건축가가 지은 서울',`<div class="wrap"><div class="pgrid">${ms.map(p=>card(p,p.arch?`${p.arch.ko}${p.arch.yr?' · '+p.arch.yr:''}`:'')).join('')}</div></div>`,'arch')}
+  ${qt.length?sec('sp-quiet','조용한 곳','혼자 오래 머물러도 좋은 곳',`<div class="track">${qt.map(p=>card(p)).join('')}</div>`,'quiet'):''}
+  ${ed.length?sec('sp-end','이번 주 끝나는 전시','지금 가야 볼 수 있어요',`<div class="wrap"><div class="plist">${ed.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small><i class="soon">${days(x.end)?'D-'+days(x.end):'오늘 마감'}</i> · ${esc(md(x.end))}까지 · ${esc(x.venue)}</small></span></button>`).join('')}</div></div>`,'ending'):''}`;
+}
 function renderCourses(){
   $('courses').innerHTML=COURSES.map((c,ci)=>{if(!SHOWC.includes(c.title))return '';const st=c.steps.filter(s=>!s.p||byId[s.p]);let n=0;
     return `<article class="course" id="co${ci}">${cover(c)}<h2>${esc(c.title)}</h2><p class="cs">${esc(c.sub.split(' · ').slice(1).join(' · '))}</p>
@@ -1303,6 +1330,7 @@ const GC=(path,title,ev)=>{const f=n=>{const g=window.goatcounter;if(g&&g.count)
 const gcPath=()=>{const h=location.hash.slice(1);if(!h||h==='pick')return '/';if(/^[pac]-/.test(h))return '/'+h[0]+'/'+h.slice(2).split('-')[0];return '/'+h};
 let gcLast='';const gcView=()=>{const p=gcPath();if(p===gcLast)return;gcLast=p;const id=p.split('/')[2];GC(p,id&&byId[id]?byId[id].venue:(id&&ARTICLES[id]?ARTICLES[id].title.replace('\n',' '):({'/':'매거진','/map':'지도','/course':'코스','/my':'저장'}[p]||p)))};
 document.addEventListener('click',e=>{
+  {const sj=e.target.closest('[data-jump]');if(sj){const t=$(sj.dataset.jump);if(t)t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});return}}
   const f=e.target.closest('[data-f]');if(f&&!fav.includes(f.dataset.f))GC('save/'+f.dataset.f,'저장 · '+((byId[f.dataset.f]||{}).venue||''),1);
   const sh=e.target.closest('[data-share]');if(sh)GC('share/'+sh.dataset.share,'공유 · '+((byId[sh.dataset.share]||{}).venue||''),1);
   if(e.target.closest('[data-shareapp]'))GC('share-app','영감맵 공유',1);
@@ -1408,20 +1436,20 @@ function route(){
   if(h.startsWith('p-')){showView();openDetail(h.slice(2),false);return}
   if(h.startsWith('c-')){showView();openShared(h.slice(2).split('-'));return}
   if(!$('sheet').hidden){$('sheet').hidden=true;document.body.classList.remove('lock')}
-  const LR={free:'work',work:'work',ending:'ending',nocost:'freeall',quiet:'quiet'};if(LR[h]){cat=LR[h];area=null;sel=null;course=null;view='map';showView();renderChips();window.scrollTo(0,0);return}
-  view=['pick','map','course','my'].includes(h)?h:'pick';showView();
+  const LR={free:'work',work:'work',ending:'ending',nocost:'freeall',quiet:'quiet',arch:'arch'};if(LR[h]){cat=LR[h];area=null;sel=null;course=null;view='map';showView();renderChips();window.scrollTo(0,0);return}
+  view=h==='course'?'space':['pick','space','map','my'].includes(h)?h:'pick';showView();
   if(fromArt&&artRet&&artRet.v===view){const y=artRet.y;requestAnimationFrame(()=>window.scrollTo(0,y))}else window.scrollTo(0,0);
   if(fromArt)artRet=null;
 }
 function showView(){
-  for(const v of ['pick','map','course','my'])$('v-'+v).hidden=v!==view;
+  for(const v of ['pick','space','map','my'])$('v-'+v).hidden=v!==view;
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(view==='my')renderFavs();else if(view==='map'){renderList();requestAnimationFrame(drawMap)}
 }
 const go=v=>{if(!$('sheet').hidden){$('sheet').hidden=true;document.body.classList.remove('lock')}if(view!==v||location.hash.slice(1)!==v){view=v;history.pushState(null,'','#'+v);showView();window.scrollTo(0,0)}};
 addEventListener('popstate',route);addEventListener('hashchange',route);
 let badgeLater=0;
-renderChips();renderCourses();renderGuide();drawMap();route();badge();igBar();
+renderChips();renderCourses();renderSpaces();renderGuide();drawMap();route();badge();igBar();
 $('q').addEventListener('input',()=>{const v=$('q').value.trim().toLowerCase(),r=$('qr');if(!v){r.hidden=true;r.innerHTML='';return}
   const hits=live.filter(p=>(p.name+' '+p.venue+' '+p.area+' '+p.hook+' '+TYPE(p)).toLowerCase().includes(v)).slice(0,8);
   r.innerHTML=hits.length?hits.map(row).join(''):'<p class="ss">찾는 곳이 없어요</p>';r.hidden=false});
