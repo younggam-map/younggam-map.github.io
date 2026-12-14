@@ -651,7 +651,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261213120355";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261214175415";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-08';
@@ -1344,6 +1344,8 @@ function a2hsCard(){
 // ── 방문 분석 (GoatCounter, 쿠키 없음)
 const GC=(path,title,ev)=>{const f=n=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path,title:title||path,event:!!ev})}catch(e){}}else if(n<20)setTimeout(()=>f(n+1),500)};f(0)};
 const gcPath=()=>{const h=location.hash.slice(1);if(!h||h==='pick')return '/';if(/^[pac]-/.test(h))return '/'+h[0]+'/'+h.slice(2).split('-')[0];return '/'+h};
+// 바이오 링크 UTM(utm_campaign)을 세션 동안 기억해 팔로우 클릭에 붙임
+const gcCamp=(()=>{let c=new URLSearchParams(location.search).get('utm_campaign')||'';try{if(c)sessionStorage.setItem('yg-camp',c);else c=sessionStorage.getItem('yg-camp')||''}catch(e){}c=c.replace(/[^\w가-힣-]/g,'').slice(0,40)||'none';return ()=>c})();
 let gcLast='';const gcView=()=>{const p=gcPath();if(p===gcLast)return;gcLast=p;const id=p.split('/')[2];GC(p,id&&byId[id]?byId[id].venue:(id&&ARTICLES[id]?ARTICLES[id].title.replace('\n',' '):({'/':'매거진','/map':'지도','/course':'코스','/my':'저장'}[p]||p)))};
 document.addEventListener('click',e=>{
   {const nv=e.target.closest('[data-nvl]');if(nv)GC('naver-list/work','네이버 리스트 열기',true)}
@@ -1354,6 +1356,9 @@ document.addEventListener('click',e=>{
   const nv=e.target.closest('a[href^="https://map.naver.com"]');if(nv){const id=gcPath().split('/')[2]||'';GC('naver/'+id,'네이버 지도 · '+((byId[id]||{}).venue||id),1)}
   if(e.target.closest('[data-a2hs]'))GC('a2hs-click','홈 화면 추가 버튼',1);
   if(e.target.closest('[data-mymap],[data-myshare]'))GC('route','저장 동선 보기·공유',1);
+  const ig=e.target.closest('a[href^="https://www.instagram.com/"]');if(ig){const w=ig.closest('.follow')?'home':ig.closest('#art')?'article':ig.closest('#sheet')?'place':'etc',c=gcCamp();
+    if(ig.getAttribute('href')===IGURL)GC('follow/'+c+'/'+w,'팔로우 클릭 · '+w+' · '+c,1);
+    else{const id=gcPath().split('/')[2]||'';GC('ig-post/'+(/\/reel\//.test(ig.href)?'reel':'card')+'/'+id,'인스타 게시물 열기 · '+((byId[id]||{}).venue||id),1)}}
 },true);
 addEventListener('appinstalled',()=>GC('a2hs-installed','홈 화면 추가 완료',1));
 if(ENV.app)GC('launch-app','홈 화면 아이콘으로 열기',1);
