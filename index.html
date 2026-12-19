@@ -1490,7 +1490,7 @@ let badgeLater=0;
 function renderTop(){const w=byId[WEEK.id],a=w&&ARTICLES[w.id];
   const brand=`<div class="t2b"><img class="logo" src="img/logo-black.png" alt="younggam"><div class="bact">${ENV.app?'':'<button class="inst" data-install aria-label="홈 화면에 추가">홈 화면에 추가</button>'}<button data-shareapp aria-label="영감맵 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>`;
   const wk=a?`<button class="wk2" data-go2="pick"><img src="${esc(artPh(w.id).cover.src)}" style="object-position:${esc(artPh(w.id).cover.pos||'50% 50%')}" alt=""><span><em>이번 주 영감매거진</em><b>${esc(a.title).replace('\n',' ')}</b><small>${esc(a.place)}</small></span><i>›</i></button>`:'';
-  $('top2').innerHTML=`<div class="wrap">${brand}<h1 class="t2l">디자인을 좋아하는 사람들의<br>서울 공간 지도</h1><p class="t2s">전시 보고 싶은 날, 차 한 잔 마시고 싶은 날, 조용히 작업하고 싶은 날.<br>그날의 영감을 채워줄 곳을 찾아보세요.</p>${wk}</div>`;
+  $('top2').innerHTML=`<div class="wrap">${brand}<h1 class="t2l">디자인을 좋아하는 사람들의<br>서울 공간 지도</h1><p class="t2s">전시 보고 싶은 날, 차 한 잔 마시고 싶은 날,<br>조용히 작업하고 싶은 날.<br>그날의 영감을 채워줄 곳을 찾아보세요.</p>${wk}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b){go(b.dataset.go2)}});
 renderChips();renderCourses();renderSpaces();renderGuide();renderTop();drawMap();route();badge();igBar();
