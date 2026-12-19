@@ -1302,10 +1302,11 @@ function openShared(ids){
 const SHOWC=['성수 크리스마스 팝업 코스','북촌 건축 산책 코스','여의도 하루 코스'];
 const NAVER_WORK='https://naver.me/GWWQtm9J';
 const MASTERS=['songeun','lgart','audeum','amorehq','leeumB','ddpB','snumoa','arario','spacek'];
+const POP=['sen','ddpmag','semaarchive','goethe','mmcadi','craft','jeongdok','cheongun','nodeul','odong','sonkijung','dasanlib','songpabook','arko','seoularchives','jayanglib','sapy','sacey','hannae','pokpo','gangdonglib','doksanlib','leeumB','ddpB','amorehq','songeun','lgart','audeum','arario','snumoa','spacek','sojeon','hcartlib','choisunwoo','suyeon','seosomun','yundongju','kimokgil'];
 function renderSpaces(){
-  const byImg=(a,b)=>(!!b.img-!!a.img);
+  const pr=p=>{const i=POP.indexOf(p.id);return i<0?999:i};const byImg=(a,b)=>pr(a)-pr(b)||(!!b.img-!!a.img);
   const work=live.filter(p=>FREE.includes(p.id)).sort(byImg);
-  const ms=MASTERS.map(id=>live.find(p=>p.id===id)).filter(Boolean);
+  const ms=MASTERS.map(id=>live.find(p=>p.id===id)).filter(Boolean).sort(byImg);
   const qt=live.filter(p=>QUIET.includes(p.id)&&!FREE.includes(p.id)&&!MASTERS.includes(p.id)).sort(byImg);
   const ed=live.filter(ending).sort((a,b)=>days(a.end)-days(b.end));
   const img=p=>p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p);
