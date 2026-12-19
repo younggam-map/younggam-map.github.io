@@ -661,7 +661,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261213120355";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261220003223";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-19';
@@ -1304,7 +1304,7 @@ const NAVER_WORK='https://naver.me/GWWQtm9J';
 const MASTERS=['songeun','lgart','audeum','amorehq','leeumB','ddpB','snumoa','arario','spacek'];
 const POP=['sen','ddpmag','semaarchive','goethe','mmcadi','craft','jeongdok','cheongun','nodeul','odong','sonkijung','dasanlib','songpabook','arko','seoularchives','jayanglib','sapy','sacey','hannae','pokpo','gangdonglib','doksanlib','leeumB','ddpB','amorehq','songeun','lgart','audeum','arario','snumoa','spacek','sojeon','hcartlib','choisunwoo','suyeon','seosomun','yundongju','kimokgil'];
 function renderSpaces(){
-  const pr=p=>{const i=POP.indexOf(p.id);return i<0?999:i};const byImg=(a,b)=>pr(a)-pr(b)||(!!b.img-!!a.img);
+  const pr=p=>{const i=POP.indexOf(p.id);return i<0?999:i};const byImg=(a,b)=>(!!b.img-!!a.img)||pr(a)-pr(b);
   const work=live.filter(p=>FREE.includes(p.id)).sort(byImg);
   const ms=MASTERS.map(id=>live.find(p=>p.id===id)).filter(Boolean).sort(byImg);
   const qt=live.filter(p=>QUIET.includes(p.id)&&!FREE.includes(p.id)&&!MASTERS.includes(p.id)).sort(byImg);
