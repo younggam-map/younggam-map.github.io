@@ -1312,7 +1312,7 @@ function renderSpaces(){
   const card=(p,kick)=>`<div class="pc" data-d="${esc(p.id)}"><div class="pci">${isReel(p)?'<i class="rlb">▶ 릴스</i>':''}${isNew(p)?'<i class="nwb">NEW</i>':''}${img(p)}${rfav(p)}</div>${kick?`<small class="ak">${esc(kick)}</small>`:''}<b class="rn">${esc(p.name)}</b><small class="cm">${esc(p.area)} · ${esc(p.hook||'')}</small></div>`;
   const sec=(id,t,sub,body,go)=>`<section class="spsec" id="${id}"><div class="wrap sech"><h2>${t}</h2><p>${sub}</p></div>${body}${go?`<div class="wrap"><a class="wkgo" href="#${go}">지도에서 모두 보기 →</a></div>`:''}</section>`;
   const J=[['sp-work','작업하기 좋은 곳'],['sp-arch','거장의 건축'],...(qt.length?[['sp-quiet','조용한 곳']]:[]),...(ed.length?[['sp-end','이번 주 끝나는 전시']]:[])];
-  $('spaces').innerHTML=`<div class="wrap mhead"><h1 class="vh">공간</h1><p class="vsub">에디터가 용도별로 골라 둔 서울 공간</p></div>
+  $('spaces').innerHTML=`<div class="wrap mhead"><h1 class="vh">모아보기</h1><p class="vsub">에디터가 용도별로 골라 둔 서울 공간</p></div>
   <nav class="sjump"><div class="wrap">${J.map(([i,l])=>`<button class="chip s" data-jump="${i}">${l}</button>`).join('')}</div></nav>
   ${sec('sp-work','작업하기 좋은 곳',`서울에서 무료로 앉아 일할 수 있는 곳 · ${work.length}곳`,`<div class="wrap"><a class="nvl" href="${NAVER_WORK}" data-nvl>네이버 지도에 한 번에 저장하기<span>영감매거진 | 서울 무료 작업공간 리스트 →</span></a><div class="pgrid">${work.map(p=>card(p)).join('')}</div></div>`,'work')}
   ${sec('sp-arch','거장의 건축','이름만 들어도 아는 건축가가 지은 서울',`<div class="wrap"><div class="pgrid">${ms.map(p=>card(p,p.arch?`${p.arch.ko}${p.arch.yr?' · '+p.arch.yr:''}`:'')).join('')}</div></div>`,'arch')}
