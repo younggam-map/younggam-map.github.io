@@ -661,7 +661,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261228233000";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261228234500";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-28';
@@ -841,7 +841,7 @@ const PLACES=[
  // ── 시즌 핫스팟: 기간 동안 지도에서 퍼지는 효과 + 목록 맨 위 고정. 시즌이 바뀌면 이 설정만 바꾸면 돼요.
 const SEASON={id:'xmas',label:'크리스마스 스팟',flag:'12월 한정',sub:'이번 달이 지나면 볼 수 없는 곳만 모았어요',until:'2027-01-10'};
 // ── 코스 데이터: p는 장소 id, 장소가 아닌 단계는 name만
- const GUIDE={kicker:'영감 Pick',title:'가보면 후회하지 않을, 감도 높은 공간',body:'에디터가 직접 다녀온 곳만 고릅니다.',best:['teas','tamburins','lgart'],pick:['magpie','teab','foreplan','mittem','parkseobo'],picks:['teas','magpie','pov','timhortons','teab','tamburins','lgart','foreplan','mittem','jeomjeom','abp','parkseobo'],course:'seongsu'};
+ const GUIDE={kicker:'영감 Pick',title:'가보면 후회하지 않을, 감도 높은 공간',body:'에디터가 직접 다녀온 곳만 고릅니다.',best:['teas','lgart'],pick:['magpie','teab','mittem','parkseobo'],picks:['teas','magpie','pov','timhortons','teab','lgart','mittem','jeomjeom','abp','parkseobo'],course:'seongsu'};
 const COURSES=[
  {id:'seongsu',title:'성수 크리스마스 팝업 코스',sub:'팝업 4곳 + 카페 1곳 · 약 4시간 · 전부 걸어서',area:'성수',gets:['눈 덮인 트리 포토존','팝업 한정 제품과 샘플','캐나다 산장 같은 카페'],steps:[{t:'12:00',p:'tree',note:'예약 없이 입장. 유물로 꾸민 트리부터.'},{t:'13:00',p:'chanel',note:'설산 콘셉트 공간, 홀리데이 한정 제품.'},{t:'14:00',p:'longtake',note:'향 체험하고 파우치 만들기.'},{t:'15:00',p:'ugg',note:'겨울 슈즈 신어 보기.'},{t:'16:00',p:'timhortons',note:'산장 콘셉트 매장에서 쉬어 가기.'}]},
  {gets:['모란디의 고요한 정물','1985년 뉴욕 크리스마스 골목','샤갈 65점'],title:'여의도 하루 코스',sub:'전시 2곳 · 약 6시간 · 비 와도 OK',area:'여의도',steps:[{t:'11:00',p:'morandi',note:'더현대 6층. 오픈 직후가 가장 한적해요.'},{t:'12:30',name:'더현대 서울에서 점심',note:'H빌리지 크리스마스 골목 구경까지.'},{t:'14:30',p:'chagall',note:'63빌딩 별관. 도보 약 20분, 택시 5분.'},{t:'17:00',name:'여의도 한강공원 산책',note:'해 질 녘 강변으로 마무리.'}]},
@@ -952,7 +952,7 @@ const ADDED={kimchangyeol:'2026-12-19',ohgwiwon:'2026-12-19',totalzero:'2026-12-
 const MUS=['ararioG','pace','gallery508','sabina','seoseoul','semaarchive','piknic','culture284','urbanarch','choisunwoo'];
 const ARCH_ORDER=['songeun','lgart','audeum','amorehq','leeumB','ddpB','arario','snumoa','spacek','seosomun','yundongju','seonyudo','oiltank','craft','nodeul','photomuseum','parkseoboB','ahnjg','semaarchive','kimokgil','arumjigi','sen','rohcenter'];
 const PALS=[['#efece6','#1a1a1a','p-grid'],['#1d1d1b','#f2efe8','p-lines'],['#dfe3e6','#1b2530','p-stripe'],['#c9bfae','#24201a','p-dots'],['#3b4a3f','#eef0e8','p-circle'],['#f4f1ea','#3a2b1a','p-lines'],['#2b2f3a','#e4e7ef','p-grid'],['#e8ddd0','#4a2f1d','p-circle']];
-const BEST=['teab','magpie','teas','timhortons','abp','tamburins','lgart','foreplan','mittem','jeomjeom','parkseobo'];
+const BEST=['teab','magpie','teas','timhortons','abp','lgart','mittem','jeomjeom','parkseobo'];
 const EVENTS={};
 PLACES.forEach((p,k)=>{if(BEST.includes(p.id))p.best=true;if(EVENTS[p.id])p.event=EVENTS[p.id];if(!p.pal)p.pal=PALS[k%PALS.length];if(!IMGS.includes(p.id))p.pal=['#efefec','#7a7a76',''];if(IMGS.includes(p.id))p.img='img/'+p.id+'.jpg';if(GAL[p.id])p.gallery=GAL[p.id];if(INFO[p.id])p.info=INFO[p.id];if(ARCH[p.id])p.arch=ARCH[p.id]});
 // 공간 이야기: 왜 가야 하는지 + 가면 무엇을 얻어 오는지, 2~3문장
