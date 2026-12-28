@@ -661,7 +661,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
 </style>
-<script>const BUILD="20261228200000";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261228213000";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-28';
@@ -1156,10 +1156,28 @@ function myStrip(){
   return `<div class="wrap"><button class="mycard" data-go="my"><div class="mythumbs">${ps.slice(0,4).map(p=>thumb(p)).join('')}</div><span><b>저장 · ${ps.length}곳</b><em>${ps.map(p=>esc(p.venue)).join(' → ')}</em></span><i>›</i></button></div>`;
 }
 const acard=p=>`<div class="ac pc" data-d="${esc(p.id)}"><div class="pci">${p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="${esc(p.name)}" loading="lazy">`:nophoto(p)}${rfav(p)}</div><b class="aby">${esc(p.arch.by)}</b><em>${esc(p.venue)}</em><small>${esc(p.area)}${p.arch.yr?' · '+p.arch.yr:''}${p.arch.ren?' · 리노베이션':''}</small></div>`;
-const WEEK={id:'parkseoboB',vol:'01'};
+const WEEK={id:'rohcenter',vol:'02'};
 // 매거진처럼 읽는 글. 인스타 캐러셀을 다듬어 옮기는 자리
 const IGSVG='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>';
 const ARTICLES={
+ rohcenter:{week:'2026-12-28',vol:'02',place:'노무현시민센터 · 원서동',title:'창덕궁을 내려다보는\n모두의 라운지',
+  dek:'꼭대기 층 테라스에 서면, 창덕궁 기와지붕이 발아래로 펼쳐져요.',
+  preview:['창덕궁 옆 원서동에 선 노무현시민센터는 시민 2만 8천여 명이 힘을 보태 지은 건물이에요. 1층 계단 서재부터 3층 테라스까지, 어느 층에 앉아도 입장료를 받지 않습니다.','맨 위층 테라스에서는 창덕궁이 내려다보여요.'],
+  photos:{cover:{src:'img/roh-cover.jpg',pos:'50% 50%'},body:[{src:'img/roh-arch.jpg',cap:'곡선 벽돌 지붕 아래 놓인 벤치'},{src:'img/roh-stair.jpg',cap:'책 2천여 권이 꽂힌 1층 계단 서재'},{src:'img/roh-atrium.jpg',cap:'층과 층 사이를 비워 둔 열린 라운지'},{src:'img/roh-lounge.jpg',cap:''},{src:'img/roh-cafe.jpg',cap:'카페를 겸한 3층 라운지'},{src:'img/roh-view.jpg',cap:'테라스에서 내려다본 창덕궁'}]},
+  blocks:[
+   {p:'1층부터 3층까지 모든 층이 누구에게나 열려 있어요. 서재의 책은 센터 안에서 읽을 수 있고, 3층은 카페를 함께 운영합니다.'},
+   {ph:0},
+   {h:'하나로 이어지는 길',p:'설계는 와이즈건축의 전숙희, 장영철 건축가가 맡았어요. 층과 층 사이를 비워 사람들이 머물 자리를 만들고, 건물 아래에서 꼭대기까지 하나의 길처럼 이어지게 했습니다.'},
+   {ph:1},
+   {h:'계단에 앉아 읽는 서재',p:'1층에는 책 2천여 권이 꽂힌 계단형 서재가 있어요. 책장을 따라 계단을 오르다 마음에 드는 칸에 앉으면 됩니다.'},
+   {ph:2},{ph:3},
+   {h:'누구나 쓰는 라운지',p:'2층은 누구나 무료로 쓸 수 있는 열린 라운지예요. 아래층이 내려다보이는 자리에서 책을 읽거나 작업을 하는 사람들이 보여요.'},
+   {ph:4},
+   {h:'창덕궁이 보이는 테라스',p:'3층은 카페를 겸한 라운지예요. 테라스로 나가면 창덕궁 기와지붕 너머로 남산까지 보입니다.'},
+   {ph:5},
+   {p:'겨울엔 라운지에서 몸을 녹이고, 봄에는 테라스에 꼭 앉아 보세요.'}
+  ],
+  facts:[['운영','화–일 10:00–20:00 · 월요일, 1월 1일 휴관'],['설계','전숙희 · 장영철, 와이즈건축'],['위치','종로구 창덕궁길 73 · 입장 무료']]},
  parkseoboB:{week:'2026-12-07',vol:'01',place:'박서보미술관 · 연희동',title:'세 점의 그림을 위해\n지어진 미술관',
   dek:'전시를 보고 나와 오래 생각한 건, 이 미술관의 명료함이었어요.',
   // 첫 화면에서 클릭 없이 읽히는 부분. 글마다 따로 정한다
