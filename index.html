@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>영감맵</title>
-<meta name="description" content="디자인을 좋아하는 사람들의 서울 공간 지도. 전시 보고 싶은 날, 차 한 잔 마시고 싶은 날, 조용히 작업하고 싶은 날, 그날의 영감을 채워줄 곳.">
-<meta property="og:url" content="https://younggam-map.github.io/"><meta property="og:title" content="영감맵 — 디자인을 좋아하는 사람들의 서울 공간 지도"><meta property="og:description" content="전시 보고 싶은 날, 차 한 잔 마시고 싶은 날, 조용히 작업하고 싶은 날. 그날의 영감을 채워줄 곳."><meta property="og:image" content="https://younggam-map.github.io/thumb.png"><meta property="og:type" content="website">
+<meta name="description" content="영감매거진이 고른 서울 공간 묶음. 건축가의 공간, 무료 작업공간, 서촌 선물 가게. 한 번 저장해 두면 새로 찾은 곳도 같은 지도에 더해져요.">
+<meta property="og:url" content="https://younggam-map.github.io/"><meta property="og:title" content="영감맵 — 영감매거진이 고른 서울 공간 묶음"><meta property="og:description" content="건축가의 공간, 무료 작업공간, 서촌 선물 가게. 한 번 저장해 두면 새로 찾은 곳도 같은 지도에 더해져요."><meta property="og:image" content="https://younggam-map.github.io/thumb.png"><meta property="og:type" content="website">
 <meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="영감맵"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="A mobile app-style city guide for Seoul exhibitions, pop-ups, spaces and cafes, opened from an Instagram bio link. A pinch-to-zoom illustrated map groups places into neighborhood bubbles, a course tab suggests one-day routes like a Yeouido day trip, and a saved tab keeps hearted places. Magazine-like black, white and signal orange with a bottom tab bar like a map app.">
@@ -191,6 +191,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <nav class="tabs" aria-label="메뉴">
+  <a href="#pick" data-v="pick"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>묶음</a>
   <a href="#map" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>지도</a>
   <a href="#space" data-v="space"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9.5 20v-6h5v6"/></svg>모아보기</a>
   <a href="#my" data-v="my"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>저장<b class="tb" id="tb"></b></a>
@@ -1619,7 +1620,7 @@ document.addEventListener('click',e=>{
   {const ai=e.target.closest('[data-artinfo]');if(ai){openDetail(ai.dataset.artinfo,false);return}}
   {const ar=e.target.closest('[data-art]');if(ar&&!e.target.closest('[data-f]')){if(!$('sheet').hidden)closeDetail();openArt(ar.dataset.art);return}}
   if(e.target.closest('[data-gosearch]')){go('map');setTimeout(()=>$('q').focus(),50);return}
-  if(e.target.closest('[data-shareapp]')){copyText(`영감맵 — 매주 금요일, 서울의 공간 한 곳\n${SHARE_URL}\n\nby @${IG}`);return}
+  if(e.target.closest('[data-shareapp]')){copyText(`영감맵 — 영감매거진이 고른 서울 공간 묶음\n한 번 저장해 두면, 새로 찾은 곳도 같은 지도에 더해져요.\n${SHARE_URL}\n\nby @${IG}`);return}
   if(e.target.closest('[data-rtt]')){showRT=!showRT;renderFavs();return}
   if(e.target.closest('[data-more]')){listMore=true;renderList();return}
   const f=e.target.closest('[data-f]');if(f){e.preventDefault();toggleFav(f.dataset.f);return}
@@ -1661,7 +1662,7 @@ function route(){
   if(h.startsWith('c-')){showView();openShared(h.slice(2).split('-'));return}
   if(!$('sheet').hidden){$('sheet').hidden=true;document.body.classList.remove('lock')}
   const LR={free:'work',work:'work',ending:'ending',nocost:'freeall',quiet:'quiet',arch:'arch'};if(LR[h]){cat=LR[h];area=null;sel=null;course=null;view='map';showView();renderChips();window.scrollTo(0,0);return}
-  view=h==='course'?'space':['pick','space','map','my'].includes(h)?h:'map';showView();
+  view=h==='course'?'space':['pick','space','map','my'].includes(h)?h:'pick';showView();
   if(fromArt&&artRet&&artRet.v===view){const y=artRet.y;requestAnimationFrame(()=>window.scrollTo(0,y))}else window.scrollTo(0,0);
   if(fromArt)artRet=null;
 }
