@@ -672,11 +672,13 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .shu li::before{content:"";position:absolute;left:1px;top:.6em;width:4px;height:4px;border-radius:50%;background:var(--on)}
 .shl{display:grid;grid-template-columns:1fr;gap:24px}
 .shc{display:block;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
-.shc .shi{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--land)}
+.shc .shi{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--land)}
+.shc .shnew{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:99px;background:#111c;color:#fff;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em}
+.shc .shsub{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
 .shc .shi img{width:100%;height:100%;object-fit:cover;display:block}
 .shc small{display:block;margin-top:10px;font-size:11px;color:var(--mute)}
 .shc small em{font-style:normal;font-weight:600;color:var(--on)}
-.shc b{display:block;margin-top:2px;font-size:15px;line-height:1.35;font-weight:600}
+.shc b{display:block;margin-top:3px;font-size:17px;line-height:1.35;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col .cbody{max-width:600px;margin:0 auto;padding:18px 24px 90px}
 .col .ck{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
 .col h1{margin:0 0 10px;font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
@@ -1421,9 +1423,9 @@ const colAdded=c=>c.log.filter(([d,,a])=>a&&dAgo(d)<=14).reduce((s,[, ,a])=>s+a,
 const colIsNew=c=>dAgo(c.opened)<=14&&!c.log.length;
 const colTag=c=>colIsNew(c)?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</em>`:'';
 const colCover=c=>{const p=liveById[c.cover]||colPl(c).find(p=>p.img);return p&&p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:''};
-const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>서울의 공간</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.</p>
+const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>공간 묶음</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.</p>
   <ul class="shu"><li>네이버 지도에 한 번에 저장할 수 있어요.</li><li>매주 새로 찾은 곳은 더하고, 문 닫은 곳은 빼요.</li><li>새 공간이 추가돼도 처음 받은 링크에서 확인할 수 있어요.</li></ul>
-  <div class="shl">${COLS.map(c=>`<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}</div><small>묶음 ${String(c.no).padStart(2,'0')} · ${colPl(c).length}곳${colTag(c)?' · '+colTag(c):''} · ${colIsNew(c)?kmd(c.opened)+' 공개':kmd(c.checked)+' 업데이트'}</small><b>${esc(c.topic)}</b></button>`).join('')}</div></div></section>`;
+  <div class="shl">${COLS.map(c=>{const nw=colIsNew(c),ad=colAdded(c);return `<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}${nw?'<i class="shnew">NEW</i>':''}</div><small>묶음 ${String(c.no).padStart(2,'0')} · ${colPl(c).length}곳${ad?` · <em>+${ad}곳</em> ${kmd(c.checked)} 업데이트`:''}</small><b>${esc(c.title.replace('\n',' '))}</b>${nw?`<span class="shsub">계속 업데이트되는 리스트 · ${kmd(c.opened)} 공개</span>`:''}</button>`}).join('')}</div></div></section>`;
 const colMap=(ps,fresh)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1);
   const pad=Math.max(w,h)*.12,W=w+pad*2,H=h+pad*2,r=Math.max(W,H)*.013;x0-=pad;y0-=pad;
