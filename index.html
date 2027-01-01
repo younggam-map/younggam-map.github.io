@@ -196,6 +196,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <a href="#my" data-v="my"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>저장<b class="tb" id="tb"></b></a>
 </nav>
 <div id="art" class="art" hidden role="dialog" aria-modal="true" aria-label="읽기"></div>
+<div id="col" class="art col" hidden role="dialog" aria-modal="true" aria-label="영감 묶음"></div>
+<div id="csave" class="csave" hidden><div class="csbg" data-csx></div><div class="cspan" role="dialog" aria-modal="true" aria-label="네이버 지도에 저장"></div></div>
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="장소 소개"></div>
 <div id="toast" class="toast" role="status"></div>
 <div id="hint" class="hint" role="status"><span><b>첫 장소를 저장했어요</b>지금 쓰는 브라우저에만 남아요.</span><button data-hintgo>저장한 곳 보기</button></div>
@@ -660,6 +662,60 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .inst-sh{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .inst-in{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}.inst-in .a2hs{margin:0 0 12px}
 .igl[href*="/p/"],.igl[href*="/reel/"]{justify-content:center;gap:8px}.igl[href*="/p/"] span,.igl[href*="/reel/"] span{flex:none}
+
+/* 영감 묶음: 책장 + 묶음 페이지 + 저장 안내창 */
+.shelf{padding:6px 0 30px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.shelf h2{margin:6px 0 6px;font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.02em}
+.shelf .shs{margin:0 0 18px;font-size:13px;line-height:1.6;color:var(--mute)}
+.shl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shc{display:block;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.shc .shi{aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--land)}
+.shc .shi img{width:100%;height:100%;object-fit:cover;display:block}
+.shc small{display:block;margin-top:9px;font-size:11px;color:var(--mute);letter-spacing:.01em}
+.shc small em{font-style:normal;font-weight:700;color:var(--on)}
+.shc b{display:block;margin-top:3px;font-size:15px;line-height:1.35;font-weight:700}
+.col .cbody{max-width:600px;margin:0 auto;padding:18px 24px 90px}
+.col .ck{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--on);letter-spacing:.04em}
+.col h1{margin:0 0 10px;font-size:26px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.col .cdek{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--mute)}
+.col .cmeta{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:12px;color:var(--mute)}
+.col .cmeta b{padding:3px 8px;border-radius:99px;background:var(--on);color:#fff;font-size:11px;font-weight:700}
+.col .cmap{display:block;width:100%;aspect-ratio:6/5;border-radius:12px;background:var(--land);border:1px solid var(--line)}
+.col .csv{display:block;width:100%;margin:14px 0 0;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.col .csvn{margin:10px 0 28px;text-align:center;font-size:12px;color:var(--mute)}
+.col h2{margin:0;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:15px;font-weight:800}
+.col ol{list-style:none;margin:0;padding:0}
+.col li{border-bottom:1px solid var(--line)}
+.col .crow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.col .crow i{width:20px;font-style:normal;font-size:11px;color:var(--mute)}
+.col .crow .th{width:52px;height:52px;flex:none;border-radius:6px;overflow:hidden}
+.col .crow .th img{width:100%;height:100%;object-fit:cover}
+.col .crow b{display:block;font-size:15px;font-weight:700}
+.col .crow b em{margin-left:6px;font-style:normal;font-size:10px;font-weight:800;color:var(--on)}
+.col .crow small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
+.col .clog{margin:28px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:12px}
+.col .clog h3{margin:0 0 10px;font-size:14px;font-weight:800}
+.col .clog p{margin:4px 0;font-size:13px;display:flex;gap:12px}
+.col .clog p span{flex:none;width:56px;color:var(--mute)}
+.col .clog p:first-of-type span{color:var(--on);font-weight:700}
+.col .clog .cln{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--mute);display:block}
+.csave{position:fixed;inset:0;z-index:45}
+.csave[hidden]{display:none}
+.csbg{position:absolute;inset:0;background:#0006}
+.cspan{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));animation:csup .22s ease-out}
+@keyframes csup{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cspan{animation:none}}
+.cspan .csh{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+.cspan .cst{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.cspan .cst button{width:44px;height:44px;margin-right:-12px;background:none;border:0;color:var(--ink);font-size:18px;cursor:pointer}
+.cspan h2{margin:0 0 10px;font-size:22px;line-height:1.35;font-weight:800}
+.cspan .csb{margin:0 0 8px;font-size:15px;line-height:1.6}
+.cspan .csb b{color:#c2410c;font-weight:800}
+.cspan .csg{margin:0 0 18px;font-size:13px;color:var(--mute)}
+.cspan .csgo{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:700;text-decoration:none}
+.cspan .csr{display:block;margin:16px auto 0;text-align:center;font-size:13px;color:var(--ink)}
+.cspan .csn{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mute)}
+.cspan .csn.top{border:0;padding-top:0;margin-top:12px}
 </style>
 <script>const BUILD="20261228235500";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
 <script>
@@ -1274,6 +1330,7 @@ function renderGuide(){
   const rec=live.filter(p=>p.id!==WEEK.id&&been(p)&&(p.arch||(p.perm&&p.cat!=='ex'))).sort((x,y)=>(!!ARTICLES[y.id]-!!ARTICLES[x.id])||(!!y.arch-!!x.arch));
   const now=live.filter(p=>been(p)&&p.end&&!p.perm&&days(p.end)>=0).sort((x,y)=>days(x.end)-days(y.end)).slice(0,10);
   $('guide').innerHTML=`<div class="wrap brand"><img class="logo" src="img/logo-black.png" alt="younggam"><div class="bact">${ENV.app?'':'<button class="inst" data-install aria-label="홈 화면에 추가">홈 화면에 추가</button>'}<button data-gosearch aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button data-shareapp aria-label="영감맵 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>
+  ${shelfHTML()}
   ${a?`<section class="mcov"><div class="wrap"><div class="iss"><div class="irow"><b>THIS WEEK’S SPACE</b><b>VOL. ${esc(String(a.vol).padStart(2,'0'))}</b></div><span>이번 주, 단 한 곳을 소개한다면.</span></div>
   <p class="cp">${esc(a.place)}</p>
   <h1 class="ct">${esc(a.title).replace('\n','<br>')}</h1></div>
@@ -1316,9 +1373,9 @@ function openDetail(id,push=true){
     ${co?(()=>{const [c,ci]=co,st=c.steps[0],sp=st.p&&byId[st.p],tm=(c.sub.match(/약\s*[\d.]+\s*시간/)||[''])[0];return `<h3 class="lab">이 공간이 들어간 코스</h3><button class="scourse" data-co="${ci}">${cover(c)}<span><b>${esc(c.title)}</b><em>시작 ${esc(st.t)} · ${esc(sp?sp.venue:st.name)}${tm?' · '+esc(tm):''}</em></span></button>`})():''}
   </div>`;
   $('sheet').hidden=false;$('sheet').scrollTop=0;document.body.classList.add('po');document.querySelectorAll('.card,.prow').forEach(c=>c.classList.toggle('cur',c.dataset.d===p.id));
-  if(push&&location.hash.slice(1)!=='p-'+p.id)history.replaceState(null,'','#p-'+p.id);
+  if(push&&location.hash.slice(1)!=='p-'+p.id)history.replaceState($('col').hidden?null:history.state,'','#p-'+p.id);
 }
-function closeDetail(){$('sheet').hidden=true;document.body.classList.remove('po');document.querySelectorAll('.cur').forEach(c=>c.classList.remove('cur'));if(location.hash.startsWith('#p-')||location.hash.startsWith('#c-'))history.replaceState(null,'','#'+view)}
+function closeDetail(){$('sheet').hidden=true;document.body.classList.remove('po');document.querySelectorAll('.cur').forEach(c=>c.classList.remove('cur'));if(location.hash.startsWith('#p-')||location.hash.startsWith('#c-')){if(!$('col').hidden&&colCur)history.replaceState(history.state,'','#m-'+colCur);else history.replaceState(null,'','#'+view)}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('링크를 복사했어요. 카톡에 붙여넣어 보내세요')}catch(_){
   $('sheet').hidden=false;$('sheet').insertAdjacentHTML('afterbegin',`<div class="copybox"><p>아래 글을 길게 눌러 복사하세요</p><textarea readonly>${esc(t)}</textarea><button data-closecopy>닫기</button></div>`);$('sheet').querySelector('textarea').select()}}
@@ -1336,6 +1393,77 @@ const SHOWC=['성수 크리스마스 팝업 코스','북촌 건축 산책 코스
 const NAVER_WORK='https://naver.me/GWWQtm9J';
 const MASTERS=['songeun','lgart','audeum','amorehq','leeumB','ddpB','snumoa','arario','spacek'];
 const POP=['sen','ddpmag','semaarchive','goethe','mmcadi','craft','jeongdok','cheongun','nodeul','odong','sonkijung','dasanlib','songpabook','arko','seoularchives','jayanglib','sapy','sacey','hannae','pokpo','gangdonglib','doksanlib','leeumB','ddpB','amorehq','songeun','lgart','audeum','arario','snumoa','spacek','sojeon','hcartlib','choisunwoo','suyeon','seosomun','yundongju','kimokgil'];
+// ── 영감 묶음: 릴스로 소개한 공간을 주제별로 모은다. 매주 손보고(더하고 빼고), 네이버 리스트도 같은 날 고친다.
+// topic은 "앞으로 영감매거진에서 소개하는 {topic}도…" 같은 문장에 들어가는 짧은 이름, kw는 DM 키워드.
+// naver: 팔로워에게 DM으로 주는 네이버 리스트. DM 링크(?from=dm#m-id)로 온 사람에게만 바로 연다.
+const COLS=[
+  {id:'arch',no:1,title:'서울에서 꼭 가봐야 할\n건축가의 공간',topic:'건축가의 공간',kw:'건축',cover:'lgart',
+   dek:'헤르조그 앤 드 뫼롱부터 안도 다다오, 김수근까지. 건축가의 이름으로 찾아가는 서울의 공간.',
+   ids:ARCH_ORDER,naver:'',reel:'',opened:'2027-01-01',checked:'2027-01-01',
+   log:[['2027-01-01','노무현시민센터를 더했어요',1]]},
+  {id:'work',no:2,title:'서울에서 무료로\n작업하기 좋은 공간',topic:'무료 작업공간',kw:'공간',cover:'sen',
+   dek:'도서관, 라운지, 아카이브. 돈을 내지 않고 오래 앉아 있을 수 있는 서울의 공간.',
+   ids:FREE,naver:NAVER_WORK,reel:'',opened:'2027-01-01',checked:'2027-01-01',log:[]},
+];
+const colById=Object.fromEntries(COLS.map(c=>[c.id,c]));
+const liveById=Object.fromEntries(live.map(p=>[p.id,p]));
+const colPl=c=>c.ids.map(id=>liveById[id]).filter(Boolean);
+const dAgo=d=>Math.floor((Date.now()-new Date(d+'T00:00:00+09:00'))/864e5);
+const kmd=d=>{const [,m,dd]=d.split('-');return `${+m}월 ${+dd}일`};
+const colAdded=c=>c.log.filter(([d,,a])=>a&&dAgo(d)<=14).reduce((s,[, ,a])=>s+a,0);
+const colTag=c=>dAgo(c.opened)<=14&&!c.log.length?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</em>`:'';
+const colCover=c=>{const p=liveById[c.cover]||colPl(c).find(p=>p.img);return p&&p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:''};
+const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>서울의 공간</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.<br>매주 새 곳은 더하고, 문 닫은 곳은 빼요.</p>
+  <div class="shl">${COLS.map(c=>`<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}</div><small>묶음 ${String(c.no).padStart(2,'0')} · ${colPl(c).length}곳 ${colTag(c)}</small><b>${esc(c.topic)}</b></button>`).join('')}</div></div></section>`;
+const colMap=(ps,fresh)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1);
+  const pad=Math.max(w,h)*.12,W=w+pad*2,H=h+pad*2,r=Math.max(W,H)*.013;x0-=pad;y0-=pad;
+  const dot=p=>`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fresh.has(p.id)?'var(--on)':'var(--ink)'}"/>`;
+  return `<svg class="cmap" viewBox="${x0} ${y0} ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${ps.length}곳의 위치">${ps.filter(p=>!fresh.has(p.id)).map(dot).join('')}${ps.filter(p=>fresh.has(p.id)).map(dot).join('')}</svg>`};
+let colRet=null,colCur=null;
+function openCol(id,push=true){
+  const c=colById[id];if(!c){location.hash='pick';return}
+  const ps=colPl(c),n=ps.length,fresh=new Set(c.log.filter(([d,,a])=>a&&dAgo(d)<=14).flatMap(([,t])=>ps.filter(p=>t.includes(p.venue)).map(p=>p.id)));
+  if(push)colRet={v:view,y:scrollY};colCur=id;
+  $('col').innerHTML=`<div class="abar"><button data-colx aria-label="뒤로 가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>영감 묶음 · ${String(c.no).padStart(2,'0')}</span><button data-colshare aria-label="이 묶음 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>
+  <div class="cbody"><p class="ck">영감 묶음 · ${String(c.no).padStart(2,'0')}</p><h1>${esc(c.title).replace('\n','<br>')}</h1><p class="cdek">${esc(c.dek)}</p>
+  <p class="cmeta"><b>매주 업데이트</b>${n}곳 · ${kmd(c.checked)} 확인</p>
+  ${colMap(ps,fresh)}
+  <button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
+  <p class="csvn">한 번 받아 두면 새 공간도 계속 추가돼요.</p>
+  <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
+  ${c.log.length?`<div class="clog"><h3>업데이트 기록</h3>${c.log.map(([d,t])=>`<p><span>${esc(kmd(d))}</span>${esc(t)}</p>`).join('')}<small class="cln">네이버 지도 리스트도 같은 날 함께 고쳐요.</small></div>`:''}
+  </div>`;
+  $('col').hidden=false;$('col').scrollTop=0;document.body.classList.add('lock');
+  if(push&&location.hash.slice(1)!=='m-'+id)history.pushState({col:id},'','#m-'+id);
+}
+function hideCol(){if($('col').hidden)return;$('col').hidden=true;$('csave').hidden=true;if($('art').hidden)document.body.classList.remove('lock')}
+function closeCol(){if(history.state&&history.state.col){history.back();return}hideCol();view='pick';history.replaceState(null,'','#pick');showView();window.scrollTo(0,0)}
+const dmOk=id=>{try{return localStorage.getItem('ygdm:'+id)==='1'}catch(e){return false}};
+function openSave(id){
+  const c=colById[id];if(!c)return;const n=colPl(c).length,kw=c.kw,pp=jo(kw,'을','를').slice(kw.length);
+  const top=`<div class="csh"></div><div class="cst"><span>${esc(c.topic)} · ${n}곳</span><button data-csx aria-label="닫기">✕</button></div>`;
+  $('csave').querySelector('.cspan').innerHTML=dmOk(id)&&c.naver?`${top}<h2>${n}곳을 한 번에 저장해요</h2>
+    <a class="csgo" href="${esc(c.naver)}" data-csnv="${esc(id)}">네이버 지도 받기</a><p class="csn top">한 번 받아 두면 새 공간도 계속 추가돼요.</p>`
+   :`${top}<h2>네이버 지도에 한 번에 저장</h2><p class="csb">영감매거진을 팔로우하고<br>DM으로 <b>‘${esc(kw)}’</b>${pp} 보내면<br>지도 링크가 도착해요.</p>
+    <p class="csg">이미 팔로우 중이라면 바로 DM으로 받아보세요.</p>
+    <a class="csgo" href="https://ig.me/m/${IG}" data-csdm="${esc(id)}">DM으로 지도 받기</a>
+    ${c.reel?`<a class="csr" href="${esc(c.reel)}">릴스로 먼저 보기 ↗</a>`:''}
+    <p class="csn">한 번 받아 두면 새 공간도 계속 추가돼요.</p>`;
+  $('csave').hidden=false;
+}
+document.addEventListener('click',e=>{
+  const sc=e.target.closest('[data-col]');if(sc){openCol(sc.dataset.col);return}
+  if(e.target.closest('[data-colx]')){closeCol();return}
+  if(e.target.closest('[data-colshare]')){const id=location.hash.slice(3);const c=colById[id];if(c){GC('col-share/'+id,c.topic+' 공유',1);copyText(`${c.title.replace('\n',' ')} — 영감맵\n${SHARE_URL}#m-${id}\n\nby @${IG}`)}return}
+  const sv=e.target.closest('[data-csave]');if(sv){GC('col-save/'+sv.dataset.csave,'묶음 저장 버튼',1);openSave(sv.dataset.csave);return}
+  if(e.target.closest('[data-csx]')){$('csave').hidden=true;return}
+  const dm=e.target.closest('[data-csdm]');if(dm)GC('col-dm/'+dm.dataset.csdm,'묶음 DM 버튼',1);
+  const nv=e.target.closest('[data-csnv]');if(nv)GC('naver-list/'+nv.dataset.csnv,'네이버 리스트 열기',1);
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('csave').hidden){$('csave').hidden=true;e.stopPropagation()}},true);
+// DM으로 보낸 링크(?from=dm#m-id)로 들어오면 이 폰에 기억하고, 주소창에서는 꼬리표를 지운다
+{const q=new URLSearchParams(location.search);if(q.get('from')==='dm'){const m=location.hash.match(/^#m-([a-z0-9]+)/);if(m){try{localStorage.setItem('ygdm:'+m[1],'1')}catch(e){}setTimeout(()=>GC('from-dm/'+m[1],'DM 링크로 방문',1),0)}history.replaceState(history.state,'',location.pathname+location.hash)}}
 function renderSpaces(){
   const pr=p=>{const i=POP.indexOf(p.id);return i<0?999:i};const byImg=(a,b)=>(!!b.img-!!a.img)||pr(a)-pr(b);
   const work=live.filter(p=>FREE.includes(p.id)).sort(byImg);
@@ -1397,8 +1525,8 @@ function a2hsCard(){
 
 // ── 방문 분석 (GoatCounter, 쿠키 없음)
 const GC=(path,title,ev)=>{const f=n=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path,title:title||path,event:!!ev})}catch(e){}}else if(n<20)setTimeout(()=>f(n+1),500)};f(0)};
-const gcPath=()=>{const h=location.hash.slice(1);if(!h||h==='pick')return '/';if(/^[pac]-/.test(h))return '/'+h[0]+'/'+h.slice(2).split('-')[0];return '/'+h};
-let gcLast='';const gcView=()=>{const p=gcPath();if(p===gcLast)return;gcLast=p;const id=p.split('/')[2];GC(p,id&&byId[id]?byId[id].venue:(id&&ARTICLES[id]?ARTICLES[id].title.replace('\n',' '):({'/':'매거진','/map':'지도','/course':'코스','/my':'저장'}[p]||p)))};
+const gcPath=()=>{const h=location.hash.slice(1);if(!h||h==='pick')return '/';if(/^[pacm]-/.test(h))return '/'+h[0]+'/'+h.slice(2).split('-')[0];return '/'+h};
+let gcLast='';const gcView=()=>{const p=gcPath();if(p===gcLast)return;gcLast=p;const id=p.split('/')[2];GC(p,p.startsWith('/m/')&&colById[id]?'묶음 · '+colById[id].topic:id&&byId[id]?byId[id].venue:(id&&ARTICLES[id]?ARTICLES[id].title.replace('\n',' '):({'/':'매거진','/map':'지도','/course':'코스','/my':'저장'}[p]||p)))};
 document.addEventListener('click',e=>{
   {const nv=e.target.closest('[data-nvl]');if(nv)GC('naver-list/work','네이버 리스트 열기',true)}
   {const sj=e.target.closest('[data-jump]');if(sj){const t=$(sj.dataset.jump);if(t)t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});return}}
@@ -1502,6 +1630,8 @@ document.addEventListener('keydown',e=>{const t=document.activeElement?.closest?
 let view='map';
 function route(){
   const h=location.hash.slice(1);setTimeout(gcView,0);
+  if(h.startsWith('m-')){$('sheet').hidden=true;showView();openCol(h.slice(2),false);return}
+  if(!h.startsWith('p-'))hideCol();
   if(h.startsWith('a-')){showView();openArt(h.slice(2),false);return}
   const fromArt=!$('art').hidden;if(fromArt)hideArt();
   if(h.startsWith('p-')){showView();openDetail(h.slice(2),false);return}
