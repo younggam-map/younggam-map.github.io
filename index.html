@@ -679,10 +679,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .col h1{margin:0 0 10px;font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
 .col .cdek{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--mute)}
 .col .cmeta{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:12px;color:var(--mute)}
-.col .cmeta b{font-weight:600;color:var(--on)}
 .col .cmap{display:block;width:100%;aspect-ratio:6/5;border-radius:12px;background:var(--land);border:1px solid var(--line)}
 .col .csv{display:block;width:100%;margin:14px 0 0;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.col .csvn{margin:10px 0 32px;text-align:center;font-size:12px;color:var(--mute)}
+.col .csvn{margin:10px 0 32px;text-align:center;font-size:12px;line-height:1.6;color:var(--mute)}
 .col h2{margin:0;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
 .col ol{list-style:none;margin:0;padding:0}
 .col li{border-bottom:1px solid var(--line)}
@@ -710,11 +709,12 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .cspan .cst button{width:44px;height:44px;margin-right:-12px;background:none;border:0;color:var(--ink);font-size:18px;cursor:pointer}
 .cspan h2{margin:0 0 10px;font-size:20px;line-height:1.35;font-weight:700}
 .cspan .csb{margin:0 0 8px;font-size:15px;line-height:1.6}
+.cspan h2+.csb{margin-bottom:20px}
 .cspan .csb b{color:#c2410c;font-weight:700}
 .cspan .csg{margin:0 0 20px;font-size:13px;color:var(--mute)}
 .cspan .csgo{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none}
 .cspan .csr{display:block;margin:16px auto 0;text-align:center;font-size:13px;color:var(--ink)}
-.cspan .csn{margin:16px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+.cspan .csn{margin:16px 0 0;text-align:center;font-size:12px;line-height:1.6;color:var(--mute)}
 .cspan .csn.top{margin-top:12px}
 </style>
 <script>const BUILD="20261228235500";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
@@ -1405,6 +1405,7 @@ const COLS=[
    dek:'도서관, 라운지, 아카이브. 돈을 내지 않고 오래 앉아 있을 수 있는 서울의 공간.',
    ids:FREE,naver:NAVER_WORK,reel:'',opened:'2027-01-01',checked:'2027-01-01',log:[]},
 ];
+const colLine=c=>`지금까지 소개한 공간은 물론, 앞으로 소개할 ${c.topic}도 차곡차곡 지도에 쌓여요.`;
 const colById=Object.fromEntries(COLS.map(c=>[c.id,c]));
 const liveById=Object.fromEntries(live.map(p=>[p.id,p]));
 const colPl=c=>c.ids.map(id=>liveById[id]).filter(Boolean);
@@ -1427,10 +1428,10 @@ function openCol(id,push=true){
   if(push)colRet={v:view,y:scrollY};colCur=id;
   $('col').innerHTML=`<div class="abar"><button data-colx aria-label="뒤로 가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>영감 묶음 · ${String(c.no).padStart(2,'0')}</span><button data-colshare aria-label="이 묶음 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>
   <div class="cbody"><p class="ck">영감 묶음 · ${String(c.no).padStart(2,'0')}</p><h1>${esc(c.title).replace('\n','<br>')}</h1><p class="cdek">${esc(c.dek)}</p>
-  <p class="cmeta"><b>매주 업데이트</b>${n}곳 · ${kmd(c.checked)} 확인</p>
+  <p class="cmeta">${n}곳 · ${kmd(c.checked)} 업데이트</p>
   ${colMap(ps,fresh)}
   <button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
-  <p class="csvn">한 번 받아 두면 새 공간도 계속 추가돼요.</p>
+  <p class="csvn">${esc(colLine(c))}</p>
   <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
   ${c.log.length?`<div class="clog"><h3>업데이트 기록</h3>${c.log.map(([d,t])=>`<p><span>${esc(kmd(d))}</span>${esc(t)}</p>`).join('')}<small class="cln">네이버 지도 리스트도 같은 날 함께 고쳐요.</small></div>`:''}
   </div>`;
@@ -1441,15 +1442,15 @@ function hideCol(){if($('col').hidden)return;$('col').hidden=true;$('csave').hid
 function closeCol(){if(history.state&&history.state.col){history.back();return}hideCol();view='pick';history.replaceState(null,'','#pick');showView();window.scrollTo(0,0)}
 const dmOk=id=>{try{return localStorage.getItem('ygdm:'+id)==='1'}catch(e){return false}};
 function openSave(id){
-  const c=colById[id];if(!c)return;const n=colPl(c).length,kw=c.kw,pp=jo(kw,'을','를').slice(kw.length);
+  const c=colById[id];if(!c)return;const n=colPl(c).length,kw=c.kw;
   const top=`<div class="csh"></div><div class="cst"><span>${esc(c.topic)} · ${n}곳</span><button data-csx aria-label="닫기">✕</button></div>`;
-  $('csave').querySelector('.cspan').innerHTML=dmOk(id)&&c.naver?`${top}<h2>${n}곳을 한 번에 저장해요</h2>
-    <a class="csgo" href="${esc(c.naver)}" data-csnv="${esc(id)}">네이버 지도 받기</a><p class="csn top">한 번 받아 두면 새 공간도 계속 추가돼요.</p>`
-   :`${top}<h2>네이버 지도에 한 번에 저장</h2><p class="csb">영감매거진을 팔로우하고<br>DM으로 <b>‘${esc(kw)}’</b>${pp} 보내면<br>지도 링크가 도착해요.</p>
-    <p class="csg">이미 팔로우 중이라면 바로 DM으로 받아보세요.</p>
-    <a class="csgo" href="https://ig.me/m/${IG}" data-csdm="${esc(id)}">DM으로 지도 받기</a>
-    ${c.reel?`<a class="csr" href="${esc(c.reel)}">릴스로 먼저 보기 ↗</a>`:''}
-    <p class="csn">한 번 받아 두면 새 공간도 계속 추가돼요.</p>`;
+  const body=`<h2>${n}곳을 한 번에 저장해요</h2><p class="csb">${esc(colLine(c))}</p>`;
+  $('csave').querySelector('.cspan').innerHTML=dmOk(id)&&c.naver?`${top}${body}
+    <a class="csgo" href="${esc(c.naver)}" data-csnv="${esc(id)}">네이버 지도 열기</a><p class="csn">한 번 받은 링크로 계속 볼 수 있어요.</p>`
+   :`${top}<h2>네이버 지도에 한 번에 저장</h2><p class="csb">${esc(colLine(c))}</p>
+    <a class="csgo" href="https://ig.me/m/${IG}" data-csdm="${esc(id)}">DM으로 ‘${esc(kw)}’ 보내기</a>
+    <p class="csn">영감매거진 팔로워에게 지도 링크를 보내 드려요.</p>
+    ${c.reel?`<a class="csr" href="${esc(c.reel)}">릴스로 먼저 보기 ↗</a>`:''}`;
   $('csave').hidden=false;
 }
 document.addEventListener('click',e=>{
