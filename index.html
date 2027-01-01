@@ -713,7 +713,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .cspan .csa b{color:#c2410c;font-weight:700}
 .cspan .csg{margin:0 0 20px;font-size:13px;color:var(--mute)}
 .cspan .csgo{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none}
-.cspan .csr{display:inline-block;margin-top:6px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cspan .csr{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cspan .csrl{margin-top:12px}
 .cspan .csn{margin:14px 0 0;text-align:center;font-size:13px;line-height:1.6;color:light-dark(#555,#b5b5b5)}
 .cspan .csn.top{margin-top:12px}
 </style>
@@ -1452,7 +1453,8 @@ function openSave(id){
    :`${top}<h2>네이버 지도에 한 번에 저장</h2>
     <p class="csa">영감매거진을 팔로우하고<br>DM으로 <b>‘${esc(kw)}’</b>${pp} 보내 주세요.</p>
     <a class="csgo" href="https://ig.me/m/${IG}" data-csdm="${esc(id)}">DM으로 지도 받기</a>
-    <p class="csn">이미 팔로우 중이라면 바로 DM으로 받아보세요.${c.reel?`<br><a class="csr" href="${esc(c.reel)}">릴스로 먼저 보기 ↗</a>`:''}</p>`;
+    <p class="csn">앞으로 소개하는 ${esc(c.topic)}도<br>이 지도에 계속 추가돼요.</p>
+    ${c.reel?`<p class="csn csrl"><a class="csr" href="${esc(c.reel)}">릴스로 먼저 보기 ↗</a></p>`:''}`;
   $('csave').hidden=false;
 }
 document.addEventListener('click',e=>{
