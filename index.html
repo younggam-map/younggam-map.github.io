@@ -727,7 +727,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .cspan .csn{margin:14px 0 0;text-align:center;font-size:13px;line-height:1.6;color:light-dark(#555,#b5b5b5)}
 .cspan .csn.top{margin-top:12px}
 </style>
-<script>const BUILD="20270102150000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270102170000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -1469,10 +1469,9 @@ function openSave(id){
   $('csave').querySelector('.cspan').innerHTML=dmOk(id)&&c.naver?`${top}<h2>${n}곳을 한 번에 저장해요</h2><p class="csb">${colLineH(c)}</p>
     <a class="csgo" href="${esc(c.naver)}" data-csnv="${esc(id)}">네이버 지도 열기</a><p class="csn">새 공간이 추가돼도 링크는 다시 받을 필요 없어요.</p>`
    :`${top}<h2>네이버 지도에 한 번에 저장</h2>
-    <p class="csa">영감매거진을 팔로우하고<br>DM으로 <b>‘${esc(kw)}’</b>${pp} 보내 주세요.</p>
-    <a class="csgo" href="https://ig.me/m/${IG}" data-csdm="${esc(id)}">DM으로 지도 받기</a>
-    <p class="csn">새로 찾은 공간도 이 지도에 계속 추가돼요.</p>
-    ${c.reel?`<p class="csn csrl"><a class="csr" href="${esc(c.reel)}">릴스로 먼저 보기 ↗</a></p>`:''}`;
+    <p class="csa">영감매거진을 팔로우하고<br>${c.type==='carousel'?'게시물':'릴스'}에 댓글로 <b>‘${esc(kw)}’</b>${pp} 남겨 주세요.</p>
+    <a class="csgo" href="${esc(colIg(c))}" data-csdm="${esc(id)}">${c.type==='carousel'?'게시물':'릴스'}에서 지도 받기</a>
+    <p class="csn">새로 찾은 공간도 이 지도에 계속 추가돼요.</p>`;
   $('csave').hidden=false;
 }
 document.addEventListener('click',e=>{
@@ -1481,7 +1480,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-colshare]')){const id=location.hash.slice(3);const c=colById[id];if(c){GC('col-share/'+id,c.topic+' 공유',1);copyText(`${c.title.replace('\n',' ')} — 영감맵\n${SHARE_URL}#m-${id}\n\nby @${IG}`)}return}
   const sv=e.target.closest('[data-csave]');if(sv){GC('col-save/'+sv.dataset.csave,'묶음 저장 버튼',1);openSave(sv.dataset.csave);return}
   if(e.target.closest('[data-csx]')){$('csave').hidden=true;return}
-  const dm=e.target.closest('[data-csdm]');if(dm)GC('col-dm/'+dm.dataset.csdm,'묶음 DM 버튼',1);
+  const dm=e.target.closest('[data-csdm]');if(dm)GC('col-comment/'+dm.dataset.csdm,'묶음 댓글 안내 버튼',1);
   const nv=e.target.closest('[data-csnv]');if(nv)GC('naver-list/'+nv.dataset.csnv,'네이버 리스트 열기',1);
   const ig=e.target.closest('[data-csig]');if(ig)GC('col-insta/'+ig.dataset.csig,'묶음 인스타 게시물',1);
 });
