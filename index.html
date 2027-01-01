@@ -1418,11 +1418,12 @@ const colPl=c=>c.ids.map(id=>liveById[id]).filter(Boolean);
 const dAgo=d=>Math.floor((Date.now()-new Date(d+'T00:00:00+09:00'))/864e5);
 const kmd=d=>{const [,m,dd]=d.split('-');return `${+m}월 ${+dd}일`};
 const colAdded=c=>c.log.filter(([d,,a])=>a&&dAgo(d)<=14).reduce((s,[, ,a])=>s+a,0);
-const colTag=c=>dAgo(c.opened)<=14&&!c.log.length?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</em>`:'';
+const colIsNew=c=>dAgo(c.opened)<=14&&!c.log.length;
+const colTag=c=>colIsNew(c)?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</em>`:'';
 const colCover=c=>{const p=liveById[c.cover]||colPl(c).find(p=>p.img);return p&&p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:''};
 const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>서울의 공간</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.</p>
   <ul class="shu"><li>네이버 지도에 한 번에 저장할 수 있어요.</li><li>매주 새로 찾은 곳은 더하고, 문 닫은 곳은 빼요.</li><li>새 공간이 추가돼도 처음 받은 링크에서 확인할 수 있어요.</li></ul>
-  <div class="shl">${COLS.map(c=>`<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}</div><small>묶음 ${String(c.no).padStart(2,'0')} · ${colPl(c).length}곳 ${colTag(c)}</small><b>${esc(c.topic)}</b></button>`).join('')}</div></div></section>`;
+  <div class="shl">${COLS.map(c=>`<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}</div><small>묶음 ${String(c.no).padStart(2,'0')} · ${colPl(c).length}곳${colTag(c)?' · '+colTag(c):''} · ${colIsNew(c)?kmd(c.opened)+' 공개':kmd(c.checked)+' 업데이트'}</small><b>${esc(c.topic)}</b></button>`).join('')}</div></div></section>`;
 const colMap=(ps,fresh)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1);
   const pad=Math.max(w,h)*.12,W=w+pad*2,H=h+pad*2,r=Math.max(W,H)*.013;x0-=pad;y0-=pad;
