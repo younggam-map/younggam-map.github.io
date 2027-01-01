@@ -531,7 +531,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .spsec .track .pc{flex:0 0 44%;scroll-snap-align:start}
 .ak{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ink);margin-top:8px}
 #v-space .soon{font-style:normal;color:var(--hot);font-weight:700}
-.nvl{display:block;margin:4px 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}.nvl span{display:block;margin-top:3px;font-weight:500;font-size:12px;color:var(--mute)}
+.nvl{display:block;width:100%;text-align:left;background:none;font:inherit;cursor:pointer;margin:4px 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}.nvl span{display:block;margin-top:3px;font-weight:500;font-size:12px;color:var(--mute)}
 .wkgo{display:block;margin:10px 0 4px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 .brand{padding-top:14px!important;padding-bottom:14px!important}
 .bact{display:flex;gap:2px;margin-right:-10px}
@@ -688,7 +688,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .col .cdek{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--mute)}
 .col .cmeta{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:12px;color:var(--mute)}
 .col .cmap{display:block;width:100%;aspect-ratio:6/5;border-radius:12px;background:var(--land);border:1px solid var(--line)}
-.col .csv{display:block;width:100%;margin:14px 0 0;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.col .csv{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;width:100%;margin:14px 0 0;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .col .csvn{margin:10px 0 32px;text-align:center;font-size:12px;line-height:1.6;color:var(--mute)}
 .col h2{margin:0;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
 .col ol{list-style:none;margin:0;padding:0}
@@ -726,7 +726,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .cspan .csn{margin:14px 0 0;text-align:center;font-size:13px;line-height:1.6;color:light-dark(#555,#b5b5b5)}
 .cspan .csn.top{margin-top:12px}
 </style>
-<script>const BUILD="20261228235500";document.write('<script src="photos.js?v='+BUILD+'"><\/script>')</script>
+<script>const BUILD="20261228235500";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2026-12-28';
@@ -1408,7 +1408,7 @@ const POP=['sen','ddpmag','semaarchive','goethe','mmcadi','craft','jeongdok','ch
 const COLS=[
   {id:'arch',no:1,title:'서울에서 꼭 가봐야 할\n건축가의 공간',topic:'건축가의 공간',kw:'건축',cover:'lgart',
    dek:'헤르조그 앤 드 뫼롱부터 안도 다다오, 김수근까지. 건축가의 이름으로 찾아가는 서울의 공간.',
-   ids:ARCH_ORDER,naver:'https://map.naver.com/',reel:''/* TEMP: 건축가의 공간 네이버 리스트가 생기면 교체 */,opened:'2027-01-01',checked:'2027-01-01',
+   ids:ARCH_ORDER,naver:'',reel:'',opened:'2027-01-01',checked:'2027-01-01',
    log:[['2027-01-01','노무현시민센터를 더했어요',1]]},
   {id:'work',no:2,title:'서울에서 무료로\n작업하기 좋은 공간',topic:'무료 작업공간',kw:'공간',cover:'sen',
    dek:'도서관, 라운지, 아카이브. 돈을 내지 않고 오래 앉아 있을 수 있는 서울의 공간.',
@@ -1420,6 +1420,10 @@ const COLS=[
 // 확정 문구: 감성적으로 바꾸거나 줄이지 않는다. topic은 문장용 짧은 주제명
 const colLine=c=>`앞으로 영감매거진에서 소개하는 ${c.topic}도 이 지도에 계속 추가돼요.`;
 const colLineH=c=>`앞으로 영감매거진에서 소개하는<br>${esc(c.topic)}도 이 지도에 계속 추가돼요.`;
+// 링크는 collections.js에서 덮어쓴다 (운영자가 그 파일만 고치면 된다)
+COLS.forEach(c=>{const L=(window.YG_COLLECTIONS||{})[c.id];if(!L)return;if(typeof L.naver==='string')c.naver=L.naver.trim();if(L.insta)c.reel=L.insta.trim();c.type=L.type||''});
+const colIg=c=>c.reel||IGURL;
+const colIgLabel=c=>c.type==='carousel'?'캐러셀로 보기':c.type==='reel'?'릴스로 보기':'인스타그램에서 보기';
 const colById=Object.fromEntries(COLS.map(c=>[c.id,c]));
 const liveById=Object.fromEntries(live.map(p=>[p.id,p]));
 const colPl=c=>c.ids.map(id=>liveById[id]).filter(Boolean);
@@ -1445,8 +1449,9 @@ function openCol(id,push=true){
   <div class="cbody"><p class="ck">영감 묶음 · ${String(c.no).padStart(2,'0')}</p><h1>${esc(c.title).replace('\n','<br>')}</h1><p class="cdek">${esc(c.dek)}</p>
   <p class="cmeta">${n}곳 · ${kmd(c.checked)} 업데이트</p>
   ${colMap(ps,fresh)}
-  <button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
-  <p class="csvn">${colLineH(c)}</p>
+  ${c.naver?`<button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
+  <p class="csvn">${colLineH(c)}</p>`:`<a class="csv" href="${esc(colIg(c))}" data-csig="${esc(c.id)}">인스타그램 ${esc(colIgLabel(c))} ↗</a>
+  <p class="csvn">네이버 지도 저장은 준비 중이에요.</p>`}
   <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
   ${c.log.length?`<div class="clog"><h3>업데이트 기록</h3>${c.log.map(([d,t])=>`<p><span>${esc(kmd(d))}</span>${esc(t)}</p>`).join('')}<small class="cln">네이버 지도 리스트도 같은 날 함께 고쳐요.</small></div>`:''}
   </div>`;
@@ -1477,6 +1482,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-csx]')){$('csave').hidden=true;return}
   const dm=e.target.closest('[data-csdm]');if(dm)GC('col-dm/'+dm.dataset.csdm,'묶음 DM 버튼',1);
   const nv=e.target.closest('[data-csnv]');if(nv)GC('naver-list/'+nv.dataset.csnv,'네이버 리스트 열기',1);
+  const ig=e.target.closest('[data-csig]');if(ig)GC('col-insta/'+ig.dataset.csig,'묶음 인스타 게시물',1);
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('csave').hidden){$('csave').hidden=true;e.stopPropagation()}},true);
 // DM으로 보낸 링크(?from=dm#m-id)로 들어오면 이 폰에 기억하고, 주소창에서는 꼬리표를 지운다
@@ -1493,7 +1499,7 @@ function renderSpaces(){
   const J=[['sp-work','작업하기 좋은 곳'],['sp-arch','거장의 건축'],...(qt.length?[['sp-quiet','조용한 곳']]:[]),...(ed.length?[['sp-end','이번 주 끝나는 전시']]:[])];
   $('spaces').innerHTML=`<div class="wrap mhead"><h1 class="vh">모아보기</h1><p class="vsub">에디터가 용도별로 골라 둔 서울 공간</p></div>
   <nav class="sjump"><div class="wrap">${J.map(([i,l])=>`<button class="chip s" data-jump="${i}">${l}</button>`).join('')}</div></nav>
-  ${sec('sp-work','작업하기 좋은 곳',`서울에서 무료로 앉아 일할 수 있는 곳 · ${work.length}곳`,`<div class="wrap"><a class="nvl" href="${NAVER_WORK}" data-nvl>네이버 지도에 한 번에 저장하기<span>영감매거진 | 서울 무료 작업공간 리스트 →</span></a><div class="pgrid">${work.map(p=>card(p)).join('')}</div></div>`,'work')}
+  ${sec('sp-work','작업하기 좋은 곳',`서울에서 무료로 앉아 일할 수 있는 곳 · ${work.length}곳`,`<div class="wrap"><button class="nvl" data-col="work">네이버 지도에 한 번에 저장하기<span>무료 작업공간 묶음에서 받기 →</span></button><div class="pgrid">${work.map(p=>card(p)).join('')}</div></div>`,'work')}
   ${sec('sp-arch','거장의 건축','이름만 들어도 아는 건축가가 지은 서울',`<div class="wrap"><div class="pgrid">${ms.map(p=>card(p,p.arch?`${p.arch.ko}${p.arch.yr?' · '+p.arch.yr:''}`:'')).join('')}</div></div>`,'arch')}
   ${qt.length?sec('sp-quiet','조용한 곳','혼자 오래 머물러도 좋은 곳',`<div class="track">${qt.map(p=>card(p)).join('')}</div>`,''):''}
   ${ed.length?sec('sp-end','이번 주 끝나는 전시','지금 가야 볼 수 있어요',`<div class="wrap"><div class="plist">${ed.map(x=>`<button class="prow" data-d="${esc(x.id)}">${thumb(x,'sm')}<span><b>${esc(x.name)}</b><small><i class="soon">${days(x.end)?'D-'+days(x.end):'오늘 마감'}</i> · ${esc(md(x.end))}까지 · ${esc(x.venue)}</small></span></button>`).join('')}</div></div>`,''):''}`;
