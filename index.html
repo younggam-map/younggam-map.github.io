@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>영감맵</title>
-<meta name="description" content="영감매거진이 고른 서울 공간 묶음. 건축가의 공간, 무료 작업공간, 서촌 선물 가게. 한 번 저장해 두면 새로 찾은 곳도 같은 지도에 더해져요.">
-<meta property="og:url" content="https://younggam-map.github.io/"><meta property="og:title" content="영감맵 — 영감매거진이 고른 서울 공간 묶음"><meta property="og:description" content="건축가의 공간, 무료 작업공간, 서촌 선물 가게. 한 번 저장해 두면 새로 찾은 곳도 같은 지도에 더해져요."><meta property="og:image" content="https://younggam-map.github.io/thumb.png"><meta property="og:type" content="website">
+<meta name="description" content="영감매거진이 고른 서울 공간 묶음. 건축가의 공간, 무료 작업공간, 서촌 선물 가게. 한 번 저장해 두면 새로 찾은 곳도 지도에 추가돼요.">
+<meta property="og:url" content="https://younggam-map.github.io/"><meta property="og:title" content="영감맵 — 영감매거진이 고른 서울 공간 묶음"><meta property="og:description" content="건축가의 공간, 무료 작업공간, 서촌 선물 가게. 한 번 저장해 두면 새로 찾은 곳도 지도에 추가돼요."><meta property="og:image" content="https://younggam-map.github.io/thumb.png"><meta property="og:type" content="website">
 <meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="영감맵"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="A mobile app-style city guide for Seoul exhibitions, pop-ups, spaces and cafes, opened from an Instagram bio link. A pinch-to-zoom illustrated map groups places into neighborhood bubbles, a course tab suggests one-day routes like a Yeouido day trip, and a saved tab keeps hearted places. Magazine-like black, white and signal orange with a bottom tab bar like a map app.">
@@ -727,7 +727,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .cspan .csn{margin:14px 0 0;text-align:center;font-size:13px;line-height:1.6;color:light-dark(#555,#b5b5b5)}
 .cspan .csn.top{margin-top:12px}
 </style>
-<script>const BUILD="20270102130000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270102150000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -1434,7 +1434,7 @@ const colAdded=c=>c.log.filter(([d,,a])=>a&&dAgo(d)<=14).reduce((s,[, ,a])=>s+a,
 const colIsNew=c=>dAgo(c.opened)<=14&&!c.log.length;
 const colTag=c=>colIsNew(c)?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</em>`:'';
 const colCover=c=>{const p=liveById[c.cover]||colPl(c).find(p=>p.img);return p&&p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:''};
-const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>공간 묶음</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.<br>한 번 저장해 두면, 새로 찾은 곳도 같은 지도에 더해져요.</p>
+const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>공간 묶음</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.<br>한 번 저장해 두면, 새로 찾은 곳도 지도에 추가돼요.</p>
   <div class="shl">${COLS.map(c=>{const nw=colIsNew(c),ad=colAdded(c),ps=colPl(c),th=ps.filter(p=>p.img&&p.id!==c.cover).slice(0,4);return `<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}${nw?'<i class="shnew">NEW</i>':''}<i class="shn">${ps.length}곳</i></div><div class="shb"><small>묶음 ${String(c.no).padStart(2,'0')}${ad?` · <em>+${ad}곳</em> ${kmd(c.checked)} 업데이트`:nw?` · ${kmd(c.opened)} 공개`:''}</small><b>${esc(c.title.replace('\n',' '))}</b><span class="shth">${th.map(p=>`<img src="${esc(p.img)}" alt="" loading="lazy">`).join('')}<span>${esc(th.length?th[0].venue:'')} 외 ${ps.length-Math.min(1,th.length)}곳</span></span></div></button>`}).join('')}</div></div></section>`;
 const colMap=(ps,fresh)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1);
@@ -1620,7 +1620,7 @@ document.addEventListener('click',e=>{
   {const ai=e.target.closest('[data-artinfo]');if(ai){openDetail(ai.dataset.artinfo,false);return}}
   {const ar=e.target.closest('[data-art]');if(ar&&!e.target.closest('[data-f]')){if(!$('sheet').hidden)closeDetail();openArt(ar.dataset.art);return}}
   if(e.target.closest('[data-gosearch]')){go('map');setTimeout(()=>$('q').focus(),50);return}
-  if(e.target.closest('[data-shareapp]')){copyText(`영감맵 — 영감매거진이 고른 서울 공간 묶음\n한 번 저장해 두면, 새로 찾은 곳도 같은 지도에 더해져요.\n${SHARE_URL}\n\nby @${IG}`);return}
+  if(e.target.closest('[data-shareapp]')){copyText(`영감맵 — 영감매거진이 고른 서울 공간 묶음\n한 번 저장해 두면, 새로 찾은 곳도 지도에 추가돼요.\n${SHARE_URL}\n\nby @${IG}`);return}
   if(e.target.closest('[data-rtt]')){showRT=!showRT;renderFavs();return}
   if(e.target.closest('[data-more]')){listMore=true;renderList();return}
   const f=e.target.closest('[data-f]');if(f){e.preventDefault();toggleFav(f.dataset.f);return}
