@@ -754,6 +754,11 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .col .crow b{font-size:14.5px;line-height:1.35}
 .col .crow small{margin-top:1px;font-size:11.5px}
 .col li:last-child{border-bottom:0}
+
+.cpin .cr{stroke:#fff;stroke-width:2px}
+.cpin .cn{fill:var(--on);stroke:light-dark(#fff,#111);stroke-width:2px}
+.cpin.on .cr{stroke:var(--on);stroke-width:3px}
+.cpin .lbl{text-anchor:middle}
 </style>
 <script>const BUILD="20270103010000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
@@ -1093,7 +1098,7 @@ const groups=()=>AREAS.map(a=>({a,ps:vis().filter(p=>p.area===a)})).filter(g=>g.
 // ── 지도
 const svg=$('map');svg.setAttribute('viewBox',HOME.join(' '));
 function setVB(v){
-  const w=Math.min(1100,Math.max(60,v[2])),h=w*.78;
+  const w=Math.min(1100,Math.max(svg.closest('#col')?24:60,v[2])),h=w*.78;
   const x=Math.min(1100-w*.25,Math.max(-w*.75-150,v[0]+(v[2]-w)/2)),y=Math.min(1044-h*.25,Math.max(-h*.75-100,v[1]+(v[3]-h)/2));
   vb=[x,y,w,h];svg.setAttribute('viewBox',vb.join(' '));drawMap();
 }
@@ -1121,6 +1126,14 @@ const majorCat=ps=>{const m={};ps.forEach(p=>m[p.cat]=(m[p.cat]||0)+1);return Ob
 const major=ps=>{const m={};ps.forEach(p=>m[p.area]=(m[p.area]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]};
 function drawMap(){
   const u=vb[2]/(svg.clientWidth||1000),L=$('layer');
+  // 묶음 페이지 안: 묶지 않고 모든 곳을 작은 동그란 사진으로. 확대할수록 커지고 이름이 나온다
+  if(cat.startsWith('col:')&&svg.closest('#col')){$('route').innerHTML='';$('gul').style.display='none';
+    const R=vb[2]>600?10:vb[2]>200?13:16,px=1/u,ps=vis().slice().sort((a,b)=>a.y-b.y),lab=[];
+    // 이름은 확대했을 때, 서로 겹치지 않는 것만
+    if(vb[2]<=260)for(const p of ps){const sx=p.x*px,sy=p.y*px;if(!lab.some(q=>Math.abs(q[0]-sx)<90&&Math.abs(q[1]-sy)<30))lab.push([sx,sy,p.id])}
+    const on=new Set(lab.map(q=>q[2]));
+    L.innerHTML=ps.map(p=>`<g class="pin cpin${sel===p.i?' on':''}" data-i="${p.i}" transform="translate(${p.x} ${p.y}) scale(${u})" tabindex="0" role="button" aria-label="${esc(p.venue)}">${p.img?`<clipPath id="cc${p.i}"><circle r="${R}"/></clipPath><image href="${esc(p.img)}" x="${-R}" y="${-R}" width="${2*R}" height="${2*R}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cc${p.i})"/><circle class="cr" r="${R}" fill="none"/>`:`<circle class="cr cn" r="${R*.55}"/>`}</g>`).join('')+ps.filter(p=>on.has(p.id)).map(p=>`<text class="lbl" x="${p.x}" y="${p.y+(R+13)*u}" style="font-size:${11*u}px;stroke-width:${4*u}px">${esc(p.venue)}</text>`).join('');
+    return}
   if(course){
     const pts=course.steps.filter(x=>x.p&&byId[x.p]).map(x=>byId[x.p]);
     $('route').innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="${3*u}" stroke-dasharray="${7*u} ${6*u}" stroke-linecap="round"/>`:'';
