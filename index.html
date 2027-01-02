@@ -703,6 +703,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .col .crow .th{width:52px;height:52px;flex:none;border-radius:6px;overflow:hidden}
 .col .crow .th img{width:100%;height:100%;object-fit:cover}
 .col .crow b{display:block;font-size:15px;font-weight:600}
+.col .crow b em.cart{color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-weight:500}
 .col .crow b em{margin-left:6px;font-style:normal;font-size:11px;font-weight:600;color:var(--on)}
 .col .crow small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
 .col .clog{margin:28px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:12px}
@@ -744,7 +745,7 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .shall small{font-size:12px;font-weight:500;color:var(--mute)}
 .shall i{margin-left:auto;font-style:normal;color:var(--mute);font-size:20px}
 </style>
-<script>const BUILD="20270102210000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270102230000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -1357,18 +1358,7 @@ function renderGuide(){
   const rec=live.filter(p=>p.id!==WEEK.id&&been(p)&&(p.arch||(p.perm&&p.cat!=='ex'))).sort((x,y)=>(!!ARTICLES[y.id]-!!ARTICLES[x.id])||(!!y.arch-!!x.arch));
   const now=live.filter(p=>been(p)&&p.end&&!p.perm&&days(p.end)>=0).sort((x,y)=>days(x.end)-days(y.end)).slice(0,10);
   $('guide').innerHTML=`<div class="wrap brand"><img class="logo" src="img/logo-black.png" alt="younggam"><div class="bact">${ENV.app?'':'<button class="inst" data-install aria-label="홈 화면에 추가">홈 화면에 추가</button>'}<button data-gosearch aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button data-shareapp aria-label="영감맵 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>
-  ${shelfHTML()}
-  ${a?`<section class="mcov"><div class="wrap"><div class="iss"><div class="irow"><b>THIS WEEK’S SPACE</b><b>VOL. ${esc(String(a.vol).padStart(2,'0'))}</b></div><span>이번 주, 단 한 곳을 소개한다면.</span></div>
-  <p class="cp">${esc(a.place)}</p>
-  <h1 class="ct">${esc(a.title).replace('\n','<br>')}</h1></div>
-  <div class="cimg"><img src="${esc(artPh(w.id).cover.src)}" style="object-position:${esc(artPh(w.id).cover.pos||'50% 50%')}" alt="${esc(w.name)}"></div>
-  <div class="wrap mag abody"><p class="cd">${esc(a.dek)}</p>${a.preview.map(t=>`<p>${esc(t)}</p>`).join('')}
-  <button class="cmore" data-cont aria-expanded="false">이어서 읽기 ↓</button>${withHTML(w.id)}
-  <div class="cont" hidden>${artCont(w.id,false)}<p class="cfri">매주 금요일, 새 글이 올라와요</p></div></div></section>`:''}
-  ${weekHTML()}
-  ${rec.length?`<section class="sec"><div class="wrap sech"><h2>${esc(jo((w&&w.venue)||'이 공간','이','가'))} 좋았다면</h2><p>같은 결의 서울 공간</p></div><div class="track atrack">${rec.map(rcard).join('')}</div></section>`:''}
-  ${now.length?`<section class="sec"><div class="wrap sech"><h2>지금</h2><p>기간 한정, 연출이 좋은 전시·팝업</p></div><div class="wrap"><div class="pgrid">${now.map(ncard).join('')}</div></div></section>`:''}
-  <div class="wrap"><a class="follow" href="${IGURL}"><b>새 글은 인스타에 먼저 올라와요</b><span>@${esc(IG)} 팔로우하고 금요일 업데이트 받기</span><i>›</i></a></div>`;
+  ${shelfHTML()}`;
 }
 // ── 상세 시트: 소개 + 코스 + 근처, 밖으로 나가지 않게
 const near=(p,n)=>live.filter(x=>x.id!==p.id&&x.venue!==p.venue).map(x=>({...x,dm:Math.hypot(x.x-p.x,x.y-p.y)*24.7})).sort((a,b)=>a.dm-b.dm).slice(0,n);
@@ -1473,7 +1463,7 @@ function openCol(id,push=true){
   ${c.naver?`<button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
   <p class="csvn">한 번 받으면 새 공간이 추가돼도 다시 받을 필요 없어요.</p>`:`<a class="csv" href="${esc(colIg(c))}" data-csig="${esc(c.id)}">인스타그램 ${esc(colIgLabel(c))} ↗</a>
   <p class="csvn">네이버 지도 저장은 준비 중이에요.</p>`}
-  <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
+  <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}${ARTICLES[p.id]?'<em class="cart">글</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
   ${c.log.length?`<div class="clog"><h3>업데이트 기록</h3>${c.log.map(([d,t])=>`<p><span>${esc(kmd(d))}</span>${esc(t)}</p>`).join('')}<small class="cln">네이버 지도 리스트도 같은 날 함께 고쳐요.</small></div>`:''}
   </div>`;
   $('col').hidden=false;$('col').scrollTop=0;document.body.classList.add('lock');
