@@ -688,7 +688,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .col h1{margin:0 0 10px;font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
 .col .cdek{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--mute)}
 .col .cmeta{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:12px;color:var(--mute)}
-.col .cmap{display:block;width:100%;aspect-ratio:6/5;border-radius:12px;background:var(--land);border:1px solid var(--line)}
+.col .cmapb{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--out);cursor:pointer}
+.col .cmap{display:block;width:100%;aspect-ratio:6/5}
+.col .cmg path{fill:var(--land);stroke:var(--gu);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.75}
+.col .cmr{fill:none;stroke:var(--river);stroke-linecap:round;opacity:.7}
+.col .cmapb span{position:absolute;right:10px;bottom:10px;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);font-size:12px;font-weight:600}
 .col .csv{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;width:100%;margin:14px 0 0;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .col .csvn{margin:10px 0 32px;text-align:center;font-size:12px;line-height:1.6;color:var(--mute)}
 .col h2{margin:0;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
@@ -727,7 +731,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .cspan .csn{margin:14px 0 0;text-align:center;font-size:13px;line-height:1.6;color:light-dark(#555,#b5b5b5)}
 .cspan .csn.top{margin-top:12px}
 </style>
-<script>const BUILD="20270102170000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270102190000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -1055,7 +1059,7 @@ const isNew=p=>!!ADDED[p.id]&&days(ADDED[p.id])>=-7;
 const ending=p=>!p.perm&&!!p.end&&days(p.end)>=0&&days(p.end)<=7;
 const isFree=p=>p.cat!=='cafe'&&!FOOD.includes(p.id)&&(FREE.includes(p.id)||FREE_X.includes(p.id)||/무료|자유 입장/.test(((p.info&&p.info.entry)||'')+' '+(p.why||'')+' '+(p.hook||'')));
 const isReel=p=>!!p.ig&&/\/reel\//.test(p.ig);
-const vis=()=>live.filter(p=>cat==='all'||(cat==='season'?isHot(p):cat==='work'?FREE.includes(p.id):cat==='ending'?ending(p):cat==='freeall'?isFree(p):cat==='quiet'?QUIET.includes(p.id):cat==='arch'?!!p.arch:cat==='ex'?(p.cat==='ex'||MUS.includes(p.id)):cat==='cafe'?(p.cat==='cafe'||(p.cat==='sp'&&!p.arch&&!MUS.includes(p.id))):p.cat===cat));
+const vis=()=>live.filter(p=>cat==='all'||(cat.startsWith('col:')?((colById[cat.slice(4)]||{ids:[]}).ids.includes(p.id)):cat==='season'?isHot(p):cat==='work'?FREE.includes(p.id):cat==='ending'?ending(p):cat==='freeall'?isFree(p):cat==='quiet'?QUIET.includes(p.id):cat==='arch'?!!p.arch:cat==='ex'?(p.cat==='ex'||MUS.includes(p.id)):cat==='cafe'?(p.cat==='cafe'||(p.cat==='sp'&&!p.arch&&!MUS.includes(p.id))):p.cat===cat));
 let showAll=true;
 const isPick=p=>p.best||GUIDE.picks.includes(p.id)||isHot(p)||p.visited||(p.end&&!p.perm&&days(p.end)<=21)||(COURSES.find(c=>c.id===GUIDE.course)?.steps.some(s=>s.p===p.id));
 const mapVis=()=>(showAll||cat!=='all'||area)?vis():vis().filter(isPick);
@@ -1196,7 +1200,7 @@ function renderList(){
 function watch(){}
 function renderChips(){
   $('areaRow').innerHTML=`<button class="chip" data-a="" aria-pressed="${!area}">서울 전체</button>`+groups().map(x=>`<button class="chip" data-a="${esc(x.a)}" aria-pressed="${area===x.a}">${esc(x.a)}<small>${x.ps.length}</small></button>`).join('');
-  $('catRow').innerHTML=CATS.map(([k,l])=>{const ln=LENS.includes(k);const n=ln?live.filter(p=>k==='work'?FREE.includes(p.id):k==='ending'?ending(p):k==='freeall'?isFree(p):QUIET.includes(p.id)).length:0;if(ln&&!n)return '';return `<button class="chip s${k==='season'?' x':''}${ln?' ln':''}${k==='work'?' lnl':''}" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}${ln?`<small>${n}</small>`:''}</button>`}).join('');
+  $('catRow').innerHTML=(cat.startsWith('col:')&&colById[cat.slice(4)]?`<button class="chip s" data-c="${esc(cat)}" aria-pressed="true">${esc(colById[cat.slice(4)].topic)}<small>${colPl(colById[cat.slice(4)]).length}</small></button>`:'')+CATS.map(([k,l])=>{const ln=LENS.includes(k);const n=ln?live.filter(p=>k==='work'?FREE.includes(p.id):k==='ending'?ending(p):k==='freeall'?isFree(p):QUIET.includes(p.id)).length:0;if(ln&&!n)return '';return `<button class="chip s${k==='season'?' x':''}${ln?' ln':''}${k==='work'?' lnl':''}" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}${ln?`<small>${n}</small>`:''}</button>`}).join('');
 }
 function setArea(a,i){
   focusId=null;withIds=[];listMore=false;area=a||null;sel=i||null;course=null;renderChips();renderList();
@@ -1436,11 +1440,14 @@ const colTag=c=>colIsNew(c)?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</
 const colCover=c=>{const p=liveById[c.cover]||colPl(c).find(p=>p.img);return p&&p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:''};
 const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>공간 묶음</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.<br>한 번 저장해 두면, 새로 찾은 곳도 지도에 추가돼요.</p>
   <div class="shl">${COLS.map(c=>{const nw=colIsNew(c),ad=colAdded(c),ps=colPl(c),th=ps.filter(p=>p.img&&p.id!==c.cover).slice(0,4);return `<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}${nw?'<i class="shnew">NEW</i>':''}<i class="shn">${ps.length}곳</i></div><div class="shb"><small>묶음 ${String(c.no).padStart(2,'0')}${ad?` · <em>+${ad}곳</em> ${kmd(c.checked)} 업데이트`:nw?` · ${kmd(c.opened)} 공개`:''}</small><b>${esc(c.title.replace('\n',' '))}</b><span class="shth">${th.map(p=>`<img src="${esc(p.img)}" alt="" loading="lazy">`).join('')}<span>${esc(th.length?th[0].venue:'')} 외 ${ps.length-Math.min(1,th.length)}곳</span></span></div></button>`}).join('')}</div></div></section>`;
-const colMap=(ps,fresh)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
-  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1);
-  const pad=Math.max(w,h)*.12,W=w+pad*2,H=h+pad*2,r=Math.max(W,H)*.013;x0-=pad;y0-=pad;
-  const dot=p=>`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fresh.has(p.id)?'var(--on)':'var(--ink)'}"/>`;
-  return `<svg class="cmap" viewBox="${x0} ${y0} ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${ps.length}곳의 위치">${ps.filter(p=>!fresh.has(p.id)).map(dot).join('')}${ps.filter(p=>fresh.has(p.id)).map(dot).join('')}</svg>`};
+const colMap=(ps,fresh,id)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  let w=Math.max(x1-x0,55),h=Math.max(y1-y0,45);const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  if(w/h<1.2)w=h*1.2;else h=w/1.2;w*=1.3;h*=1.3;x0=cx-w/2;y0=cy-h/2;const r=w*.012;
+  const gu=($('gu')||{}).innerHTML||'',rv=$('rv');
+  const bg=`<g class="cmg">${gu}</g>${rv?`<path class="cmr" d="${rv.getAttribute('d')}" stroke-width="${Math.max(14,w*.035)}"/>`:''}`;
+  const dot=p=>`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fresh.has(p.id)?'var(--on)':'var(--ink)'}" stroke="var(--land)" stroke-width="${r*.35}"/>`;
+  return `<button class="cmapb" data-colmap="${esc(id)}" aria-label="지도에서 ${ps.length}곳 크게 보기"><svg class="cmap" viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid slice">${bg}${ps.filter(p=>!fresh.has(p.id)).map(dot).join('')}${ps.filter(p=>fresh.has(p.id)).map(dot).join('')}</svg><span>지도에서 크게 보기 ↗</span></button>`};
 let colRet=null,colCur=null;
 function openCol(id,push=true){
   const c=colById[id];if(!c){location.hash='pick';return}
@@ -1449,9 +1456,9 @@ function openCol(id,push=true){
   $('col').innerHTML=`<div class="abar"><button data-colx aria-label="뒤로 가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>영감 묶음 · ${String(c.no).padStart(2,'0')}</span><button data-colshare aria-label="이 묶음 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>
   <div class="cbody"><p class="ck">영감 묶음 · ${String(c.no).padStart(2,'0')}</p><h1>${esc(c.title).replace('\n','<br>')}</h1><p class="cdek">${esc(c.dek)}</p>
   <p class="cmeta">${n}곳 · ${kmd(c.checked)} 업데이트</p>
-  ${colMap(ps,fresh)}
+  ${colMap(ps,fresh,c.id)}
   ${c.naver?`<button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
-  <p class="csvn">${colLineH(c)}</p>`:`<a class="csv" href="${esc(colIg(c))}" data-csig="${esc(c.id)}">인스타그램 ${esc(colIgLabel(c))} ↗</a>
+  <p class="csvn">한 번 받으면 새 공간이 추가돼도 다시 받을 필요 없어요.</p>`:`<a class="csv" href="${esc(colIg(c))}" data-csig="${esc(c.id)}">인스타그램 ${esc(colIgLabel(c))} ↗</a>
   <p class="csvn">네이버 지도 저장은 준비 중이에요.</p>`}
   <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
   ${c.log.length?`<div class="clog"><h3>업데이트 기록</h3>${c.log.map(([d,t])=>`<p><span>${esc(kmd(d))}</span>${esc(t)}</p>`).join('')}<small class="cln">네이버 지도 리스트도 같은 날 함께 고쳐요.</small></div>`:''}
@@ -1477,6 +1484,7 @@ function openSave(id){
 document.addEventListener('click',e=>{
   const sc=e.target.closest('[data-col]');if(sc){openCol(sc.dataset.col);return}
   if(e.target.closest('[data-colx]')){closeCol();return}
+  const cm=e.target.closest('[data-colmap]');if(cm){const c=colById[cm.dataset.colmap];if(!c)return;GC('col-map/'+c.id,'묶음 지도 크게 보기',1);hideCol();go('map');cat='col:'+c.id;area=null;sel=null;course=null;focusId=null;withIds=[];listMore=false;renderChips();renderList();zoomTo(boxFor(colPl(c)));requestAnimationFrame(()=>{const mb=document.querySelector('.mapbox');if(mb)mb.scrollIntoView({block:'start'})});return}
   if(e.target.closest('[data-colshare]')){const id=location.hash.slice(3);const c=colById[id];if(c){GC('col-share/'+id,c.topic+' 공유',1);copyText(`${c.title.replace('\n',' ')} — 영감맵\n${SHARE_URL}#m-${id}\n\nby @${IG}`)}return}
   const sv=e.target.closest('[data-csave]');if(sv){GC('col-save/'+sv.dataset.csave,'묶음 저장 버튼',1);openSave(sv.dataset.csave);return}
   if(e.target.closest('[data-csx]')){$('csave').hidden=true;return}
