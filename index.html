@@ -805,7 +805,7 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .lmap .lnumt{fill:var(--bg);font-size:8.5px;font-weight:800;text-anchor:middle;dominant-baseline:central}
 .lmap .lname{fill:var(--ink);font-size:11px;font-weight:700;dominant-baseline:central;paint-order:stroke;stroke:light-dark(#f1efea,#1b1a18);stroke-width:3px;stroke-linejoin:round}
 </style>
-<script>const BUILD="20270103050000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270103060000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -1483,13 +1483,13 @@ const POP=['sen','ddpmag','semaarchive','goethe','mmcadi','craft','jeongdok','ch
 // topic은 "앞으로 영감매거진에서 소개하는 {topic}도…" 같은 문장에 들어가는 짧은 이름, kw는 DM 키워드.
 // naver: 팔로워에게 DM으로 주는 네이버 리스트. DM 링크(?from=dm#m-id)로 온 사람에게만 바로 연다.
 const COLS=[
-  {id:'arch',no:1,title:'서울에서 꼭 가봐야 할\n건축가의 공간',topic:'건축가의 공간',kw:'건축',cover:'lgart',
+  {id:'work',no:1,title:'서울에서 무료로\n작업하기 좋은 공간',topic:'무료 작업공간',kw:'공간',cover:'sen',
+   dek:'도서관, 라운지, 아카이브. 돈을 내지 않고 오래 앉아 있을 수 있는 서울의 공간.',
+   ids:FREE,naver:NAVER_WORK,reel:'',opened:'2027-01-01',checked:'2027-01-01',log:[]},
+  {id:'arch',no:2,title:'서울에서 꼭 가봐야 할\n건축가의 공간',topic:'건축가의 공간',kw:'건축',cover:'lgart',
    dek:'헤르조그 앤 드 뫼롱부터 안도 다다오, 김수근까지. 건축가의 이름으로 찾아가는 서울의 공간.',
    ids:ARCH_ORDER,naver:'',reel:'',opened:'2027-01-01',checked:'2027-01-01',
    log:[['2027-01-01','노무현시민센터를 더했어요',1]]},
-  {id:'work',no:2,title:'서울에서 무료로\n작업하기 좋은 공간',topic:'무료 작업공간',kw:'공간',cover:'sen',
-   dek:'도서관, 라운지, 아카이브. 돈을 내지 않고 오래 앉아 있을 수 있는 서울의 공간.',
-   ids:FREE,naver:NAVER_WORK,reel:'',opened:'2027-01-01',checked:'2027-01-01',log:[]},
   {id:'seochon',no:3,title:'실패 없는\n서촌 선물 가게',topic:'서촌 선물 가게',kw:'선물',cover:'nakagawa',
    dek:'행주와 그릇, 종이와 펜, 향까지. 새해 선물 고르기 좋은 서촌 골목의 가게들.',
    ids:['nakagawa','sumtron','paperian','goldenalch'],local:'seochon',naver:'',reel:'',opened:'2027-01-02',checked:'2027-01-02',log:[]},
