@@ -669,6 +669,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .shelf h2{margin:6px 0 6px;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
 .shelf .shk{margin:8px 0 0;font-size:11.5px;letter-spacing:.01em;color:var(--mute)}
 .shelf h2{font-size:24px;line-height:1.34;margin:14px 0 16px}
+.cext{margin:18px 0 6px;padding:14px 0 0;border-top:1px solid var(--line)}.cext b{display:block;font-size:13px;font-weight:600}.cext p{margin:6px 0 0;font-size:12.5px;line-height:1.75;color:var(--mute)}
 .shs{margin:0 0 30px;font-size:13px;line-height:1.7;color:var(--mute)}
 .shl{display:grid;grid-template-columns:1fr;gap:16px}
 .shc{display:block;width:100%;text-align:left;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:light-dark(#fff,#181818);color:inherit;font:inherit;cursor:pointer}
@@ -805,7 +806,7 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .lmap .lnumt{fill:var(--bg);font-size:8.5px;font-weight:800;text-anchor:middle;dominant-baseline:central}
 .lmap .lname{fill:var(--ink);font-size:11px;font-weight:700;dominant-baseline:central;paint-order:stroke;stroke:light-dark(#f1efea,#1b1a18);stroke-width:3px;stroke-linejoin:round}
 </style>
-<script>const BUILD="20270103060000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270103070000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -972,6 +973,7 @@ const PLACES=[
  P('sumtron','스물트론스텔레','스물트론\n스텔레','스물트론스텔레','서촌·광화문',37.5790,126.9683,null,null,'종이를 골라 노트로 엮어 주는 문구점','페이퍼 바에서 종이를 써 보고 그 자리에서 노트로',{cat:'sp',perm:true,visited:true,q:'스물트론스텔레'}),
  P('goldenalch','골든알케미아','골든\n알케미아','골든알케미아','서촌·광화문',37.5793,126.9697,null,null,'금빛 연금술사의 집이라는 문구점','원목 진열장에 일본 노트와 원고지를 모은 곳',{cat:'sp',perm:true,visited:true,q:'골든알케미아 서촌'}),
  P('paperian','페이퍼리안 서촌','페이퍼리안\n서촌','페이퍼리안 서촌','서촌·광화문',37.5786,126.9712,null,null,'종이를 좋아하는 사람을 위한 2층 문구점','창밖으로 서촌 골목이 보이는 자리에서 다이어리와 포장지를 골라요',{cat:'sp',perm:true,visited:true,q:'페이퍼리안 서촌'}),
+ P('parischill','호텔파리칠','호텔\n파리칠','호텔파리칠','서촌·광화문',37.5770,126.9708,null,null,'파리의 집처럼 꾸민 생활 소품 가게','침실과 거실을 꾸민 방에서 에코백, 그릇, 침구를 골라요',{cat:'sp',perm:true,visited:true,q:'호텔파리칠 서촌'}),
  P('rohcenter','노무현시민센터','노무현\n시민센터','노무현시민센터','북촌',37.5808,126.9878,null,null,'창덕궁이 내려다보이는 무료 라운지','계단 서재부터 3층 테라스까지, 화–일 10–20시',{cat:'sp',perm:true,visited:true,q:'노무현시민센터'}),
  // 지난 기록: 끝났지만 직접 다녀와 기록한 곳. 지도·'지금'에는 나오지 않는다
  P('katjes','캇예스 져니더키 팝업','캇예스','캇예스 팝업 성수','성수',37.5440,127.0520,'2026-12-03','2026-12-06','온통 분홍으로 칠한 젤리 가게','독일 비건 젤리, GS25 협업 신제품',{kind:'팝업',visited:true}),
@@ -1039,6 +1041,7 @@ const INFO={
  sumtron:{addr:'종로구 필운대로7길 8 1층',hours:'화–목 13:00–19:00 · 금–일 9:00–20:00',entry:'자유 입장',pts:['종이를 골라 써 보는 페이퍼 바','필기구를 시필해 보는 긴 테이블','고른 종이를 엮어 주는 노트 바인딩'],tip:'간판이 작아요. 골목 안 1층을 찾으세요.'},
  goldenalch:{addr:'종로구 필운대로6길 5-9 1층·지하',hours:'수–월 11:00–19:30 (12:30–13:30 쉼)',entry:'자유 입장',pts:['옛 문구점 같은 원목 진열장','츠바메 노트와 모노카키 원고지','벽 한가득 걸린 스티커와 씰'],tip:'주얼리 브랜드 푸케 금빛제작소가 만든 공간이에요.'},
  paperian:{addr:'종로구 자하문로7길 16 2층',hours:'화–일 12:00–19:00',entry:'자유 입장',pts:['새해 다이어리와 캘린더','벽 한 면을 채운 포장지','창밖으로 보이는 서촌 골목'],tip:'2층이라 간판을 놓치기 쉬워요.'},
+parischill:{addr:'종로구 체부동 163-11',entry:'자유 입장',pts:['프랑스어 문구를 새긴 에코백','침실과 거실처럼 꾸민 방','그릇과 패브릭 소품']},
  rohcenter:{addr:'종로구 창덕궁길 73',hours:'화–일 10:00–20:00 · 월요일, 1월 1일, 설·추석 당일, 9월 23일 휴관',entry:'무료 입장 (3층은 카페를 함께 운영)',pts:['책 2천여 권이 꽂힌 계단형 서재','누구나 쓰는 2층 열린 라운지','창덕궁이 내려다보이는 3층 테라스'],tip:'서재의 책은 센터 안에서만 읽을 수 있어요.'},
  katjes:{addr:'성동구 성수일로4길 52'},
  lvjourney:{addr:'중구 소공로 63 신세계 더 리저브 4~5층'},
@@ -1492,7 +1495,8 @@ const COLS=[
    log:[['2027-01-01','노무현시민센터를 더했어요',1]]},
   {id:'seochon',no:3,title:'실패 없는\n서촌 선물 가게',topic:'서촌 선물 가게',kw:'선물',cover:'nakagawa',
    dek:'행주와 그릇, 종이와 펜, 향까지. 새해 선물 고르기 좋은 서촌 골목의 가게들.',
-   ids:['nakagawa','sumtron','paperian','goldenalch'],local:'seochon',naver:'',reel:'',opened:'2027-01-02',checked:'2027-01-02',log:[]},
+   ids:['nakagawa','sumtron','paperian','goldenalch','parischill'],local:'seochon',
+   extra:['파피어프로스트','미술관옆작업실','테이크마이옐로우','팔분쉼표 선물상점','미라벨','서촌 파보르','맨디사','삭스타즈 서촌점'],naver:'',reel:'',opened:'2027-01-02',checked:'2027-01-02',log:[]},
 ];
 // 확정 문구: 감성적으로 바꾸거나 줄이지 않는다. topic은 문장용 짧은 주제명
 const colLine=c=>`앞으로 영감매거진에서 소개하는 ${c.topic}도 이 지도에 계속 추가돼요.`;
@@ -1525,16 +1529,17 @@ const colMap=(ps,fresh,id)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=
 let colRet=null,colCur=null;
 function openCol(id,push=true){
   const c=colById[id];if(!c){location.hash='pick';return}
-  const ps=colPl(c),n=ps.length,fresh=new Set(c.log.filter(([d,,a])=>a&&dAgo(d)<=14).flatMap(([,t])=>ps.filter(p=>t.includes(p.venue)).map(p=>p.id)));
+  const ps=colPl(c),n=ps.length,nv=n+(c.extra||[]).length,fresh=new Set(c.log.filter(([d,,a])=>a&&dAgo(d)<=14).flatMap(([,t])=>ps.filter(p=>t.includes(p.venue)).map(p=>p.id)));
   if(push)colRet={v:view,y:scrollY};colCur=id;parkMap();
   $('col').innerHTML=`<div class="abar"><button data-colx aria-label="뒤로 가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>영감 묶음 · ${String(c.no).padStart(2,'0')}</span><button data-colshare aria-label="이 묶음 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>
   <div class="cbody"><p class="ck">영감 묶음 · ${String(c.no).padStart(2,'0')}</p><h1>${esc(c.title).replace('\n','<br>')}</h1><p class="cdek">${esc(c.dek)}</p>
   <p class="cmeta">${n}곳 · ${kmd(c.checked)} 업데이트</p>
   <div class="cmapw" id="cmapw"></div>
-  ${c.naver?`<button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
+  ${c.naver?`<button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${nv}곳 한 번에 저장</button>
   <p class="csvn">한 번 받으면 새 공간이 추가돼도 다시 받을 필요 없어요.</p>`:`<a class="csv" href="${esc(colIg(c))}" data-csig="${esc(c.id)}">인스타그램 ${esc(colIgLabel(c))} ↗</a>
   <p class="csvn">네이버 지도 저장은 준비 중이에요.</p>`}
   <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}${ARTICLES[p.id]?'<em class="cart">글</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
+  ${c.extra&&c.extra.length?`<div class="cext"><b>네이버 지도 리스트에는 근처 가게 ${c.extra.length}곳을 더 담았어요</b><p>${c.extra.map(esc).join(' · ')}</p></div>`:''}
   ${c.log.length?`<div class="clog"><h3>업데이트 기록</h3>${c.log.map(([d,t])=>`<p><span>${esc(kmd(d))}</span>${esc(t)}</p>`).join('')}<small class="cln">네이버 지도 리스트도 같은 날 함께 고쳐요.</small></div>`:''}
   </div>`;
   $('col').hidden=false;$('col').scrollTop=0;document.body.classList.add('lock');mountMap(c);
@@ -1558,7 +1563,7 @@ const LOCAL={seochon:{ratio:.86,
   metro:[[1.02,.905],[.83,.89],[.6,.86],[.46,.875],[.36,.95],[.3,1.02]],
   station:{p:[.83,.89],n:'경복궁역',line:'3'},exit:{p:[.72,.82],n:'2번 출구'},
   park:[[.0,.82],[.3,.82],[.36,.95],[.3,1.02],[.0,1.02]],
-  pos:{sumtron:[.29,.14],goldenalch:[.37,.19],nakagawa:[.63,.28],paperian:[.58,.52]}}};
+  pos:{sumtron:[.29,.14],goldenalch:[.37,.19],nakagawa:[.63,.28],paperian:[.58,.52],parischill:[.56,.73]}}};
 function localMap(c){const L=LOCAL[c.local],W=340,H=Math.round(W*L.ratio),X=v=>v*W,Y=v=>v*H;
   const ps=colPl(c),s=ps.find(p=>p.id===c._sel),P=p=>{const q=L.pos[p.id]||[.5,.5];return [X(q[0]),Y(q[1])]};
   const pl=d=>d.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
@@ -1595,7 +1600,7 @@ function hideCol(){if($('col').hidden)return;unmountMap();$('col').hidden=true;$
 function closeCol(){if(history.state&&history.state.col){history.back();return}hideCol();view='pick';history.replaceState(null,'','#pick');showView();window.scrollTo(0,0)}
 const dmOk=id=>{try{return localStorage.getItem('ygdm:'+id)==='1'}catch(e){return false}};
 function openSave(id){
-  const c=colById[id];if(!c)return;const n=colPl(c).length,kw=c.kw;
+  const c=colById[id];if(!c)return;const n=colPl(c).length+(c.extra||[]).length,kw=c.kw;
   const top=`<div class="csh"></div><div class="cst"><span>${esc(c.topic)} · ${n}곳</span><button data-csx aria-label="닫기">✕</button></div>`;
   const pp=jo(kw,'을','를').slice(kw.length);
   $('csave').querySelector('.cspan').innerHTML=dmOk(id)&&c.naver?`${top}<h2>${n}곳을 한 번에 저장해요</h2><p class="csb">${colLineH(c)}</p>

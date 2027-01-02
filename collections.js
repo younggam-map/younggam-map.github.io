@@ -6,5 +6,5 @@
 window.YG_COLLECTIONS = {
   arch:    { naver: "", insta: "", type: "reel" },                              // 서울에서 꼭 가봐야 할 건축가의 공간 · DM 키워드 '건축'
   work:    { naver: "https://naver.me/GWWQtm9J", insta: "https://www.instagram.com/share/JBnc9hcdL", type: "reel" },     // 서울에서 무료로 작업하기 좋은 공간 · DM 키워드 '공간'
-  seochon: { naver: "", insta: "", type: "carousel" },                          // 실패 없는 서촌 선물 가게 · DM 키워드 '선물'
+  seochon: { naver: "https://naver.me/5reNij7f", insta: "https://www.instagram.com/p/DhVBVpwGcNW/", type: "carousel" },                          // 실패 없는 서촌 선물 가게 · DM 키워드 '선물'
 };
