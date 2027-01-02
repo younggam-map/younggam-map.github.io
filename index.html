@@ -786,6 +786,21 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .lp{cursor:pointer}
 .lp .cr,.cpin .cr{stroke:#fff;stroke-width:2px}
 .lp.on .cr,.cpin.on .cr{stroke:var(--on);stroke-width:2.5px}
+
+.lmap .lbg{fill:light-dark(#f1efea,#1b1a18)}
+.lmap .lpark{fill:light-dark(#e6ebe1,#1e2620)}
+.lmap .lbld rect{fill:light-dark(#e2dfd8,#262522)}
+.lmap .lroad.main{stroke:light-dark(#d6d2ca,#3a3733);stroke-width:8}
+.lmap .lroad.sub{stroke:light-dark(#dcd8d0,#33302c);stroke-width:5}
+.lmap .lroad.alley{stroke:light-dark(#e6e3dc,#2b2926);stroke-width:2;opacity:1}
+.lmap .lmetro{fill:none;stroke:#ef7c1c;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.lmap .lexit{fill:var(--bg);stroke:#ef7c1c;stroke-width:2}
+.lmap .lt.ex{text-anchor:end;font-size:9.5px;fill:var(--ink);font-weight:600}
+.lmap .lt.stn{font-size:11px;fill:var(--ink);font-weight:800}
+.lmap .lst3{fill:#ef7c1c;stroke:light-dark(#f1efea,#1b1a18);stroke-width:2}
+.lmap .lnum{fill:var(--ink)}
+.lmap .lnumt{fill:var(--bg);font-size:8.5px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.lmap .lname{fill:var(--ink);font-size:11px;font-weight:700;dominant-baseline:central;paint-order:stroke;stroke:light-dark(#f1efea,#1b1a18);stroke-width:3px;stroke-linejoin:round}
 </style>
 <script>const BUILD="20270103010000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
@@ -1018,9 +1033,9 @@ const INFO={
  noppensan:{addr:'성동구 성수이로 18-1',hours:'10:00–18:00 · 수·목 휴무'},
  sen:{addr:'용산구 두텁바위로 27 · 숙대입구역',hours:'평일 09:00–18:00 · 주말 휴무'},
  nakagawa:{addr:'종로구 자하문로 50 1층 · 경복궁역 3번 출구 도보 7분',hours:'매일 11:00–19:00 · 설·추석 당일 휴무',entry:'자유 입장',pts:['모기장 직물로 만든 행주','부엌·거실·서재처럼 나눈 매장','손으로 빨아 쓰는 실크 거품볼'],tip:'손님이 많은 편이라 시간을 넉넉히 잡으세요.'},
- sumtron:{addr:'종로구 필운대로7길 8 1층',entry:'자유 입장',pts:['종이를 골라 써 보는 페이퍼 바','필기구를 시필해 보는 긴 테이블','고른 종이를 엮어 주는 노트 바인딩'],tip:'간판이 작아요. 골목 안 1층을 찾으세요.'},
- goldenalch:{addr:'종로구 필운대로6길 5-9 1층·지하',entry:'자유 입장',pts:['옛 문구점 같은 원목 진열장','츠바메 노트와 모노카키 원고지','벽 한가득 걸린 스티커와 씰'],tip:'주얼리 브랜드 푸케 금빛제작소가 만든 공간이에요.'},
- paperian:{addr:'종로구 자하문로7길 16 2층',entry:'자유 입장',pts:['새해 다이어리와 캘린더','벽 한 면을 채운 포장지','창밖으로 보이는 서촌 골목'],tip:'2층이라 간판을 놓치기 쉬워요.'},
+ sumtron:{addr:'종로구 필운대로7길 8 1층',hours:'화–목 13:00–19:00 · 금–일 9:00–20:00',entry:'자유 입장',pts:['종이를 골라 써 보는 페이퍼 바','필기구를 시필해 보는 긴 테이블','고른 종이를 엮어 주는 노트 바인딩'],tip:'간판이 작아요. 골목 안 1층을 찾으세요.'},
+ goldenalch:{addr:'종로구 필운대로6길 5-9 1층·지하',hours:'수–월 11:00–19:30 (12:30–13:30 쉼)',entry:'자유 입장',pts:['옛 문구점 같은 원목 진열장','츠바메 노트와 모노카키 원고지','벽 한가득 걸린 스티커와 씰'],tip:'주얼리 브랜드 푸케 금빛제작소가 만든 공간이에요.'},
+ paperian:{addr:'종로구 자하문로7길 16 2층',hours:'화–일 12:00–19:00',entry:'자유 입장',pts:['새해 다이어리와 캘린더','벽 한 면을 채운 포장지','창밖으로 보이는 서촌 골목'],tip:'2층이라 간판을 놓치기 쉬워요.'},
  rohcenter:{addr:'종로구 창덕궁길 73',hours:'화–일 10:00–20:00 · 월요일, 1월 1일, 설·추석 당일, 9월 23일 휴관',entry:'무료 입장 (3층은 카페를 함께 운영)',pts:['책 2천여 권이 꽂힌 계단형 서재','누구나 쓰는 2층 열린 라운지','창덕궁이 내려다보이는 3층 테라스'],tip:'서재의 책은 센터 안에서만 읽을 수 있어요.'},
  katjes:{addr:'성동구 성수일로4길 52'},
  lvjourney:{addr:'중구 소공로 63 신세계 더 리저브 4~5층'},
@@ -1520,46 +1535,50 @@ function openCol(id,push=true){
 }
 // 기존 지도(확대·이동·사진 핀)를 묶음 페이지 안으로 옮겨 그 묶음만 보여 준다. 닫으면 제자리로
 let mapHome=null,colPrev=null;
-// 동네 지도(어림값 좌표). k: main 큰길 / sub 중간 길 / alley 골목
-const LOCAL={seochon:{lat:[37.5750,37.5815],lng:[126.9665,126.9765],
+// 동네 지도: 인스타 캐러셀 지도(OpenStreetMap 기반)를 참고해 위치를 0~1 비율로 잡았다. k: main 큰길 / sub 중간 길 / alley 골목
+const LOCAL={seochon:{ratio:.86,
   roads:[
-   {k:'main',n:'자하문로',at:.72,rot:-74,d:[[37.5757,126.9732],[37.5775,126.9727],[37.5795,126.9721],[37.5815,126.9714]]},
-   {k:'main',n:'사직로',at:.18,rot:0,d:[[37.5761,126.9665],[37.5758,126.9700],[37.5757,126.9732],[37.5757,126.9765]]},
-   {k:'sub',n:'필운대로',at:.62,rot:-84,d:[[37.5759,126.9688],[37.5772,126.9686],[37.5790,126.9684],[37.5815,126.9680]]},
-   {k:'sub',n:'효자로',at:.7,rot:-86,d:[[37.5758,126.9749],[37.5785,126.9747],[37.5815,126.9745]]},
-   {k:'alley',d:[[37.5768,126.9686],[37.5767,126.9729]]},
-   {k:'alley',d:[[37.5778,126.9685],[37.5779,126.9706],[37.5777,126.9726]]},
-   {k:'alley',d:[[37.5787,126.9684],[37.5786,126.9703],[37.5787,126.9723]]},
-   {k:'alley',d:[[37.5796,126.9683],[37.5795,126.9700],[37.5796,126.9720]]},
-   {k:'alley',d:[[37.5806,126.9681],[37.5808,126.9717]]},
-   {k:'alley',d:[[37.5779,126.9706],[37.5795,126.9700],[37.5808,126.9700]]},
-   {k:'alley',d:[[37.5770,126.9712],[37.5786,126.9712]]},
-   {k:'alley',d:[[37.5777,126.9726],[37.5778,126.9747]]},
-   {k:'alley',d:[[37.5797,126.9719],[37.5797,126.9746]]},
-   {k:'alley',d:[[37.5790,126.9684],[37.5791,126.9668]]}],
-  areas:[{b:[[37.5763,126.9752],[37.5815,126.9765]],n:'경복궁',k:'park'},{b:[[37.5751,126.9666],[37.5757,126.9686]],n:'사직공원',k:'park',small:1}],
-  spots:[{ll:[37.5809,126.9700],n:'통인시장'}],
-  station:{ll:[37.5757,126.9732],n:'경복궁역'}}};
-function localMap(c){const L=LOCAL[c.local],W=340,H=Math.round(W*.82),X=g=>(g-L.lng[0])/(L.lng[1]-L.lng[0])*W,Y=a=>(L.lat[1]-a)/(L.lat[1]-L.lat[0])*H;
-  const ps=colPl(c),s=ps.find(p=>p.id===c._sel),P=p=>[X(p.lng),Y(p.lat)];
-  const pl=d=>d.map(q=>X(q[1]).toFixed(1)+','+Y(q[0]).toFixed(1)).join(' ');
-  const lab=r=>{if(!r.n)return '';const d=r.d,seg=(d.length-1)*r.at,k=Math.min(d.length-2,Math.floor(seg)),f=seg-k,a=d[k],b=d[k+1],x=X(a[1])+(X(b[1])-X(a[1]))*f,y=Y(a[0])+(Y(b[0])-Y(a[0]))*f,ox=r.rot?11:0,oy=r.rot?0:-8;return `<text x="${x+ox}" y="${y+oy}" class="lt s" transform="rotate(${r.rot} ${x+ox} ${y+oy})">${esc(r.n)}</text>`};
+   {k:'main',d:[[.57,-.02],[.61,.3],[.66,.56],[.72,.79],[.79,.9]]},
+   {k:'main',d:[[1.02,.905],[.83,.89],[.6,.86],[.45,.88],[.34,.97],[.28,1.02]]},
+   {k:'sub',d:[[.36,-.02],[.39,.25],[.4,.55],[.39,.78],[.3,.8],[-.02,.77]]},
+   {k:'sub',d:[[.86,-.02],[.87,.4],[.89,.88]]},
+   {k:'alley',d:[[.0,.2],[.2,.22],[.39,.2]]},{k:'alley',d:[[.0,.42],[.18,.4],[.39,.43]]},
+   {k:'alley',d:[[.39,.1],[.5,.14],[.6,.12]]},{k:'alley',d:[[.4,.36],[.5,.33],[.62,.36]]},
+   {k:'alley',d:[[.4,.62],[.52,.6],[.66,.62]]},{k:'alley',d:[[.5,.14],[.48,.33],[.52,.6],[.5,.82]]},
+   {k:'alley',d:[[.62,.36],[.75,.33],[.87,.36]]},{k:'alley',d:[[.67,.62],[.78,.6],[.88,.63]]},
+   {k:'alley',d:[[.2,.22],[.22,.4],[.2,.6],[.24,.79]]},{k:'alley',d:[[.0,.62],[.2,.6]]},
+   {k:'alley',d:[[.12,-.02],[.14,.2]]},{k:'alley',d:[[.75,.33],[.76,.6]]},{k:'alley',d:[[.44,.48],[.58,.47]]}],
+  metro:[[1.02,.905],[.83,.89],[.6,.86],[.46,.875],[.36,.95],[.3,1.02]],
+  station:{p:[.83,.89],n:'경복궁역',line:'3'},exit:{p:[.72,.82],n:'2번 출구'},
+  park:[[.0,.82],[.3,.82],[.36,.95],[.3,1.02],[.0,1.02]],
+  pos:{sumtron:[.29,.14],goldenalch:[.37,.19],nakagawa:[.63,.28],paperian:[.58,.52]}}};
+function localMap(c){const L=LOCAL[c.local],W=340,H=Math.round(W*L.ratio),X=v=>v*W,Y=v=>v*H;
+  const ps=colPl(c),s=ps.find(p=>p.id===c._sel),P=p=>{const q=L.pos[p.id]||[.5,.5];return [X(q[0]),Y(q[1])]};
+  const pl=d=>d.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
+  // 건물 느낌의 작은 블록(길에서 떨어진 곳만, 고정된 난수)
+  const segs=L.roads.flatMap(r=>r.d.slice(1).map((b,k)=>[r.d[k],b,r.k])),near=(x,y)=>segs.some(([a,b,k])=>{const ax=X(a[0]),ay=Y(a[1]),bx=X(b[0]),by=Y(b[1]),dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,tt=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l));return Math.hypot(x-ax-tt*dx,y-ay-tt*dy)<(k==='main'?9:k==='sub'?7:4)});
+  let sd=7,rnd=()=>(sd=(sd*9301+49297)%233280)/233280,bl='';
+  for(let y=4;y<H;y+=9)for(let x=3;x<W;x+=9){const w=3+rnd()*5,h=3+rnd()*5,xx=x+rnd()*2,yy=y+rnd()*2;if(rnd()<.18||near(xx+w/2,yy+h/2))continue;bl+=`<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`}
+  const num=id=>ps.findIndex(p=>p.id===id)+1;
+  const lab=p=>{const [x,y]=P(p);return `<g class="lp" data-lp="${esc(p.id)}" role="button" aria-label="${esc(p.venue)}"><circle cx="${x}" cy="${y}" r="16" class="chit"/><circle cx="${x}" cy="${y}" r="7" class="lnum"/><text x="${x}" y="${y+.5}" class="lnumt">${num(p.id)}</text><text x="${x+11}" y="${y+.5}" class="lname">${esc(p.name.replace(/ 서촌점?$/,''))}</text></g>`};
+  const st=L.station,ex=L.exit;
   return `<svg class="lmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.topic)} 동네 지도">
   <rect width="${W}" height="${H}" class="lbg"/>
-  ${L.areas.map(a=>{const x0=X(a.b[0][1]),y1=Y(a.b[0][0]),x1=X(a.b[1][1]),y0=Y(a.b[1][0]);return `<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" class="larea ${a.k||''}"/><text x="${(x0+x1)/2}" y="${(y0+y1)/2+(a.small?3:0)}" class="lt${a.small?' s':''}">${esc(a.n)}</text>`}).join('')}
+  <polygon points="${pl(L.park)}" class="lpark"/>
+  <g class="lbld">${bl}</g>
   ${['alley','sub','main'].map(k=>L.roads.filter(r=>r.k===k).map(r=>`<polyline points="${pl(r.d)}" class="lroad ${k}"/>`).join('')).join('')}
-  ${L.roads.map(lab).join('')}
-  ${(L.spots||[]).map(o=>{const x=X(o.ll[1]),y=Y(o.ll[0]);return `<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1" class="lspot"/><text x="${x}" y="${y-7}" class="lt s">${esc(o.n)}</text>`}).join('')}
-  ${(()=>{const x=X(L.station.ll[1]),y=Y(L.station.ll[0]);const ex=[[-17,-8],[15,-8],[-17,8],[15,8]];return `<rect x="${x-14}" y="${y-5}" width="28" height="10" rx="5" class="lsta"/>${ex.map(([dx,dy])=>`<rect x="${x+dx-1.5}" y="${y+dy-1.5}" width="3" height="3" rx=".5" class="lex"/>`).join('')}<circle cx="${x-14}" cy="${y}" r="7" class="lst3"/><text x="${x-14}" y="${y+.5}" class="lstm">3</text><text x="${x-24}" y="${y-11}" class="lt st">${esc(L.station.n)}</text>`})()}
-  ${ps.filter(p=>p!==s).map(p=>{const [x,y]=P(p);return `<g class="lp" data-lp="${esc(p.id)}" role="button" aria-label="${esc(p.venue)}"><circle cx="${x}" cy="${y}" r="14" class="chit"/><circle cx="${x}" cy="${y}" r="4.5" class="cdot"/></g>`}).join('')}
-  ${s?(()=>{const [x,y]=P(s);return `<g class="lp on" data-lp="${esc(s.id)}" role="button" aria-label="${esc(s.venue)} 소개 열기"><clipPath id="lcs"><circle cx="${x}" cy="${y}" r="24"/></clipPath>${s.img?`<image href="${esc(s.img)}" x="${x-24}" y="${y-24}" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#lcs)"/>`:`<circle cx="${x}" cy="${y}" r="24" class="cnp"/>`}<circle cx="${x}" cy="${y}" r="24" class="cr" fill="none"/><text x="${x}" y="${y+40}" class="lbl" style="font-size:12px;stroke-width:4px">${esc(s.venue)} ›</text></g>`})():''}
+  <polyline points="${pl(L.metro)}" class="lmetro"/>
+  <circle cx="${X(ex.p[0])}" cy="${Y(ex.p[1])}" r="3.2" class="lexit"/><text x="${X(ex.p[0])-6}" y="${Y(ex.p[1])+.5}" class="lt ex">${esc(ex.n)}</text>
+  <text x="${X(st.p[0])}" y="${Y(st.p[1])-12}" class="lt stn">${esc(st.n)}</text><circle cx="${X(st.p[0])}" cy="${Y(st.p[1])}" r="7.5" class="lst3"/><text x="${X(st.p[0])}" y="${Y(st.p[1])+.5}" class="lstm">${st.line}</text>
+  ${ps.filter(p=>p!==s).map(lab).join('')}
+  ${s?(()=>{const [x,y]=P(s);return `<g class="lp on" data-lp="${esc(s.id)}" role="button" aria-label="${esc(s.venue)} 소개 열기"><clipPath id="lcs"><circle cx="${x}" cy="${y}" r="24"/></clipPath>${s.img?`<image href="${esc(s.img)}" x="${x-24}" y="${y-24}" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#lcs)"/>`:`<circle cx="${x}" cy="${y}" r="24" class="cnp"/>`}<circle cx="${x}" cy="${y}" r="24" class="cr" fill="none"/><text x="${x}" y="${y+38}" class="lbl" style="font-size:12px;stroke-width:4px">${esc(s.venue)} ›</text></g>`})():''}
   </svg>`}
 function mountMap(c){const w=$('cmapw');if(!w)return;
-  if(c.local&&LOCAL[c.local]){c._sel=null;w.innerHTML=localMap(c)+'<span class="chint">점을 누르면 크게 보여요</span>';return}
+  if(c.local&&LOCAL[c.local]){c._sel=null;w.innerHTML=localMap(c)+'<span class="chint">누르면 사진이 크게 보여요</span>';return}
   const mb=document.querySelector('.mapbox');if(!mb)return;
   if(!mapHome){mapHome=document.createComment('mapbox');mb.parentNode.insertBefore(mapHome,mb)}
   if(!colPrev)colPrev={cat,area,sel,vb:vb.slice()};
-  cat='col:'+c.id;area=null;sel=null;course=null;w.appendChild(mb);w.insertAdjacentHTML('beforeend','<span class="chint">점을 누르면 크게 보여요</span>');
+  cat='col:'+c.id;area=null;sel=null;course=null;w.appendChild(mb);w.insertAdjacentHTML('beforeend','<span class="chint">누르면 사진이 크게 보여요</span>');
   requestAnimationFrame(()=>setVB(HOME))}
 function parkMap(){const mb=document.querySelector('.mapbox');if(mapHome&&mb&&mb.parentNode!==mapHome.parentNode)mapHome.parentNode.insertBefore(mb,mapHome.nextSibling)}
 function unmountMap(){parkMap();
