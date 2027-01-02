@@ -766,16 +766,23 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .cpin .chit,.lp .chit{fill:transparent}
 .cpin .cdot,.lp .cdot{fill:var(--ink);stroke:var(--land);stroke-width:1.5px}
 .cpin .cnp,.lp .cnp{fill:var(--gu)}
-.col .chint{position:absolute;z-index:3;left:10px;top:10px;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--bg) 80%,transparent);font-size:11px;color:var(--mute);pointer-events:none}
+.col .chint{display:block;margin-top:6px;font-size:11px;color:var(--mute);text-align:right}
 .col .lmap{display:block;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .lmap .lbg{fill:var(--out)}
 .lmap .larea{fill:var(--land);stroke:var(--gu)}
-.lmap .lroad{stroke:var(--gu);stroke-width:7;stroke-linecap:round}
+.lmap .lroad{fill:none;stroke:var(--gu);stroke-linecap:round;stroke-linejoin:round}
+.lmap .lroad.main{stroke-width:7}
+.lmap .lroad.sub{stroke-width:4}
+.lmap .lroad.alley{stroke-width:1.4;opacity:.8}
+.lmap .larea.park{fill:light-dark(#eef0ea,#18201a);stroke:none}
+.lmap .lspot{fill:var(--mute)}
 .lmap .lt{fill:var(--mute);font-size:11px;font-weight:600;text-anchor:middle}
 .lmap .lt.s{font-size:10px;font-weight:500}
 .lmap .lt.st{text-anchor:end;fill:var(--ink);font-size:11px}
-.lmap .lst{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-.lmap .lstm{fill:var(--ink);font-size:8px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.lmap .lsta{fill:#ef7c1c;opacity:.35}
+.lmap .lex{fill:#ef7c1c}
+.lmap .lst3{fill:#ef7c1c;stroke:var(--out);stroke-width:2}
+.lmap .lstm{fill:#fff;font-size:9px;font-weight:800;text-anchor:middle;dominant-baseline:central}
 .lp{cursor:pointer}
 .lp .cr,.cpin .cr{stroke:#fff;stroke-width:2px}
 .lp.on .cr,.cpin.on .cr{stroke:var(--on);stroke-width:2.5px}
@@ -1513,27 +1520,46 @@ function openCol(id,push=true){
 }
 // 기존 지도(확대·이동·사진 핀)를 묶음 페이지 안으로 옮겨 그 묶음만 보여 준다. 닫으면 제자리로
 let mapHome=null,colPrev=null;
+// 동네 지도(어림값 좌표). k: main 큰길 / sub 중간 길 / alley 골목
 const LOCAL={seochon:{lat:[37.5750,37.5815],lng:[126.9665,126.9765],
-  lines:[{d:[[37.5760,126.9731],[37.5815,126.9713]],n:'자하문로',at:.78,rot:-73},{d:[[37.5757,126.9665],[37.5757,126.9765]],n:'사직로',at:.12,rot:0}],
-  areas:[{b:[[37.5765,126.9742],[37.5815,126.9765]],n:'경복궁'}],station:{ll:[37.5757,126.9733],n:'경복궁역'}}};
+  roads:[
+   {k:'main',n:'자하문로',at:.72,rot:-74,d:[[37.5757,126.9732],[37.5775,126.9727],[37.5795,126.9721],[37.5815,126.9714]]},
+   {k:'main',n:'사직로',at:.18,rot:0,d:[[37.5761,126.9665],[37.5758,126.9700],[37.5757,126.9732],[37.5757,126.9765]]},
+   {k:'sub',n:'필운대로',at:.62,rot:-84,d:[[37.5759,126.9688],[37.5772,126.9686],[37.5790,126.9684],[37.5815,126.9680]]},
+   {k:'sub',n:'효자로',at:.7,rot:-86,d:[[37.5758,126.9749],[37.5785,126.9747],[37.5815,126.9745]]},
+   {k:'alley',d:[[37.5768,126.9686],[37.5767,126.9729]]},
+   {k:'alley',d:[[37.5778,126.9685],[37.5779,126.9706],[37.5777,126.9726]]},
+   {k:'alley',d:[[37.5787,126.9684],[37.5786,126.9703],[37.5787,126.9723]]},
+   {k:'alley',d:[[37.5796,126.9683],[37.5795,126.9700],[37.5796,126.9720]]},
+   {k:'alley',d:[[37.5806,126.9681],[37.5808,126.9717]]},
+   {k:'alley',d:[[37.5779,126.9706],[37.5795,126.9700],[37.5808,126.9700]]},
+   {k:'alley',d:[[37.5770,126.9712],[37.5786,126.9712]]},
+   {k:'alley',d:[[37.5777,126.9726],[37.5778,126.9747]]},
+   {k:'alley',d:[[37.5797,126.9719],[37.5797,126.9746]]},
+   {k:'alley',d:[[37.5790,126.9684],[37.5791,126.9668]]}],
+  areas:[{b:[[37.5763,126.9752],[37.5815,126.9765]],n:'경복궁',k:'park'},{b:[[37.5751,126.9666],[37.5757,126.9686]],n:'사직공원',k:'park',small:1}],
+  spots:[{ll:[37.5809,126.9700],n:'통인시장'}],
+  station:{ll:[37.5757,126.9732],n:'경복궁역'}}};
 function localMap(c){const L=LOCAL[c.local],W=340,H=Math.round(W*.82),X=g=>(g-L.lng[0])/(L.lng[1]-L.lng[0])*W,Y=a=>(L.lat[1]-a)/(L.lat[1]-L.lat[0])*H;
-  const ps=colPl(c),s=ps.find(p=>p.id===c._sel);
-  const P=p=>[X(p.lng),Y(p.lat)];
+  const ps=colPl(c),s=ps.find(p=>p.id===c._sel),P=p=>[X(p.lng),Y(p.lat)];
+  const pl=d=>d.map(q=>X(q[1]).toFixed(1)+','+Y(q[0]).toFixed(1)).join(' ');
+  const lab=r=>{if(!r.n)return '';const d=r.d,seg=(d.length-1)*r.at,k=Math.min(d.length-2,Math.floor(seg)),f=seg-k,a=d[k],b=d[k+1],x=X(a[1])+(X(b[1])-X(a[1]))*f,y=Y(a[0])+(Y(b[0])-Y(a[0]))*f,ox=r.rot?11:0,oy=r.rot?0:-8;return `<text x="${x+ox}" y="${y+oy}" class="lt s" transform="rotate(${r.rot} ${x+ox} ${y+oy})">${esc(r.n)}</text>`};
   return `<svg class="lmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.topic)} 동네 지도">
   <rect width="${W}" height="${H}" class="lbg"/>
-  ${L.areas.map(a=>{const x0=X(a.b[0][1]),y1=Y(a.b[0][0]),x1=X(a.b[1][1]),y0=Y(a.b[1][0]);return `<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="4" class="larea"/><text x="${(x0+x1)/2}" y="${(y0+y1)/2}" class="lt">${esc(a.n)}</text>`}).join('')}
-  ${L.lines.map(l=>{const [a,b]=l.d,x1=X(a[1]),y1=Y(a[0]),x2=X(b[1]),y2=Y(b[0]),tx=x1+(x2-x1)*l.at,ty=y1+(y2-y1)*l.at;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="lroad"/><text x="${tx+(l.rot?12:0)}" y="${ty-6}" class="lt s" transform="rotate(${l.rot} ${tx+(l.rot?12:0)} ${ty-6})">${esc(l.n)}</text>`}).join('')}
-  ${(()=>{const x=X(L.station.ll[1]),y=Y(L.station.ll[0]);return `<circle cx="${x}" cy="${y}" r="7" class="lst"/><text x="${x}" y="${y}" class="lstm">M</text><text x="${x-12}" y="${y+4}" class="lt st">${esc(L.station.n)}</text>`})()}
+  ${L.areas.map(a=>{const x0=X(a.b[0][1]),y1=Y(a.b[0][0]),x1=X(a.b[1][1]),y0=Y(a.b[1][0]);return `<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" class="larea ${a.k||''}"/><text x="${(x0+x1)/2}" y="${(y0+y1)/2+(a.small?3:0)}" class="lt${a.small?' s':''}">${esc(a.n)}</text>`}).join('')}
+  ${['alley','sub','main'].map(k=>L.roads.filter(r=>r.k===k).map(r=>`<polyline points="${pl(r.d)}" class="lroad ${k}"/>`).join('')).join('')}
+  ${L.roads.map(lab).join('')}
+  ${(L.spots||[]).map(o=>{const x=X(o.ll[1]),y=Y(o.ll[0]);return `<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1" class="lspot"/><text x="${x}" y="${y-7}" class="lt s">${esc(o.n)}</text>`}).join('')}
+  ${(()=>{const x=X(L.station.ll[1]),y=Y(L.station.ll[0]);const ex=[[-17,-8],[15,-8],[-17,8],[15,8]];return `<rect x="${x-14}" y="${y-5}" width="28" height="10" rx="5" class="lsta"/>${ex.map(([dx,dy])=>`<rect x="${x+dx-1.5}" y="${y+dy-1.5}" width="3" height="3" rx=".5" class="lex"/>`).join('')}<circle cx="${x-14}" cy="${y}" r="7" class="lst3"/><text x="${x-14}" y="${y+.5}" class="lstm">3</text><text x="${x-24}" y="${y-11}" class="lt st">${esc(L.station.n)}</text>`})()}
   ${ps.filter(p=>p!==s).map(p=>{const [x,y]=P(p);return `<g class="lp" data-lp="${esc(p.id)}" role="button" aria-label="${esc(p.venue)}"><circle cx="${x}" cy="${y}" r="14" class="chit"/><circle cx="${x}" cy="${y}" r="4.5" class="cdot"/></g>`}).join('')}
   ${s?(()=>{const [x,y]=P(s);return `<g class="lp on" data-lp="${esc(s.id)}" role="button" aria-label="${esc(s.venue)} 소개 열기"><clipPath id="lcs"><circle cx="${x}" cy="${y}" r="24"/></clipPath>${s.img?`<image href="${esc(s.img)}" x="${x-24}" y="${y-24}" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#lcs)"/>`:`<circle cx="${x}" cy="${y}" r="24" class="cnp"/>`}<circle cx="${x}" cy="${y}" r="24" class="cr" fill="none"/><text x="${x}" y="${y+40}" class="lbl" style="font-size:12px;stroke-width:4px">${esc(s.venue)} ›</text></g>`})():''}
   </svg>`}
 function mountMap(c){const w=$('cmapw');if(!w)return;
   if(c.local&&LOCAL[c.local]){c._sel=null;w.innerHTML=localMap(c)+'<span class="chint">점을 누르면 크게 보여요</span>';return}
-  w.insertAdjacentHTML('beforeend','<span class="chint">점을 누르면 크게 보여요</span>');
   const mb=document.querySelector('.mapbox');if(!mb)return;
   if(!mapHome){mapHome=document.createComment('mapbox');mb.parentNode.insertBefore(mapHome,mb)}
   if(!colPrev)colPrev={cat,area,sel,vb:vb.slice()};
-  cat='col:'+c.id;area=null;sel=null;course=null;w.appendChild(mb);
+  cat='col:'+c.id;area=null;sel=null;course=null;w.appendChild(mb);w.insertAdjacentHTML('beforeend','<span class="chint">점을 누르면 크게 보여요</span>');
   requestAnimationFrame(()=>setVB(HOME))}
 function parkMap(){const mb=document.querySelector('.mapbox');if(mapHome&&mb&&mb.parentNode!==mapHome.parentNode)mapHome.parentNode.insertBefore(mb,mapHome.nextSibling)}
 function unmountMap(){parkMap();
