@@ -794,6 +794,7 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .lmap .lroad.sub{stroke:light-dark(#dcd8d0,#33302c);stroke-width:5}
 .lmap .lroad.alley{stroke:light-dark(#e6e3dc,#2b2926);stroke-width:2;opacity:1}
 .lmap .lmetro{fill:none;stroke:#ef7c1c;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.lmap .lexl{fill:none;stroke:#ef7c1c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lmap .lexit{fill:var(--bg);stroke:#ef7c1c;stroke-width:2}
 .lmap .lt.ex{text-anchor:end;font-size:9.5px;fill:var(--ink);font-weight:600}
 .lmap .lt.stn{font-size:11px;fill:var(--ink);font-weight:800}
@@ -1568,6 +1569,7 @@ function localMap(c){const L=LOCAL[c.local],W=340,H=Math.round(W*L.ratio),X=v=>v
   <g class="lbld">${bl}</g>
   ${['alley','sub','main'].map(k=>L.roads.filter(r=>r.k===k).map(r=>`<polyline points="${pl(r.d)}" class="lroad ${k}"/>`).join('')).join('')}
   <polyline points="${pl(L.metro)}" class="lmetro"/>
+  <polyline points="${X(st.p[0])},${Y(st.p[1])} ${X(ex.p[0])+4},${Y(st.p[1])-4} ${X(ex.p[0])},${Y(ex.p[1])}" class="lexl"/>
   <circle cx="${X(ex.p[0])}" cy="${Y(ex.p[1])}" r="3.2" class="lexit"/><text x="${X(ex.p[0])-6}" y="${Y(ex.p[1])+.5}" class="lt ex">${esc(ex.n)}</text>
   <text x="${X(st.p[0])}" y="${Y(st.p[1])-12}" class="lt stn">${esc(st.n)}</text><circle cx="${X(st.p[0])}" cy="${Y(st.p[1])}" r="7.5" class="lst3"/><text x="${X(st.p[0])}" y="${Y(st.p[1])+.5}" class="lstm">${st.line}</text>
   ${ps.filter(p=>p!==s).map(lab).join('')}
