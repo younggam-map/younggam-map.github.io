@@ -767,6 +767,8 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .col .cmapw #map{touch-action:pan-y;cursor:default}
 .cpin .chit,.lp .chit{fill:transparent}
 .cpin .cdot,.lp .cdot{fill:var(--ink);stroke:var(--land);stroke-width:1.5px}
+.cpin.fresh .cdot{fill:var(--on)}
+.col .cmeta .cnt{font-size:17px;font-weight:700;color:var(--ink)}.col .cmeta .cnt em{font-style:normal;color:var(--on);margin-left:3px}
 .cpin .cnp,.lp .cnp{fill:var(--gu)}
 .col .chint{display:block;margin-top:6px;font-size:11px;color:var(--mute);text-align:right}
 .col .lmap{display:block;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -805,7 +807,7 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .lmap .lnumt{fill:var(--bg);font-size:8.5px;font-weight:800;text-anchor:middle;dominant-baseline:central}
 .lmap .lname{fill:var(--ink);font-size:11px;font-weight:700;dominant-baseline:central;paint-order:stroke;stroke:light-dark(#f1efea,#1b1a18);stroke-width:3px;stroke-linejoin:round}
 </style>
-<script>const BUILD="20270103070000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270103080000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -1182,7 +1184,8 @@ function drawMap(){
   // 묶음 페이지 안: 묶지 않고 모든 곳을 작은 동그란 사진으로. 확대할수록 커지고 이름이 나온다
   if(cat.startsWith('col:')&&svg.closest('#col')){$('route').innerHTML='';$('gul').style.display='none';
     const ps=vis().slice().sort((a,b)=>a.y-b.y),s=ps.find(p=>p.i===sel);
-    L.innerHTML=ps.filter(p=>p!==s).map(p=>`<g class="pin cpin" data-i="${p.i}" transform="translate(${p.x} ${p.y}) scale(${u})" role="button" aria-label="${esc(p.venue)}"><circle class="chit" r="14"/><circle class="cdot" r="4.5"/></g>`).join('')
+    const fr=colCur&&colById[colCur]?colFresh(colById[colCur]):new Set();
+    L.innerHTML=ps.filter(p=>p!==s).sort((a,b)=>fr.has(a.id)-fr.has(b.id)).map(p=>`<g class="pin cpin${fr.has(p.id)?' fresh':''}" data-i="${p.i}" transform="translate(${p.x} ${p.y}) scale(${u})" role="button" aria-label="${esc(p.venue)}"><circle class="chit" r="14"/><circle class="cdot" r="${fr.has(p.id)?6.5:4.5}"/></g>`).join('')
       +(s?`<g class="pin cpin on" data-i="${s.i}" transform="translate(${s.x} ${s.y}) scale(${u})" role="button" aria-label="${esc(s.venue)} 소개 열기">${s.img?`<clipPath id="ccs"><circle r="24"/></clipPath><image href="${esc(s.img)}" x="-24" y="-24" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#ccs)"/>`:'<circle r="24" class="cnp"/>'}<circle class="cr" r="24" fill="none"/><text class="lbl" y="40" style="font-size:12px;stroke-width:4px">${esc(s.venue)} ›</text></g>`:'');
     return}
   if(course){
@@ -1519,6 +1522,7 @@ const dAgo=d=>Math.floor((Date.now()-new Date(d+'T00:00:00+09:00'))/864e5);
 const kmd=d=>{const [,m,dd]=d.split('-');return `${+m}월 ${+dd}일`};
 const colAdded=c=>c.log.filter(([d,,a])=>a&&dAgo(d)<=14).reduce((s,[, ,a])=>s+a,0);
 const colIsNew=c=>dAgo(c.opened)<=14&&!c.log.length;
+const colFresh=c=>new Set(c.log.filter(([d,,a])=>a&&dAgo(d)<=14).flatMap(([,t])=>colPl(c).filter(p=>t.includes(p.venue)).map(p=>p.id)));
 const colTag=c=>colIsNew(c)?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</em>`:'';
 const colCover=c=>{const p=liveById[c.cover]||colPl(c).find(p=>p.img);return p&&p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:''};
 const shelfHTML=()=>`<section class="shelf"><div class="wrap"><p class="shk">꼭 가봐야 할 건축 공간부터 무료 작업 공간까지</p><h2>필요한 공간 모음집,<br>네이버 지도에 담아가세요.</h2><p class="shs">직접 다니며 완성한 공간 리스트를 공유합니다.<br>한 번 저장해 두면 새로운 공간도 계속 추가돼요.</p>
@@ -1534,11 +1538,11 @@ const colMap=(ps,fresh,id)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=
 let colRet=null,colCur=null;
 function openCol(id,push=true){
   const c=colById[id];if(!c){location.hash='pick';return}
-  const ps=colPl(c),n=ps.length,fresh=new Set(c.log.filter(([d,,a])=>a&&dAgo(d)<=14).flatMap(([,t])=>ps.filter(p=>t.includes(p.venue)).map(p=>p.id)));
+  const fresh=colFresh(c),all=colPl(c),ps=[...all.filter(p=>fresh.has(p.id)),...all.filter(p=>!fresh.has(p.id))],n=ps.length,ad=colAdded(c);
   if(push)colRet={v:view,y:scrollY};colCur=id;parkMap();
   $('col').innerHTML=`<div class="abar"><button data-colx aria-label="뒤로 가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>영감 묶음 · ${String(c.no).padStart(2,'0')}</span><button data-colshare aria-label="이 묶음 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>
   <div class="cbody"><p class="ck">영감 묶음 · ${String(c.no).padStart(2,'0')}</p><h1>${esc(c.title).replace('\n','<br>')}</h1><p class="cdek">${esc(c.dek)}</p>
-  <p class="cmeta">${n}곳 · ${kmd(c.checked)} 업데이트</p>
+  <p class="cmeta"><span class="cnt">${n}곳${ad?` <em>+${ad}</em>`:''}</span><span>${kmd(c.checked)} 업데이트</span></p>
   <div class="cmapw" id="cmapw"></div>
   ${c.naver?`<button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
   <p class="csvn">한 번 받으면 새 공간이 추가돼도 다시 받을 필요 없어요.</p>`:`<a class="csv" href="${esc(colIg(c))}" data-csig="${esc(c.id)}">인스타그램 ${esc(colIgLabel(c))} ↗</a>
