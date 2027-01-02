@@ -744,8 +744,18 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 .shall{display:flex;align-items:center;gap:6px;width:100%;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 .shall small{font-size:12px;font-weight:500;color:var(--mute)}
 .shall i{margin-left:auto;font-style:normal;color:var(--mute);font-size:20px}
+
+.col .cmapw .mapbox{max-width:none;border:1px solid var(--line);border-radius:12px}
+.col .cmapw #back,.col .cmapw #allt{display:none!important}
+.col .cmapw .zoom{transform:scale(.85);transform-origin:top right}
+.col .crow{gap:12px;padding:9px 0}
+.col .crow i{width:18px;font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.col .crow .th{width:44px;height:44px;border-radius:6px}
+.col .crow b{font-size:14.5px;line-height:1.35}
+.col .crow small{margin-top:1px;font-size:11.5px}
+.col li:last-child{border-bottom:0}
 </style>
-<script>const BUILD="20270102230000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>const BUILD="20270103010000";document.write('<script src="photos.js?v='+BUILD+'"><\/script><script src="collections.js?v='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script>
 {
 const UPDATED='2027-01-02';
@@ -1455,21 +1465,31 @@ let colRet=null,colCur=null;
 function openCol(id,push=true){
   const c=colById[id];if(!c){location.hash='pick';return}
   const ps=colPl(c),n=ps.length,fresh=new Set(c.log.filter(([d,,a])=>a&&dAgo(d)<=14).flatMap(([,t])=>ps.filter(p=>t.includes(p.venue)).map(p=>p.id)));
-  if(push)colRet={v:view,y:scrollY};colCur=id;
+  if(push)colRet={v:view,y:scrollY};colCur=id;parkMap();
   $('col').innerHTML=`<div class="abar"><button data-colx aria-label="뒤로 가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>영감 묶음 · ${String(c.no).padStart(2,'0')}</span><button data-colshare aria-label="이 묶음 공유"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div>
   <div class="cbody"><p class="ck">영감 묶음 · ${String(c.no).padStart(2,'0')}</p><h1>${esc(c.title).replace('\n','<br>')}</h1><p class="cdek">${esc(c.dek)}</p>
   <p class="cmeta">${n}곳 · ${kmd(c.checked)} 업데이트</p>
-  ${colMap(ps,fresh,c.id)}
+  <div class="cmapw" id="cmapw"></div>
   ${c.naver?`<button class="csv" data-csave="${esc(c.id)}">네이버 지도에 ${n}곳 한 번에 저장</button>
   <p class="csvn">한 번 받으면 새 공간이 추가돼도 다시 받을 필요 없어요.</p>`:`<a class="csv" href="${esc(colIg(c))}" data-csig="${esc(c.id)}">인스타그램 ${esc(colIgLabel(c))} ↗</a>
   <p class="csvn">네이버 지도 저장은 준비 중이에요.</p>`}
   <h2>${n}곳</h2><ol>${ps.map((p,k)=>`<li><button class="crow" data-d="${esc(p.id)}"><i>${String(k+1).padStart(2,'0')}</i>${thumb(p,'sm')}<span><b>${esc(p.name)}${fresh.has(p.id)?'<em>NEW</em>':''}${ARTICLES[p.id]?'<em class="cart">글</em>':''}</b><small>${esc([p.area,p.arch&&(p.arch.ko||p.arch.by)].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ol>
   ${c.log.length?`<div class="clog"><h3>업데이트 기록</h3>${c.log.map(([d,t])=>`<p><span>${esc(kmd(d))}</span>${esc(t)}</p>`).join('')}<small class="cln">네이버 지도 리스트도 같은 날 함께 고쳐요.</small></div>`:''}
   </div>`;
-  $('col').hidden=false;$('col').scrollTop=0;document.body.classList.add('lock');
+  $('col').hidden=false;$('col').scrollTop=0;document.body.classList.add('lock');mountMap(c);
   if(push&&location.hash.slice(1)!=='m-'+id)history.pushState({col:id},'','#m-'+id);
 }
-function hideCol(){if($('col').hidden)return;$('col').hidden=true;$('csave').hidden=true;if($('art').hidden)document.body.classList.remove('lock')}
+// 기존 지도(확대·이동·사진 핀)를 묶음 페이지 안으로 옮겨 그 묶음만 보여 준다. 닫으면 제자리로
+let mapHome=null,colPrev=null;
+function mountMap(c){const mb=document.querySelector('.mapbox'),w=$('cmapw');if(!mb||!w)return;
+  if(!mapHome){mapHome=document.createComment('mapbox');mb.parentNode.insertBefore(mapHome,mb)}
+  if(!colPrev)colPrev={cat,area,sel,vb:vb.slice()};
+  cat='col:'+c.id;area=null;sel=null;course=null;w.appendChild(mb);
+  requestAnimationFrame(()=>{const ps=colPl(c);if(!ps.length)return setVB(HOME);const B=boxFor(ps),k=1.3;setVB([B[0]-B[2]*(k-1)/2,B[1]-B[3]*(k-1)/2,B[2]*k,B[3]*k])})}
+function parkMap(){const mb=document.querySelector('.mapbox');if(mapHome&&mb&&mb.parentNode!==mapHome.parentNode)mapHome.parentNode.insertBefore(mb,mapHome.nextSibling)}
+function unmountMap(){parkMap();
+  if(colPrev){cat=colPrev.cat;area=colPrev.area;sel=colPrev.sel;const v=colPrev.vb;colPrev=null;setVB(v);if(!$('v-map').hidden){renderChips();renderList()}}}
+function hideCol(){if($('col').hidden)return;unmountMap();$('col').hidden=true;$('csave').hidden=true;if($('art').hidden)document.body.classList.remove('lock')}
 function closeCol(){if(history.state&&history.state.col){history.back();return}hideCol();view='pick';history.replaceState(null,'','#pick');showView();window.scrollTo(0,0)}
 const dmOk=id=>{try{return localStorage.getItem('ygdm:'+id)==='1'}catch(e){return false}};
 function openSave(id){
