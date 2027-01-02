@@ -667,7 +667,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 /* 영감 묶음: 책장 + 묶음 페이지 + 저장 안내창 */
 .shelf{padding:2px 0 26px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .shelf h2{margin:6px 0 6px;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
-.shelf .shs{margin:0 0 20px;font-size:13px;line-height:1.65;color:var(--mute)}
+.shelf .shk{margin:8px 0 0;font-size:12px;letter-spacing:.01em;color:var(--mute)}
+.shelf h2{font-size:24px;line-height:1.32;margin:6px 0 10px}
+.shs{margin:0 0 20px;font-size:13.5px;line-height:1.65;color:var(--mute)}
 .shl{display:grid;grid-template-columns:1fr;gap:16px}
 .shc{display:block;width:100%;text-align:left;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:light-dark(#fff,#181818);color:inherit;font:inherit;cursor:pointer}
 .shc .shi{position:relative;aspect-ratio:16/10;background:var(--land)}
@@ -1510,7 +1512,7 @@ const colAdded=c=>c.log.filter(([d,,a])=>a&&dAgo(d)<=14).reduce((s,[, ,a])=>s+a,
 const colIsNew=c=>dAgo(c.opened)<=14&&!c.log.length;
 const colTag=c=>colIsNew(c)?'<em>NEW</em>':colAdded(c)?`<em>+${colAdded(c)}곳</em>`:'';
 const colCover=c=>{const p=liveById[c.cover]||colPl(c).find(p=>p.img);return p&&p.img?`<img src="${esc(p.img)}" style="object-position:${esc(p.imgPos||'50% 50%')}" alt="" loading="lazy">`:''};
-const shelfHTML=()=>`<section class="shelf"><div class="wrap"><h2>영감매거진이 고른<br>공간 묶음</h2><p class="shs">릴스에서 소개한 공간을 주제별로 모았어요.<br>한 번 저장해 두면, 새로 찾은 곳도 지도에 추가돼요.</p>
+const shelfHTML=()=>`<section class="shelf"><div class="wrap"><p class="shk">영감매거진이 다녀온 서울 공간 ${live.length}곳</p><h2>가 볼 곳을<br>네이버 지도에 한 번에</h2><p class="shs">주제별로 묶어 두었어요. 링크 하나만 갖고 있으면,<br>새로 찾은 곳도 그 지도에 계속 추가돼요.</p>
   <div class="shl">${COLS.map(c=>{const nw=colIsNew(c),ad=colAdded(c),ps=colPl(c),th=ps.filter(p=>p.img&&p.id!==c.cover).slice(0,4);return `<button class="shc" data-col="${esc(c.id)}"><div class="shi">${colCover(c)}${nw?'<i class="shnew">NEW</i>':''}<i class="shn">${ps.length}곳</i></div><div class="shb"><small>묶음 ${String(c.no).padStart(2,'0')}${ad?` · <em>+${ad}곳</em> ${kmd(c.checked)} 업데이트`:nw?` · ${kmd(c.opened)} 공개`:''}</small><b>${esc(c.title.replace('\n',' '))}</b><span class="shth">${th.map(p=>`<img src="${esc(p.img)}" alt="" loading="lazy">`).join('')}<span>${esc(th.length?th[0].venue:'')} 외 ${ps.length-Math.min(1,th.length)}곳</span></span></div></button>`}).join('')}</div><button class="shall" data-allmap>모든 공간 지도 보기<small>${live.length}곳</small><i>›</i></button></div></section>`;
 const colMap=(ps,fresh,id)=>{if(!ps.length)return '';const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
