@@ -1108,7 +1108,7 @@ Object.entries(YP.added||{}).forEach(([id,a])=>{if(PLACES.some(p=>p.id===id))ret
   const p=P(id,a.name,a.name,a.venue||a.name,a.area,a.lat||avg('lat'),a.lng||avg('lng'),K.perm?null:(a.start||null),K.perm?null:(a.end||null),a.hook||'',a.story||'',{...K,visited:true,q:a.venue||a.name});
   p.story=a.story||'';p.pal=['#efefec','#7a7a76',''];if(a.addr||a.hours)p.info={...(a.addr?{addr:a.addr}:{}),...(a.hours?{hours:a.hours}:{})};PLACES.push(p)});
 // 편집 페이지에서 고친 장소 정보: 문구·기간·숨기기. 숨긴 곳은 방문자 화면에서 빠지고 데이터는 남는다
-{const E=YP.edits||{};PLACES.forEach(p=>{const e=E[p.id];if(!e)return;for(const k of ['hook','why','start','end','story','ig'])if(k in e)p[k]=e[k]||null;if(e.hide)p.hidden=true});
+{const E=YP.edits||{};PLACES.forEach(p=>{const e=E[p.id];if(!e)return;for(const k of ['hook','why','start','end','story','ig'])if(k in e)p[k]=e[k]||null;for(const k of ['addr','hours'])if(k in e){INFO[p.id]=INFO[p.id]||{};INFO[p.id][k]=e[k]||''}if(e.hide)p.hidden=true});
  for(let i=PLACES.length-1;i>=0;i--){const e=E[PLACES[i].id];if(e&&e.del)PLACES.splice(i,1)}}
 // 직접 찍은 사진이 있는 곳 = 다녀온 곳
 const BEEN_EXTRA=['saytouche'];PLACES.forEach(p=>{if(BEEN_EXTRA.includes(p.id))p.visited=true});
@@ -1350,6 +1350,8 @@ const ARTICLES={
   ],
   facts:[['지금 전시','박서보와 흐엉 도딘: 비움 그 충만 · 2027.1.3까지'],['설계','최문규 · 가아건축, 2026'],['위치','서대문구 연희동, 박서보 작업실 옆']]}
 };
+// 편집 페이지에서 고친 글 문구(photos.js artText)
+{const T=YP.artText||{};for(const [k,v] of Object.entries(T)){const A=ARTICLES[k];if(!A||!v)continue;if(v.title)A.title=v.title;if(v.dek)A.dek=v.dek;if(Array.isArray(v.preview)&&v.preview.length)A.preview=v.preview;if(Array.isArray(v.blocks)&&v.blocks.length)A.blocks=v.blocks}}
 let artRet=null;
 const artPh=id=>{const a=ARTICLES[id],o=YP.articles&&YP.articles[id];return {cover:(o&&o.cover)||a.photos.cover,body:(o&&o.body)||a.photos.body}};
 const fig=(ph,cls='')=>ph&&ph.src?`<figure class="${cls}"><img src="${esc(ph.src)}" style="object-position:${esc(ph.pos||'50% 50%')}" alt="" loading="lazy">${ph.cap?`<figcaption>${esc(ph.cap)}</figcaption>`:''}</figure>`:'';
@@ -1495,6 +1497,8 @@ const colLine=c=>`앞으로 영감매거진에서 소개하는 ${c.topic}도 이
 const colLineH=c=>`앞으로 영감매거진에서 소개하는<br>${esc(c.topic)}도 이 지도에 계속 추가돼요.`;
 // 링크는 collections.js에서 덮어쓴다 (운영자가 그 파일만 고치면 된다)
 COLS.forEach(c=>{const L=(window.YG_COLLECTIONS||{})[c.id];if(!L)return;if(typeof L.naver==='string')c.naver=L.naver.trim();if(L.insta)c.reel=L.insta.trim();c.type=L.type||''});
+// 편집 페이지에서 고친 묶음(photos.js cols)이 가장 우선
+COLS.forEach(c=>{const E=(YP.cols||{})[c.id];if(!E)return;for(const k of ['title','dek','topic','kw','type'])if(typeof E[k]==='string'&&E[k].trim())c[k]=E[k];if(Array.isArray(E.ids)&&E.ids.length)c.ids=E.ids.slice();if(typeof E.naver==='string')c.naver=E.naver.trim();if(typeof E.insta==='string'&&E.insta.trim())c.reel=E.insta.trim()});
 const colIg=c=>c.reel||IGURL;
 const colIgLabel=c=>c.type==='carousel'?'캐러셀로 보기':c.type==='reel'?'릴스로 보기':'인스타그램에서 보기';
 const colById=Object.fromEntries(COLS.map(c=>[c.id,c]));
